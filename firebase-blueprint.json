@@ -1,0 +1,381 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Root profile and initialization state for an authenticated landlord.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "displayName": { "type": "string", "maxLength": 150 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "initialized": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "initialized", "updatedAt"]
+    },
+    "BuildingSettings": {
+      "title": "BuildingSettings",
+      "description": "Building metadata, VietQR bank details, billing cycle and utility rate modes.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "buildingName": { "type": "string", "maxLength": 120 },
+        "tagline": { "type": "string", "maxLength": 200 },
+        "address": { "type": "string", "maxLength": 300 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "bankName": { "type": "string", "maxLength": 100 },
+        "bankBin": { "type": "string", "maxLength": 20 },
+        "bankAccount": { "type": "string", "maxLength": 50 },
+        "bankOwner": { "type": "string", "maxLength": 120 },
+        "electricRate": { "type": "number" },
+        "waterRate": { "type": "number" },
+        "waterBillingMode": { "type": "string", "enum": ["meter", "per_person", "per_room"] },
+        "waterPerPersonRate": { "type": "number" },
+        "waterPerRoomRate": { "type": "number" },
+        "trashRate": { "type": "number" },
+        "trashBillingMode": { "type": "string", "enum": ["per_room", "per_person"] },
+        "internetRate": { "type": "number" },
+        "billingCloseDay": { "type": "number" },
+        "defaultDueDay": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "buildingName",
+        "electricRate",
+        "waterRate",
+        "trashRate",
+        "internetRate",
+        "updatedAt"
+      ]
+    },
+    "Room": {
+      "title": "Room",
+      "description": "Rental room unit with pricing, amenities, occupancy status, and handover meter readings.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "code": { "type": "string", "maxLength": 40 },
+        "name": { "type": "string", "maxLength": 100 },
+        "price": { "type": "number" },
+        "status": { "type": "string", "enum": ["rented", "available", "maintenance"] },
+        "tenantId": { "type": "string", "maxLength": 128 },
+        "tenantName": { "type": "string", "maxLength": 150 },
+        "floor": { "type": "number" },
+        "area": { "type": "number" },
+        "maxOccupants": { "type": "number" },
+        "deposit": { "type": "number" },
+        "amenities": { "type": "array" },
+        "note": { "type": "string", "maxLength": 500 },
+        "initialElectricReading": { "type": "number" },
+        "initialWaterReading": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "id", "code", "name", "price", "status", "floor", "area", "maxOccupants", "deposit", "amenities", "updatedAt"]
+    },
+    "Tenant": {
+      "title": "Tenant",
+      "description": "Resident contact, identification, residency status, and vehicle details.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 150 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "idCard": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 150 },
+        "roomId": { "type": "string", "maxLength": 128 },
+        "roomCode": { "type": "string", "maxLength": 40 },
+        "lastRoomCode": { "type": "string", "maxLength": 40 },
+        "startDate": { "type": "string", "maxLength": 30 },
+        "endDate": { "type": "string", "maxLength": 30 },
+        "deposit": { "type": "number" },
+        "hometown": { "type": "string", "maxLength": 200 },
+        "isPrimary": { "type": "boolean" },
+        "vehicleType": { "type": "string", "enum": ["none", "motorbike", "electric_bike", "bicycle"] },
+        "vehicleName": { "type": "string", "maxLength": 100 },
+        "plateNumber": { "type": "string", "maxLength": 30 },
+        "status": { "type": "string", "enum": ["active", "temporary", "ended"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "id", "name", "phone", "idCard", "startDate", "deposit", "status", "updatedAt"]
+    },
+    "Contract": {
+      "title": "Contract",
+      "description": "Lease agreement between landlord and primary tenant.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "contractCode": { "type": "string", "maxLength": 40 },
+        "roomId": { "type": "string", "maxLength": 128 },
+        "roomCode": { "type": "string", "maxLength": 40 },
+        "tenantId": { "type": "string", "maxLength": 128 },
+        "tenantName": { "type": "string", "maxLength": 150 },
+        "startDate": { "type": "string", "maxLength": 30 },
+        "endDate": { "type": "string", "maxLength": 30 },
+        "rentalPrice": { "type": "number" },
+        "deposit": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "expiring", "expired"] },
+        "note": { "type": "string", "maxLength": 500 },
+        "initialElectricReading": { "type": "number" },
+        "initialWaterReading": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "id", "contractCode", "roomId", "roomCode", "tenantId", "tenantName", "startDate", "endDate", "rentalPrice", "deposit", "status", "updatedAt"]
+    },
+    "Invoice": {
+      "title": "Invoice",
+      "description": "Monthly room invoice supporting utility snapshots, pro-rata rent, adjustments, and partial payments.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "invoiceCode": { "type": "string", "maxLength": 40 },
+        "roomId": { "type": "string", "maxLength": 128 },
+        "roomCode": { "type": "string", "maxLength": 100 },
+        "tenantName": { "type": "string", "maxLength": 150 },
+        "month": { "type": "string", "maxLength": 20 },
+        "roomPrice": { "type": "number" },
+        "fullMonthRoomPrice": { "type": "number" },
+        "proRataDays": { "type": "number" },
+        "proRataTotalDays": { "type": "number" },
+        "electricCost": { "type": "number" },
+        "electricUsage": { "type": "number" },
+        "electricRate": { "type": "number" },
+        "oldElectric": { "type": "number" },
+        "newElectric": { "type": "number" },
+        "electricMeterReset": { "type": "boolean" },
+        "waterCost": { "type": "number" },
+        "waterUsage": { "type": "number" },
+        "waterRate": { "type": "number" },
+        "oldWater": { "type": "number" },
+        "newWater": { "type": "number" },
+        "waterMeterReset": { "type": "boolean" },
+        "waterBillingMode": { "type": "string", "enum": ["meter", "per_person", "per_room"] },
+        "occupantCount": { "type": "number" },
+        "serviceCost": { "type": "number" },
+        "wifiCost": { "type": "number" },
+        "wifiRate": { "type": "number" },
+        "hasWifi": { "type": "boolean" },
+        "parkingCost": { "type": "number" },
+        "parkingUnitFee": { "type": "number" },
+        "parkingSummary": { "type": "string", "maxLength": 200 },
+        "trashCost": { "type": "number" },
+        "trashRate": { "type": "number" },
+        "trashBillingMode": { "type": "string", "enum": ["per_room", "per_person"] },
+        "adjustments": { "type": "array" },
+        "adjustmentTotal": { "type": "number" },
+        "note": { "type": "string", "maxLength": 500 },
+        "total": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "payments": { "type": "array" },
+        "dueDate": { "type": "string", "maxLength": 30 },
+        "status": { "type": "string", "enum": ["unpaid", "partial", "paid", "overdue"] },
+        "isMeterPending": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 30 },
+        "pricedAt": { "type": "string", "maxLength": 40 },
+        "paidDate": { "type": "string", "maxLength": 30 },
+        "paymentMethod": { "type": "string", "enum": ["cash", "transfer"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "id", "invoiceCode", "roomId", "roomCode", "tenantName", "month", "roomPrice", "electricCost", "electricUsage", "waterCost", "waterUsage", "serviceCost", "total", "dueDate", "status", "updatedAt"]
+    },
+    "UtilityReading": {
+      "title": "UtilityReading",
+      "description": "Monthly recorded electricity and water meter snapshot for a room.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roomId": { "type": "string", "maxLength": 128 },
+        "roomCode": { "type": "string", "maxLength": 40 },
+        "month": { "type": "string", "maxLength": 20 },
+        "oldElectric": { "type": "number" },
+        "newElectric": { "type": "number" },
+        "oldWater": { "type": "number" },
+        "newWater": { "type": "number" },
+        "electricMeterReset": { "type": "boolean" },
+        "waterMeterReset": { "type": "boolean" },
+        "recordedDate": { "type": "string", "maxLength": 30 },
+        "isBilled": { "type": "boolean" },
+        "invoiceId": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "id", "roomId", "roomCode", "month", "oldElectric", "newElectric", "oldWater", "newWater", "recordedDate", "isBilled", "updatedAt"]
+    },
+    "CashflowItem": {
+      "title": "CashflowItem",
+      "description": "Financial income or expense voucher in the cash ledger.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["income", "expense"] },
+        "category": { "type": "string", "maxLength": 100 },
+        "amount": { "type": "number" },
+        "date": { "type": "string", "maxLength": 30 },
+        "description": { "type": "string", "maxLength": 500 },
+        "refInvoiceId": { "type": "string", "maxLength": 128 },
+        "refPaymentId": { "type": "string", "maxLength": 128 },
+        "refContractId": { "type": "string", "maxLength": 128 },
+        "refRoomId": { "type": "string", "maxLength": 128 },
+        "refTicketId": { "type": "string", "maxLength": 128 },
+        "refBuildingBillId": { "type": "string", "maxLength": 128 },
+        "depositAction": { "type": "string", "enum": ["collect", "refund", "deduction"] },
+        "createdAt": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "id", "type", "category", "amount", "date", "description", "updatedAt"]
+    },
+    "ServiceItem": {
+      "title": "ServiceItem",
+      "description": "Utility or building service tariff item.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 120 },
+        "price": { "type": "number" },
+        "unit": { "type": "string", "maxLength": 60 },
+        "iconName": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "id", "name", "price", "unit", "iconName", "updatedAt"]
+    },
+    "PriceChangeLog": {
+      "title": "PriceChangeLog",
+      "description": "Historical audit record of service or room tariff adjustments.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetType": { "type": "string", "enum": ["service", "room"] },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "targetName": { "type": "string", "maxLength": 150 },
+        "unit": { "type": "string", "maxLength": 60 },
+        "oldPrice": { "type": "number" },
+        "newPrice": { "type": "number" },
+        "effectiveAt": { "type": "string", "maxLength": 40 },
+        "isoTimestamp": { "type": "string", "maxLength": 40 },
+        "source": { "type": "string", "enum": ["services", "settings", "rooms"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "id", "targetType", "targetId", "targetName", "unit", "oldPrice", "newPrice", "effectiveAt", "isoTimestamp", "source", "updatedAt"]
+    },
+    "MaintenanceTicket": {
+      "title": "MaintenanceTicket",
+      "description": "Room repair or maintenance issue linked to cashflow or tenant surcharge.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roomId": { "type": "string", "maxLength": 128 },
+        "roomCode": { "type": "string", "maxLength": 40 },
+        "roomName": { "type": "string", "maxLength": 100 },
+        "title": { "type": "string", "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 600 },
+        "priority": { "type": "string", "enum": ["low", "medium", "high"] },
+        "status": { "type": "string", "enum": ["open", "in_progress", "completed"] },
+        "cost": { "type": "number" },
+        "payer": { "type": "string", "enum": ["landlord", "tenant"] },
+        "reportedDate": { "type": "string", "maxLength": 30 },
+        "completedDate": { "type": "string", "maxLength": 30 },
+        "syncedToFinance": { "type": "boolean" },
+        "syncedToInvoiceId": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "id", "roomId", "roomCode", "roomName", "title", "priority", "status", "cost", "payer", "reportedDate", "updatedAt"]
+    },
+    "BuildingUtilityBill": {
+      "title": "BuildingUtilityBill",
+      "description": "Master monthly electricity and water provider bill for building reconciliation.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "month": { "type": "string", "maxLength": 20 },
+        "electricUsage": { "type": "number" },
+        "electricCost": { "type": "number" },
+        "waterUsage": { "type": "number" },
+        "waterCost": { "type": "number" },
+        "note": { "type": "string", "maxLength": 400 },
+        "syncedToFinance": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "id", "month", "electricUsage", "electricCost", "waterUsage", "waterCost", "updatedAt"]
+    },
+    "AppNotification": {
+      "title": "AppNotification",
+      "description": "Event notification log item for the landlord.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 160 },
+        "message": { "type": "string", "maxLength": 600 },
+        "time": { "type": "string", "maxLength": 60 },
+        "read": { "type": "boolean" },
+        "type": { "type": "string", "enum": ["payment", "contract", "utility", "maintenance", "system"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "id", "title", "message", "time", "read", "type", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Landlord account root document."
+    },
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/BuildingSettings" },
+      "description": "Building settings and utility billing configuration."
+    },
+    "/users/{userId}/rooms/{roomId}": {
+      "schema": { "$ref": "#/entities/Room" },
+      "description": "Rooms managed by the landlord."
+    },
+    "/users/{userId}/tenants/{tenantId}": {
+      "schema": { "$ref": "#/entities/Tenant" },
+      "description": "Tenants and roommates directory."
+    },
+    "/users/{userId}/contracts/{contractId}": {
+      "schema": { "$ref": "#/entities/Contract" },
+      "description": "Rental lease contracts."
+    },
+    "/users/{userId}/invoices/{invoiceId}": {
+      "schema": { "$ref": "#/entities/Invoice" },
+      "description": "Monthly utility and rent invoices."
+    },
+    "/users/{userId}/utilities/{utilityId}": {
+      "schema": { "$ref": "#/entities/UtilityReading" },
+      "description": "Monthly electricity and water meter readings."
+    },
+    "/users/{userId}/cashflow/{cashflowId}": {
+      "schema": { "$ref": "#/entities/CashflowItem" },
+      "description": "Income and expense ledger entries."
+    },
+    "/users/{userId}/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/ServiceItem" },
+      "description": "Service price list."
+    },
+    "/users/{userId}/priceHistory/{logId}": {
+      "schema": { "$ref": "#/entities/PriceChangeLog" },
+      "description": "Tariff change audit trail."
+    },
+    "/users/{userId}/maintenance/{ticketId}": {
+      "schema": { "$ref": "#/entities/MaintenanceTicket" },
+      "description": "Room maintenance and repair tickets."
+    },
+    "/users/{userId}/buildingBills/{billId}": {
+      "schema": { "$ref": "#/entities/BuildingUtilityBill" },
+      "description": "Master building electricity and water bills for reconciliation."
+    },
+    "/users/{userId}/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/AppNotification" },
+      "description": "Operational notifications."
+    }
+  }
+}

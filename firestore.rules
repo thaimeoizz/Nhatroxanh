@@ -1,0 +1,618 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1 / Global Safety Net: Default deny all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // === Global Hardened Primitives ===
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function parentUserExists(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isOptionalNonNegNumber(data, field) {
+      return data.get(field, 0) >= 0;
+    }
+
+    function isOptionalBool(data, field) {
+      return data.get(field, false) is bool;
+    }
+
+    function hasValidOwnerAndTime(data, userId) {
+      return data.ownerId is string
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.updatedAt == request.time;
+    }
+
+    // === Entity Validation Blueprints ===
+
+    function isValidUserProfile(data, userId) {
+      return hasValidOwnerAndTime(data, userId)
+        && data.keys().hasAll(['ownerId', 'initialized', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'email', 'displayName', 'photoURL', 'initialized', 'updatedAt'])
+        && data.initialized is bool
+        && isOptionalString(data, 'email', 200)
+        && isOptionalString(data, 'displayName', 150)
+        && isOptionalString(data, 'photoURL', 500);
+    }
+
+    function isValidSettings(data, userId) {
+      return hasValidOwnerAndTime(data, userId)
+        && data.keys().hasAll(['ownerId', 'buildingName', 'electricRate', 'waterRate', 'trashRate', 'internetRate', 'updatedAt'])
+        && data.keys().hasOnly([
+          'ownerId', 'buildingName', 'tagline', 'address', 'phone',
+          'bankName', 'bankBin', 'bankAccount', 'bankOwner',
+          'electricRate', 'waterRate', 'waterBillingMode', 'waterPerPersonRate', 'waterPerRoomRate',
+          'trashRate', 'trashBillingMode', 'internetRate',
+          'billingCloseDay', 'defaultDueDay', 'updatedAt'
+        ])
+        && data.buildingName is string && data.buildingName.size() <= 120
+        && isOptionalString(data, 'tagline', 200)
+        && isOptionalString(data, 'address', 300)
+        && isOptionalString(data, 'phone', 30)
+        && isOptionalString(data, 'bankName', 100)
+        && isOptionalString(data, 'bankBin', 20)
+        && isOptionalString(data, 'bankAccount', 50)
+        && isOptionalString(data, 'bankOwner', 120)
+        && data.electricRate is number && data.electricRate >= 0
+        && data.waterRate is number && data.waterRate >= 0
+        && data.get('waterBillingMode', 'meter') in ['meter', 'per_person', 'per_room']
+        && data.get('waterPerPersonRate', 0) >= 0
+        && data.get('waterPerRoomRate', 0) >= 0
+        && data.trashRate is number && data.trashRate >= 0
+        && data.get('trashBillingMode', 'per_room') in ['per_room', 'per_person']
+        && data.internetRate is number && data.internetRate >= 0
+        && data.get('billingCloseDay', 25) >= 1 && data.get('billingCloseDay', 25) <= 31
+        && data.get('defaultDueDay', 28) >= 1 && data.get('defaultDueDay', 28) <= 31;
+    }
+
+    function isValidRoom(data, userId, roomId) {
+      return hasValidOwnerAndTime(data, userId)
+        && data.keys().hasAll(['ownerId', 'id', 'code', 'name', 'price', 'status', 'floor', 'area', 'maxOccupants', 'deposit', 'amenities', 'updatedAt'])
+        && data.keys().hasOnly([
+          'ownerId', 'id', 'code', 'name', 'price', 'status', 'tenantId', 'tenantName',
+          'floor', 'area', 'maxOccupants', 'deposit', 'amenities', 'note',
+          'initialElectricReading', 'initialWaterReading', 'updatedAt'
+        ])
+        && data.id is string && data.id == roomId
+        && data.code is string && data.code.size() >= 1 && data.code.size() <= 40
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+        && data.price is number && data.price >= 0
+        && data.status in ['rented', 'available', 'maintenance']
+        && isOptionalString(data, 'tenantId', 128)
+        && isOptionalString(data, 'tenantName', 150)
+        && data.floor is number && data.floor >= 0 && data.floor <= 200
+        && data.area is number && data.area >= 0 && data.area <= 10000
+        && data.maxOccupants is number && data.maxOccupants >= 1 && data.maxOccupants <= 50
+        && data.deposit is number && data.deposit >= 0
+        && data.amenities is list && data.amenities.size() <= 30
+        && (data.amenities.size() == 0 || (data.amenities[0] is string && data.amenities[0].size() <= 60))
+        && isOptionalString(data, 'note', 500)
+        && isOptionalNonNegNumber(data, 'initialElectricReading')
+        && isOptionalNonNegNumber(data, 'initialWaterReading');
+    }
+
+    function isValidTenant(data, userId, tenantId) {
+      return hasValidOwnerAndTime(data, userId)
+        && data.keys().hasAll(['ownerId', 'id', 'name', 'phone', 'idCard', 'startDate', 'deposit', 'status', 'updatedAt'])
+        && data.keys().hasOnly([
+          'ownerId', 'id', 'name', 'phone', 'idCard', 'email', 'roomId', 'roomCode', 'lastRoomCode',
+          'startDate', 'endDate', 'deposit', 'hometown', 'isPrimary',
+          'vehicleType', 'vehicleName', 'plateNumber', 'status', 'updatedAt'
+        ])
+        && data.id is string && data.id == tenantId
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 150
+        && data.phone is string && data.phone.size() <= 30
+        && data.idCard is string && data.idCard.size() <= 40
+        && isOptionalString(data, 'email', 150)
+        && isOptionalString(data, 'roomId', 128)
+        && isOptionalString(data, 'roomCode', 40)
+        && isOptionalString(data, 'lastRoomCode', 40)
+        && data.startDate is string && data.startDate.size() <= 30
+        && isOptionalString(data, 'endDate', 30)
+        && data.deposit is number && data.deposit >= 0
+        && isOptionalString(data, 'hometown', 200)
+        && isOptionalBool(data, 'isPrimary')
+        && data.get('vehicleType', 'none') in ['none', 'motorbike', 'electric_bike', 'bicycle']
+        && isOptionalString(data, 'vehicleName', 100)
+        && isOptionalString(data, 'plateNumber', 30)
+        && data.status in ['active', 'temporary', 'ended'];
+    }
+
+    function isValidContract(data, userId, contractId) {
+      return hasValidOwnerAndTime(data, userId)
+        && data.keys().hasAll(['ownerId', 'id', 'contractCode', 'roomId', 'roomCode', 'tenantId', 'tenantName', 'startDate', 'endDate', 'rentalPrice', 'deposit', 'status', 'updatedAt'])
+        && data.keys().hasOnly([
+          'ownerId', 'id', 'contractCode', 'roomId', 'roomCode', 'tenantId', 'tenantName',
+          'startDate', 'endDate', 'rentalPrice', 'deposit', 'status', 'note',
+          'initialElectricReading', 'initialWaterReading', 'updatedAt'
+        ])
+        && data.id is string && data.id == contractId
+        && data.contractCode is string && data.contractCode.size() >= 1 && data.contractCode.size() <= 40
+        && data.roomId is string && data.roomId.size() <= 128
+        && data.roomCode is string && data.roomCode.size() <= 40
+        && data.tenantId is string && data.tenantId.size() <= 128
+        && data.tenantName is string && data.tenantName.size() <= 150
+        && data.startDate is string && data.startDate.size() <= 30
+        && data.endDate is string && data.endDate.size() <= 30
+        && data.rentalPrice is number && data.rentalPrice >= 0
+        && data.deposit is number && data.deposit >= 0
+        && data.status in ['active', 'expiring', 'expired']
+        && isOptionalString(data, 'note', 500)
+        && isOptionalNonNegNumber(data, 'initialElectricReading')
+        && isOptionalNonNegNumber(data, 'initialWaterReading');
+    }
+
+    function isValidInvoice(data, userId, invoiceId) {
+      return hasValidOwnerAndTime(data, userId)
+        && data.keys().hasAll(['ownerId', 'id', 'invoiceCode', 'roomId', 'roomCode', 'tenantName', 'month', 'roomPrice', 'electricCost', 'electricUsage', 'waterCost', 'waterUsage', 'serviceCost', 'total', 'dueDate', 'status', 'updatedAt'])
+        && data.keys().hasOnly([
+          'ownerId', 'id', 'invoiceCode', 'roomId', 'roomCode', 'tenantName', 'month',
+          'roomPrice', 'fullMonthRoomPrice', 'proRataDays', 'proRataTotalDays',
+          'electricCost', 'electricUsage', 'electricRate', 'oldElectric', 'newElectric', 'electricMeterReset',
+          'waterCost', 'waterUsage', 'waterRate', 'oldWater', 'newWater', 'waterMeterReset', 'waterBillingMode', 'occupantCount',
+          'serviceCost', 'wifiCost', 'wifiRate', 'hasWifi',
+          'parkingCost', 'parkingUnitFee', 'parkingSummary',
+          'trashCost', 'trashRate', 'trashBillingMode',
+          'adjustments', 'adjustmentTotal', 'note',
+          'total', 'paidAmount', 'payments',
+          'dueDate', 'status', 'isMeterPending', 'createdAt', 'pricedAt', 'paidDate', 'paymentMethod', 'updatedAt'
+        ])
+        && data.id is string && data.id == invoiceId
+        && data.invoiceCode is string && data.invoiceCode.size() >= 1 && data.invoiceCode.size() <= 40
+        && data.roomId is string && data.roomId.size() <= 128
+        && data.roomCode is string && data.roomCode.size() <= 100
+        && data.tenantName is string && data.tenantName.size() <= 150
+        && data.month is string && data.month.size() <= 20
+        && data.roomPrice >= 0
+        && data.get('fullMonthRoomPrice', 0) >= 0
+        && data.get('proRataDays', 0) >= 0
+        && data.get('proRataTotalDays', 0) >= 0
+        && data.electricCost >= 0
+        && data.electricUsage >= 0
+        && data.get('electricRate', 0) >= 0
+        && data.get('oldElectric', 0) >= 0
+        && data.get('newElectric', 0) >= 0
+        && data.get('electricMeterReset', false) is bool
+        && data.waterCost >= 0
+        && data.waterUsage >= 0
+        && data.get('waterRate', 0) >= 0
+        && data.get('oldWater', 0) >= 0
+        && data.get('newWater', 0) >= 0
+        && data.get('waterMeterReset', false) is bool
+        && data.get('waterBillingMode', 'meter') in ['meter', 'per_person', 'per_room']
+        && data.get('occupantCount', 0) >= 0
+        && data.serviceCost >= 0
+        && data.get('wifiCost', 0) >= 0
+        && data.get('wifiRate', 0) >= 0
+        && data.get('hasWifi', false) is bool
+        && data.get('parkingCost', 0) >= 0
+        && data.get('parkingUnitFee', 0) >= 0
+        && isOptionalString(data, 'parkingSummary', 200)
+        && data.get('trashCost', 0) >= 0
+        && data.get('trashRate', 0) >= 0
+        && data.get('trashBillingMode', 'per_room') in ['per_room', 'per_person']
+        && (!('adjustments' in data) || (data.adjustments is list && data.adjustments.size() <= 30 && (data.adjustments.size() == 0 || data.adjustments[0] is map)))
+        && data.get('adjustmentTotal', 0) is number
+        && isOptionalString(data, 'note', 500)
+        && data.total >= 0
+        && data.get('paidAmount', 0) >= 0
+        && (!('payments' in data) || (data.payments is list && data.payments.size() <= 50 && (data.payments.size() == 0 || data.payments[0] is map)))
+        && data.dueDate is string && data.dueDate.size() <= 30
+        && data.status in ['unpaid', 'partial', 'paid', 'overdue']
+        && data.get('isMeterPending', false) is bool
+        && isOptionalString(data, 'createdAt', 30)
+        && isOptionalString(data, 'pricedAt', 40)
+        && isOptionalString(data, 'paidDate', 30)
+        && data.get('paymentMethod', 'cash') in ['cash', 'transfer'];
+    }
+
+    function isValidUtility(data, userId, utilityId) {
+      return hasValidOwnerAndTime(data, userId)
+        && data.keys().hasAll(['ownerId', 'id', 'roomId', 'roomCode', 'month', 'oldElectric', 'newElectric', 'oldWater', 'newWater', 'recordedDate', 'isBilled', 'updatedAt'])
+        && data.keys().hasOnly([
+          'ownerId', 'id', 'roomId', 'roomCode', 'month',
+          'oldElectric', 'newElectric', 'oldWater', 'newWater',
+          'electricMeterReset', 'waterMeterReset',
+          'recordedDate', 'isBilled', 'invoiceId', 'updatedAt'
+        ])
+        && data.id is string && data.id == utilityId
+        && data.roomId is string && data.roomId.size() <= 128
+        && data.roomCode is string && data.roomCode.size() <= 40
+        && data.month is string && data.month.size() <= 20
+        && data.oldElectric >= 0
+        && data.newElectric >= 0
+        && data.oldWater >= 0
+        && data.newWater >= 0
+        && data.get('electricMeterReset', false) is bool
+        && data.get('waterMeterReset', false) is bool
+        && data.recordedDate is string && data.recordedDate.size() <= 30
+        && data.isBilled is bool
+        && isOptionalString(data, 'invoiceId', 128);
+    }
+
+    function isValidCashflow(data, userId, cashflowId) {
+      return hasValidOwnerAndTime(data, userId)
+        && data.keys().hasAll(['ownerId', 'id', 'type', 'category', 'amount', 'date', 'description', 'updatedAt'])
+        && data.keys().hasOnly([
+          'ownerId', 'id', 'type', 'category', 'amount', 'date', 'description',
+          'refInvoiceId', 'refPaymentId', 'refContractId', 'refRoomId',
+          'refTicketId', 'refBuildingBillId', 'depositAction', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == cashflowId
+        && data.type in ['income', 'expense']
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 100
+        && data.amount is number && data.amount >= 0
+        && data.date is string && data.date.size() <= 30
+        && data.description is string && data.description.size() <= 500
+        && isOptionalString(data, 'refInvoiceId', 128)
+        && isOptionalString(data, 'refPaymentId', 128)
+        && isOptionalString(data, 'refContractId', 128)
+        && isOptionalString(data, 'refRoomId', 128)
+        && isOptionalString(data, 'refTicketId', 128)
+        && isOptionalString(data, 'refBuildingBillId', 128)
+        && data.get('depositAction', 'collect') in ['collect', 'refund', 'deduction']
+        && isOptionalNonNegNumber(data, 'createdAt');
+    }
+
+    function isValidService(data, userId, serviceId) {
+      return hasValidOwnerAndTime(data, userId)
+        && data.keys().hasAll(['ownerId', 'id', 'name', 'price', 'unit', 'iconName', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'id', 'name', 'price', 'unit', 'iconName', 'updatedAt'])
+        && data.id is string && data.id == serviceId
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.price is number && data.price >= 0
+        && data.unit is string && data.unit.size() <= 60
+        && data.iconName is string && data.iconName.size() <= 40;
+    }
+
+    function isValidPriceHistory(data, userId, logId) {
+      return hasValidOwnerAndTime(data, userId)
+        && data.keys().hasAll(['ownerId', 'id', 'targetType', 'targetId', 'targetName', 'unit', 'oldPrice', 'newPrice', 'effectiveAt', 'isoTimestamp', 'source', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'id', 'targetType', 'targetId', 'targetName', 'unit', 'oldPrice', 'newPrice', 'effectiveAt', 'isoTimestamp', 'source', 'updatedAt'])
+        && data.id is string && data.id == logId
+        && data.targetType in ['service', 'room']
+        && data.targetId is string && data.targetId.size() <= 128
+        && data.targetName is string && data.targetName.size() <= 150
+        && data.unit is string && data.unit.size() <= 60
+        && data.oldPrice is number && data.oldPrice >= 0
+        && data.newPrice is number && data.newPrice >= 0
+        && data.effectiveAt is string && data.effectiveAt.size() <= 40
+        && data.isoTimestamp is string && data.isoTimestamp.size() <= 40
+        && data.source in ['services', 'settings', 'rooms'];
+    }
+
+    function isValidMaintenance(data, userId, ticketId) {
+      return hasValidOwnerAndTime(data, userId)
+        && data.keys().hasAll(['ownerId', 'id', 'roomId', 'roomCode', 'roomName', 'title', 'priority', 'status', 'cost', 'payer', 'reportedDate', 'updatedAt'])
+        && data.keys().hasOnly([
+          'ownerId', 'id', 'roomId', 'roomCode', 'roomName', 'title', 'description',
+          'priority', 'status', 'cost', 'payer', 'reportedDate', 'completedDate',
+          'syncedToFinance', 'syncedToInvoiceId', 'updatedAt'
+        ])
+        && data.id is string && data.id == ticketId
+        && data.roomId is string && data.roomId.size() <= 128
+        && data.roomCode is string && data.roomCode.size() <= 40
+        && data.roomName is string && data.roomName.size() <= 100
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && isOptionalString(data, 'description', 600)
+        && data.priority in ['low', 'medium', 'high']
+        && data.status in ['open', 'in_progress', 'completed']
+        && data.cost is number && data.cost >= 0
+        && data.payer in ['landlord', 'tenant']
+        && data.reportedDate is string && data.reportedDate.size() <= 30
+        && isOptionalString(data, 'completedDate', 30)
+        && isOptionalBool(data, 'syncedToFinance')
+        && isOptionalString(data, 'syncedToInvoiceId', 128);
+    }
+
+    function isValidBuildingBill(data, userId, billId) {
+      return hasValidOwnerAndTime(data, userId)
+        && data.keys().hasAll(['ownerId', 'id', 'month', 'electricUsage', 'electricCost', 'waterUsage', 'waterCost', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'id', 'month', 'electricUsage', 'electricCost', 'waterUsage', 'waterCost', 'note', 'syncedToFinance', 'updatedAt'])
+        && data.id is string && data.id == billId
+        && data.month is string && data.month.size() <= 20
+        && data.electricUsage is number && data.electricUsage >= 0
+        && data.electricCost is number && data.electricCost >= 0
+        && data.waterUsage is number && data.waterUsage >= 0
+        && data.waterCost is number && data.waterCost >= 0
+        && isOptionalString(data, 'note', 400)
+        && isOptionalBool(data, 'syncedToFinance');
+    }
+
+    function isValidNotification(data, userId, notifId) {
+      return hasValidOwnerAndTime(data, userId)
+        && data.keys().hasAll(['ownerId', 'id', 'title', 'message', 'time', 'read', 'type', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'id', 'title', 'message', 'time', 'read', 'type', 'updatedAt'])
+        && data.id is string && data.id == notifId
+        && data.title is string && data.title.size() <= 160
+        && data.message is string && data.message.size() <= 600
+        && data.time is string && data.time.size() <= 60
+        && data.read is bool
+        && data.type in ['payment', 'contract', 'utility', 'maintenance', 'system'];
+    }
+
+    // === User Root Document (Master Gate Parent) ===
+    match /users/{userId} {
+      allow get: if isVerifiedOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId);
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'displayName', 'photoURL', 'initialized', 'updatedAt']);
+      allow delete: if false;
+
+      match /settings/{settingId} {
+        allow get: if isVerifiedOwner(userId) && isValidId(settingId) && parentUserExists(userId);
+        allow list: if isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(settingId)
+          && isValidSettings(incoming(), userId)
+          && parentUserExists(userId);
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(settingId)
+          && isValidSettings(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'buildingName', 'tagline', 'address', 'phone',
+            'bankName', 'bankBin', 'bankAccount', 'bankOwner',
+            'electricRate', 'waterRate', 'waterBillingMode', 'waterPerPersonRate', 'waterPerRoomRate',
+            'trashRate', 'trashBillingMode', 'internetRate',
+            'billingCloseDay', 'defaultDueDay', 'updatedAt'
+          ])
+          && parentUserExists(userId);
+        allow delete: if isVerifiedOwner(userId) && isValidId(settingId) && parentUserExists(userId);
+      }
+
+      match /rooms/{roomId} {
+        allow get: if isVerifiedOwner(userId) && isValidId(roomId) && parentUserExists(userId);
+        allow list: if isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(roomId)
+          && isValidRoom(incoming(), userId, roomId)
+          && parentUserExists(userId);
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(roomId)
+          && isValidRoom(incoming(), userId, roomId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().id == existing().id
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'code', 'name', 'price', 'status', 'tenantId', 'tenantName',
+            'floor', 'area', 'maxOccupants', 'deposit', 'amenities', 'note',
+            'initialElectricReading', 'initialWaterReading', 'updatedAt'
+          ])
+          && parentUserExists(userId);
+        allow delete: if isVerifiedOwner(userId) && isValidId(roomId) && parentUserExists(userId);
+      }
+
+      match /tenants/{tenantId} {
+        allow get: if isVerifiedOwner(userId) && isValidId(tenantId) && parentUserExists(userId);
+        allow list: if isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(tenantId)
+          && isValidTenant(incoming(), userId, tenantId)
+          && parentUserExists(userId);
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(tenantId)
+          && isValidTenant(incoming(), userId, tenantId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().id == existing().id
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'phone', 'idCard', 'email', 'roomId', 'roomCode', 'lastRoomCode',
+            'startDate', 'endDate', 'deposit', 'hometown', 'isPrimary',
+            'vehicleType', 'vehicleName', 'plateNumber', 'status', 'updatedAt'
+          ])
+          && parentUserExists(userId);
+        allow delete: if isVerifiedOwner(userId) && isValidId(tenantId) && parentUserExists(userId);
+      }
+
+      match /contracts/{contractId} {
+        allow get: if isVerifiedOwner(userId) && isValidId(contractId) && parentUserExists(userId);
+        allow list: if isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(contractId)
+          && isValidContract(incoming(), userId, contractId)
+          && parentUserExists(userId);
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(contractId)
+          && isValidContract(incoming(), userId, contractId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().id == existing().id
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'contractCode', 'roomId', 'roomCode', 'tenantId', 'tenantName',
+            'startDate', 'endDate', 'rentalPrice', 'deposit', 'status', 'note',
+            'initialElectricReading', 'initialWaterReading', 'updatedAt'
+          ])
+          && parentUserExists(userId);
+        allow delete: if isVerifiedOwner(userId) && isValidId(contractId) && parentUserExists(userId);
+      }
+
+      match /invoices/{invoiceId} {
+        allow get: if isVerifiedOwner(userId) && isValidId(invoiceId) && parentUserExists(userId);
+        allow list: if isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(invoiceId)
+          && isValidInvoice(incoming(), userId, invoiceId)
+          && parentUserExists(userId);
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(invoiceId)
+          && isValidInvoice(incoming(), userId, invoiceId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().id == existing().id
+          && !incoming().diff(existing()).affectedKeys().hasAny(['ownerId', 'id'])
+          && parentUserExists(userId);
+        allow delete: if isVerifiedOwner(userId) && isValidId(invoiceId) && parentUserExists(userId);
+      }
+
+      match /utilities/{utilityId} {
+        allow get: if isVerifiedOwner(userId) && isValidId(utilityId) && parentUserExists(userId);
+        allow list: if isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(utilityId)
+          && isValidUtility(incoming(), userId, utilityId)
+          && parentUserExists(userId);
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(utilityId)
+          && isValidUtility(incoming(), userId, utilityId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().id == existing().id
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'roomId', 'roomCode', 'month',
+            'oldElectric', 'newElectric', 'oldWater', 'newWater',
+            'electricMeterReset', 'waterMeterReset',
+            'recordedDate', 'isBilled', 'invoiceId', 'updatedAt'
+          ])
+          && parentUserExists(userId);
+        allow delete: if isVerifiedOwner(userId) && isValidId(utilityId) && parentUserExists(userId);
+      }
+
+      match /cashflow/{cashflowId} {
+        allow get: if isVerifiedOwner(userId) && isValidId(cashflowId) && parentUserExists(userId);
+        allow list: if isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(cashflowId)
+          && isValidCashflow(incoming(), userId, cashflowId)
+          && parentUserExists(userId);
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(cashflowId)
+          && isValidCashflow(incoming(), userId, cashflowId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().id == existing().id
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'type', 'category', 'amount', 'date', 'description',
+            'refInvoiceId', 'refPaymentId', 'refContractId', 'refRoomId',
+            'refTicketId', 'refBuildingBillId', 'depositAction', 'createdAt', 'updatedAt'
+          ])
+          && parentUserExists(userId);
+        allow delete: if isVerifiedOwner(userId) && isValidId(cashflowId) && parentUserExists(userId);
+      }
+
+      match /services/{serviceId} {
+        allow get: if isVerifiedOwner(userId) && isValidId(serviceId) && parentUserExists(userId);
+        allow list: if isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(serviceId)
+          && isValidService(incoming(), userId, serviceId)
+          && parentUserExists(userId);
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(serviceId)
+          && isValidService(incoming(), userId, serviceId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().id == existing().id
+          && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'price', 'unit', 'iconName', 'updatedAt'])
+          && parentUserExists(userId);
+        allow delete: if isVerifiedOwner(userId) && isValidId(serviceId) && parentUserExists(userId);
+      }
+
+      match /priceHistory/{logId} {
+        allow get: if isVerifiedOwner(userId) && isValidId(logId) && parentUserExists(userId);
+        allow list: if isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(logId)
+          && isValidPriceHistory(incoming(), userId, logId)
+          && parentUserExists(userId);
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(logId)
+          && isValidPriceHistory(incoming(), userId, logId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().id == existing().id
+          && incoming().diff(existing()).affectedKeys().hasOnly(['targetName', 'unit', 'updatedAt'])
+          && parentUserExists(userId);
+        allow delete: if isVerifiedOwner(userId) && isValidId(logId) && parentUserExists(userId);
+      }
+
+      match /maintenance/{ticketId} {
+        allow get: if isVerifiedOwner(userId) && isValidId(ticketId) && parentUserExists(userId);
+        allow list: if isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(ticketId)
+          && isValidMaintenance(incoming(), userId, ticketId)
+          && parentUserExists(userId);
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(ticketId)
+          && isValidMaintenance(incoming(), userId, ticketId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().id == existing().id
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'roomId', 'roomCode', 'roomName', 'title', 'description',
+            'priority', 'status', 'cost', 'payer', 'reportedDate', 'completedDate',
+            'syncedToFinance', 'syncedToInvoiceId', 'updatedAt'
+          ])
+          && parentUserExists(userId);
+        allow delete: if isVerifiedOwner(userId) && isValidId(ticketId) && parentUserExists(userId);
+      }
+
+      match /buildingBills/{billId} {
+        allow get: if isVerifiedOwner(userId) && isValidId(billId) && parentUserExists(userId);
+        allow list: if isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(billId)
+          && isValidBuildingBill(incoming(), userId, billId)
+          && parentUserExists(userId);
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(billId)
+          && isValidBuildingBill(incoming(), userId, billId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().id == existing().id
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'month', 'electricUsage', 'electricCost', 'waterUsage', 'waterCost',
+            'note', 'syncedToFinance', 'updatedAt'
+          ])
+          && parentUserExists(userId);
+        allow delete: if isVerifiedOwner(userId) && isValidId(billId) && parentUserExists(userId);
+      }
+
+      match /notifications/{notifId} {
+        allow get: if isVerifiedOwner(userId) && isValidId(notifId) && parentUserExists(userId);
+        allow list: if isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(notifId)
+          && isValidNotification(incoming(), userId, notifId)
+          && parentUserExists(userId);
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(notifId)
+          && isValidNotification(incoming(), userId, notifId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().id == existing().id
+          && incoming().diff(existing()).affectedKeys().hasOnly(['read', 'time', 'updatedAt'])
+          && parentUserExists(userId);
+        allow delete: if isVerifiedOwner(userId) && isValidId(notifId) && parentUserExists(userId);
+      }
+    }
+  }
+}

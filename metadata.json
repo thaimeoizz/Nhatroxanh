@@ -1,0 +1,8 @@
+{
+  "name": "Remix Nhà Trọ Xanh - Quản lý phòng trọ",
+  "description": "Hệ thống quản lý phòng trọ thông minh, theo dõi người thuê, điện nước, hóa đơn và báo cáo doanh thu",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
