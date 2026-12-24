@@ -74,7 +74,25 @@
 
 > “Từ sơ đồ ER này, nhóm em sẽ chuyển các thực thể, mối liên kết và thuộc tính đặc biệt thành các bảng quan hệ.”
 
-## 3. Chuyển ER sang mô hình quan hệ (6–8 phút)
+## 3. Mô hình quan hệ sau khi chuyển từ ER (6–8 phút)
+
+### Bảng tổng hợp mô hình quan hệ
+
+| Bảng | Khóa chính | Khóa ngoại |
+|---|---|---|
+| `phongtro` | `ma_phong` | Không có |
+| `tiennghiphong` | `ma_phong` + `tien_nghi` | `ma_phong` → `phongtro.ma_phong` |
+| `khachthue` | `ma_khach` | Không có |
+| `hopdong` | `so_hop_dong` | `ma_phong` → `phongtro.ma_phong` |
+| `thamgia` | `so_hop_dong` + `ma_khach` | `so_hop_dong` → `hopdong.so_hop_dong`; `ma_khach` → `khachthue.ma_khach` |
+| `sucobaotri` | `ma_su_co` | `ma_phong` → `phongtro.ma_phong` |
+| `hoadon` | `ma_hoa_don` | `so_hop_dong` → `hopdong.so_hop_dong` |
+| `dichvu` | `ma_dich_vu` | Không có |
+| `sudung` | `ma_hoa_don` + `ma_dich_vu` | `ma_hoa_don` → `hoadon.ma_hoa_don`; `ma_dich_vu` → `dichvu.ma_dich_vu` |
+| `lichsugia` | `ma_lich_su` | `ma_dich_vu` → `dichvu.ma_dich_vu` |
+| `phieuthuchi` | `ma_phieu` | `ma_hoa_don` → `hoadon.ma_hoa_don` (cho phép NULL) |
+
+**Hướng dẫn:** Dùng bảng này để chỉ khi giải thích mô hình quan hệ; không cần đọc hết từng dòng trong buổi nói.
 
 **Lời nói chi tiết:**
 
