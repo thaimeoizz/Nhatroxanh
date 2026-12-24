@@ -540,283 +540,243 @@ Nhóm này kiểm tra dữ liệu có bị lỗi không và tạo các view đ�
 
 ## 5.1. Tổng quan
 
-Từ cơ sở dữ liệu trên, chủ nhà trọ có thể lập được **20 báo cáo** phục vụ công tác quản lý. Mỗi báo cáo đều có câu truy vấn tương ứng trong `truy_van.sql`.
+Các báo cáo dưới đây là những số liệu **hiển thị thật trên trang web**. Mỗi báo cáo ghi rõ trang tương ứng, và câu truy vấn minh họa được ghi ngay dưới báo cáo đó.
+
+| Trang trên website | Các báo cáo / số liệu hiển thị |
+|---|---|
+| Tổng quan | Tổng số phòng, phòng trống, tỉ lệ lấp đầy; hóa đơn chưa thu; doanh thu vận hành tháng này; phát sinh thu mới |
+| Hóa đơn & Điện nước | Tổng hóa đơn, đã thu, còn nợ; thực thu trong kỳ; chỉ số điện nước tiêu thụ |
+| Thu chi | Tổng thu, tổng chi, lợi nhuận; quỹ tiền cọc đang giữ |
+| Báo cáo | Doanh thu & chi phí theo tháng; cơ cấu doanh thu; tỷ lệ lấp đầy & giá trung bình; đối soát điện nước; tổng thực thu vận hành |
+| Bảo trì & Sự cố | Tổng chi phí bảo trì; sự cố theo trạng thái |
+| Dịch vụ | Lịch sử thay đổi đơn giá |
+
+Ngoài ra trang web có 3 chức năng **xuất bảng tính CSV**: xuất hóa đơn, xuất sổ thu chi, xuất danh sách khách thuê.
 
 ## 5.2. Chi tiết các báo cáo
 
-### Báo cáo 1 — Doanh thu thực thu theo kỳ tháng
+### Báo cáo 1 — Tổng quan phòng và tỉ lệ lấp đầy
 
-**Mục đích:** theo dõi doanh thu, đã thu và còn nợ từng tháng.
+**Trang:** Tổng quan. **Mục đích:** nắm được có bao nhiêu phòng, bao nhiêu phòng đang cho thuê.
 
 ```sql
-SELECT hd.ky_thang,
-       COUNT(*)          AS so_hoa_don,
-       SUM(hd.tong_tien) AS tong_tien_hoa_don,
-       SUM(CASE WHEN hd.trang_thai_thu = 'Đã thu' THEN hd.tong_tien ELSE 0 END) AS da_thu,
-       SUM(CASE WHEN hd.trang_thai_thu <> 'Đã thu' THEN hd.tong_tien ELSE 0 END) AS con_no
-FROM hoadon hd
-GROUP BY hd.ky_thang
-ORDER BY hd.ky_thang;
+SELECT COUNT(*)                                                        AS tong_phong,
+       COUNT(*) FILTER (WHERE trang_thai = 'Đang thuê')                 AS dang_thue,
+       COUNT(*) FILTER (WHERE trang_thai = 'Trống')                     AS phong_trong,
+       COUNT(*) FILTER (WHERE trang_thai = 'Bảo trì')                   AS bao_tri,
+       ROUND(100.0 * COUNT(*) FILTER (WHERE trang_thai = 'Đang thuê')
+             / COUNT(*), 2)                                            AS ty_le_lap_day_pct
+FROM phongtro;
 ```
 
-### Báo cáo 2 — Doanh thu theo phòng
+### Báo cáo 2 — Hóa đơn chưa thu
 
-**Mục đích:** đánh giá phòng nào đóng góp doanh thu lớn nhất.
+**Trang:** Tổng quan. **Mục đích:** nhắc việc thu tiền.
 
 ```sql
-SELECT p.ma_phong, p.ten_phong,
-       COUNT(hd.ma_hoa_don) AS so_ky,
-       SUM(hd.tong_tien)    AS doanh_thu
+SELECT p.ma_phong,
+       p.ten_phong,
+       COUNT(hd.ma_hoa_don) AS so_hoa_don_chua_thu,
+       SUM(hd.tong_tien)    AS so_tien_can_thu
 FROM phongtro p
 JOIN hopdong h ON h.ma_phong = p.ma_phong
 JOIN hoadon hd ON hd.so_hop_dong = h.so_hop_dong
-WHERE hd.ky_thang LIKE '2026-%'
+WHERE hd.trang_thai_thu <> 'Đã thu'
 GROUP BY p.ma_phong, p.ten_phong
-ORDER BY doanh_thu DESC;
+ORDER BY so_tien_can_thu DESC;
 ```
 
-### Báo cáo 3 — Tổng thu, tổng chi theo loại phiếu
+### Báo cáo 3 — Doanh thu vận hành tháng này
 
-**Mục đích:** quản lý dòng tiền vận hành.
+**Trang:** Tổng quan. **Mục đích:** theo dõi doanh thu, đã thu và còn nợ của tháng.
 
 ```sql
-SELECT pc.loai_phieu,
-       COUNT(*)        AS so_phieu,
-       SUM(pc.so_tien) AS tong_tien,
-       AVG(pc.so_tien) AS trung_binh
-FROM phieuthuchi pc
-WHERE pc.ngay_giao_dich >= '2026-01-01' AND pc.ngay_giao_dich < '2027-01-01'
-GROUP BY pc.loai_phieu
-ORDER BY pc.loai_phieu;
+SELECT ky_thang,
+       COUNT(*)                                                       AS so_hoa_don,
+       SUM(tong_tien)                                                 AS doanh_thu,
+       SUM(CASE WHEN trang_thai_thu = 'Đã thu' THEN tong_tien ELSE 0 END) AS da_thu,
+       SUM(CASE WHEN trang_thai_thu <> 'Đã thu' THEN tong_tien ELSE 0 END) AS con_no
+FROM hoadon
+WHERE ky_thang = '2026-12'
+GROUP BY ky_thang;
 ```
 
-### Báo cáo 4 — Tổng điện nước tiêu thụ theo tháng
+### Báo cáo 4 — Phát sinh thu mới trong tháng
 
-**Mục đích:** đối soát với hóa đơn tổng của nhà nước.
+**Trang:** Tổng quan. **Mục đích:** xem tháng này có thêm khoản thu nào ngoài hóa đơn.
 
 ```sql
-SELECT SUM(hd.dien_moi - hd.dien_cu) AS tong_dien_kwh,
-       SUM(hd.nuoc_moi - hd.nuoc_cu)  AS tong_nuoc_m3
-FROM hoadon hd
-WHERE hd.ky_thang = '2026-12';
+SELECT ma_phieu, loai_phieu, so_tien, ngay_giao_dich
+FROM phieuthuchi
+WHERE loai_phieu IN ('Thu', 'Thu cọc')
+  AND to_char(ngay_giao_dich, 'YYYY-MM') = '2026-12'
+ORDER BY ngay_giao_dich;
 ```
 
-### Báo cáo 5 — Phòng tiêu thụ điện nhiều nhất từng kỳ
+### Báo cáo 5 — Công nợ từng phòng
 
-**Mục đích:** phát hiện bất thường, kiểm tra công tơ.
+**Trang:** Hóa đơn & Điện nước. **Mục đích:** đối chiếu tổng hóa đơn, đã thu và còn nợ của từng phòng.
 
 ```sql
-SELECT hd.ky_thang, p.ten_phong,
-       (hd.dien_moi - hd.dien_cu) AS dien_tieu_thu
-FROM hoadon hd
-JOIN hopdong h ON h.so_hop_dong = hd.so_hop_dong
-JOIN phongtro p ON p.ma_phong = h.ma_phong
-WHERE (hd.dien_moi - hd.dien_cu) = (
-    SELECT MAX(h2.dien_moi - h2.dien_cu)
-    FROM hoadon h2 WHERE h2.ky_thang = hd.ky_thang
-)
-ORDER BY hd.ky_thang;
+SELECT p.ten_phong,
+       SUM(hd.tong_tien)                                                  AS tong_hoa_don,
+       SUM(CASE WHEN hd.trang_thai_thu = 'Đã thu' THEN hd.tong_tien ELSE 0 END) AS da_thu,
+       SUM(CASE WHEN hd.trang_thai_thu <> 'Đã thu' THEN hd.tong_tien ELSE 0 END) AS con_no
+FROM phongtro p
+JOIN hopdong h ON h.ma_phong = p.ma_phong
+JOIN hoadon hd ON hd.so_hop_dong = h.so_hop_dong
+GROUP BY p.ten_phong
+ORDER BY con_no DESC;
 ```
 
-### Báo cáo 6 — Doanh thu theo loại dịch vụ
+### Báo cáo 6 — Thực thu trong kỳ
 
-**Mục đích:** đánh giá dịch vụ nào mang lại doanh thu.
+**Trang:** Hóa đơn & Điện nước. **Mục đích:** số tiền thực nhận được trong kỳ (đã trừ phần còn nợ).
 
 ```sql
+SELECT ky_thang,
+       SUM(tong_tien)                                                   AS tong_hoa_don,
+       SUM(tong_tien) - SUM(CASE WHEN trang_thai_thu <> 'Đã thu'
+                                 THEN tong_tien ELSE 0 END)             AS thuc_thu
+FROM hoadon
+WHERE ky_thang = '2026-12'
+GROUP BY ky_thang;
+```
+
+### Báo cáo 7 — Chỉ số điện nước tiêu thụ theo kỳ
+
+**Trang:** Hóa đơn & Điện nước. **Mục đích:** cộng chỉ số đã tiêu thụ của tất cả phòng.
+
+```sql
+SELECT ky_thang,
+       SUM(dien_moi - dien_cu) AS dien_tieu_thu_kwh,
+       SUM(nuoc_moi - nuoc_cu) AS nuoc_tieu_thu_m3
+FROM hoadon
+WHERE ky_thang = '2026-12'
+GROUP BY ky_thang;
+```
+
+### Báo cáo 8 — Tổng thu, tổng chi, lợi nhuận
+
+**Trang:** Thu chi. **Mục đích:** quản lý dòng tiền vận hành.
+
+```sql
+SELECT to_char(ngay_giao_dich, 'YYYY-MM')                                       AS thang,
+       SUM(CASE WHEN loai_phieu IN ('Thu', 'Thu cọc') THEN so_tien ELSE 0 END)  AS tong_thu,
+       SUM(CASE WHEN loai_phieu IN ('Chi', 'Hoàn cọc') THEN so_tien ELSE 0 END) AS tong_chi,
+       SUM(CASE WHEN loai_phieu IN ('Thu', 'Thu cọc') THEN so_tien ELSE -so_tien END) AS lai_lo
+FROM phieuthuchi
+GROUP BY to_char(ngay_giao_dich, 'YYYY-MM')
+ORDER BY thang DESC;
+```
+
+### Báo cáo 9 — Quỹ tiền cọc đang giữ
+
+**Trang:** Thu chi. **Mục đích:** biết đang giữ bao nhiêu tiền cọc, đã hoàn lại bao nhiêu.
+
+```sql
+SELECT SUM(CASE WHEN loai_phieu = 'Thu cọc' THEN so_tien ELSE 0 END)  AS da_thu_coc,
+       SUM(CASE WHEN loai_phieu = 'Hoàn cọc' THEN so_tien ELSE 0 END) AS da_hoan_coc,
+       SUM(CASE WHEN loai_phieu = 'Thu cọc' THEN so_tien ELSE -so_tien END) AS quy_coc_dang_giu
+FROM phieuthuchi;
+```
+
+### Báo cáo 10 — Doanh thu và chi phí theo tháng
+
+**Trang:** Báo cáo. **Mục đích:** xu hướng doanh thu, chi phí của 6 tháng gần nhất.
+
+```sql
+SELECT to_char(ngay_giao_dich, 'YYYY-MM')                                       AS thang,
+       SUM(CASE WHEN loai_phieu IN ('Thu', 'Thu cọc') THEN so_tien ELSE 0 END)  AS doanh_thu,
+       SUM(CASE WHEN loai_phieu IN ('Chi', 'Hoàn cọc') THEN so_tien ELSE 0 END) AS chi_phi
+FROM phieuthuchi
+GROUP BY to_char(ngay_giao_dich, 'YYYY-MM')
+ORDER BY thang DESC
+LIMIT 6;
+```
+
+### Báo cáo 11 — Cơ cấu doanh thu theo hạng mục
+
+**Trang:** Báo cáo. **Mục đích:** xem doanh thu đến từ tiền phòng hay từng loại dịch vụ.
+
+```sql
+SELECT 'Tiền phòng' AS hang_muc,
+       COUNT(*)     AS so_lan,
+       SUM(p.gia_thue) AS thanh_tien
+FROM phongtro p
+JOIN hopdong h ON h.ma_phong = p.ma_phong
+UNION ALL
 SELECT dv.ten_dich_vu,
-       COUNT(*)             AS so_lan_dung,
-       SUM(sd.don_gia_chot) AS tong_gia_tri
+       COUNT(*),
+       SUM(sd.don_gia_chot)
 FROM sudung sd
 JOIN dichvu dv ON dv.ma_dich_vu = sd.ma_dich_vu
 GROUP BY dv.ten_dich_vu
-ORDER BY tong_gia_tri DESC;
+ORDER BY thanh_tien DESC;
 ```
 
-### Báo cáo 7 — Tỷ lệ lấp đầy phòng
+### Báo cáo 12 — Tỷ lệ lấp đầy và giá thuê trung bình
 
-**Mục đích:** đánh giá hiệu quả kinh doanh.
+**Trang:** Báo cáo. **Mục đích:** đánh giá hiệu quả kinh doanh và mức giá đang cho thuê.
 
 ```sql
 SELECT COUNT(*)                                                          AS tong_phong,
        COUNT(*) FILTER (WHERE trang_thai = 'Đang thuê')                   AS dang_thue,
-       COUNT(*) FILTER (WHERE trang_thai = 'Trống')                       AS trong,
-       COUNT(*) FILTER (WHERE trang_thai = 'Bảo trì')                     AS bao_tri,
-       ROUND(100.0 * COUNT(*) FILTER (WHERE trang_thai = 'Đang thuê') / COUNT(*), 2) AS ty_le_lap_day_pct
+       ROUND(100.0 * COUNT(*) FILTER (WHERE trang_thai = 'Đang thuê')
+             / COUNT(*), 2)                                              AS ty_le_lap_day_pct,
+       ROUND(AVG(gia_thue), 0)                                           AS gia_thue_trung_binh
 FROM phongtro;
 ```
 
-### Báo cáo 8 — Danh sách phòng nợ lớn
+### Báo cáo 13 — Đối soát điện nước
 
-**Mục đích:** đôn đốc thu tiền.
-
-```sql
-SELECT p.ten_phong, SUM(hd.tong_tien) AS tong_no
-FROM hoadon hd
-JOIN hopdong h ON h.so_hop_dong = hd.so_hop_dong
-JOIN phongtro p ON p.ma_phong = h.ma_phong
-WHERE hd.trang_thai_thu IN ('Chưa thu', 'Thu 1 phần', 'Quá hạn')
-GROUP BY p.ten_phong
-HAVING SUM(hd.tong_tien) > 5000000
-ORDER BY tong_no DESC;
-```
-
-### Báo cáo 9 — Khách thuê chưa có hợp đồng
-
-**Mục đích:** dọn dẹp hồ sơ.
+**Trang:** Báo cáo. **Mục đích:** so chỉ số các phòng với hóa đơn tổng để phát hiện hao hụt.
 
 ```sql
-SELECT ma_khach, ho_ten, so_dien_thoai
-FROM khachthue
-WHERE ma_khach NOT IN (SELECT ma_khach FROM thamgia);
-```
-
-### Báo cáo 10 — Phòng chưa phát sinh hóa đơn
-
-**Mục đích:** phát hiện phòng bị bỏ trống hóa đơn.
-
-```sql
-SELECT p.ma_phong, p.ten_phong, p.trang_thai
-FROM phongtro p
-WHERE p.ma_phong NOT IN (
-    SELECT DISTINCT h.ma_phong FROM hopdong h
-    JOIN hoadon hd ON hd.so_hop_dong = h.so_hop_dong
-);
-```
-
-### Báo cáo 11 — Khách chính của phòng đang thuê
-
-**Mục đích:** liên hệ khách thuê nhanh.
-
-```sql
-SELECT p.ten_phong, k.ho_ten, k.so_dien_thoai
-FROM phongtro p
-JOIN hopdong h ON h.ma_phong = p.ma_phong
-JOIN thamgia tg ON tg.so_hop_dong = h.so_hop_dong AND tg.vai_tro = 'Khách chính'
-JOIN khachthue k ON k.ma_khach = tg.ma_khach
-WHERE p.trang_thai = 'Đang thuê';
-```
-
-### Báo cáo 12 — Hóa đơn vượt trung bình
-
-**Mục đích:** phát hiện hóa đơn bất thường.
-
-```sql
-SELECT ma_hoa_don, ky_thang, tong_tien
+SELECT SUM(dien_moi - dien_cu) AS dien_cac_phong_kwh,
+       SUM(nuoc_moi - nuoc_cu) AS nuoc_cac_phong_m3
 FROM hoadon
-WHERE tong_tien > (SELECT AVG(tong_tien) FROM hoadon)
-ORDER BY tong_tien DESC;
+WHERE ky_thang = '2026-12';
 ```
 
-### Báo cáo 13 — Kỳ tháng doanh thu cao nhất
+> Trang web so sánh hai con số này với chỉ số hóa đơn tổng nhà nước nhập tay. Hóa đơn tổng hiện lưu ở trình duyệt nên chưa có trong cơ sở dữ liệu.
 
-**Mục đích:** đánh giá mùa vụ.
+### Báo cáo 14 — Tổng thực thu vận hành
+
+**Trang:** Báo cáo. **Mục đích:** tổng tiền thực nhận, không tính tiền cọc.
 
 ```sql
-SELECT ky_thang, SUM(tong_tien) AS doanh_thu
-FROM hoadon
-GROUP BY ky_thang
-HAVING SUM(tong_tien) >= ALL (SELECT SUM(tong_tien) FROM hoadon GROUP BY ky_thang);
+SELECT SUM(CASE WHEN loai_phieu = 'Thu' THEN so_tien ELSE 0 END) AS tong_thuc_thu,
+       SUM(CASE WHEN loai_phieu = 'Chi' THEN so_tien ELSE 0 END) AS tong_chi_phi
+FROM phieuthuchi
+WHERE to_char(ngay_giao_dich, 'YYYY-MM') = '2026-12';
 ```
 
-### Báo cáo 14 — Khách thuê tham gia nhiều hợp đồng nhất
+### Báo cáo 15 — Chi phí bảo trì và sự cố theo trạng thái
 
-**Mục đích:** thống kê khách quen.
+**Trang:** Bảo trì & Sự cố. **Mục đích:** theo dõi tiến độ xử lý và chi phí.
 
 ```sql
-SELECT k.ho_ten, COUNT(*) AS so_hop_dong
-FROM khachthue k
-JOIN thamgia tg ON tg.ma_khach = k.ma_khach
-GROUP BY k.ho_ten
-ORDER BY so_hop_dong DESC
-LIMIT 3;
+SELECT trang_thai,
+       COUNT(*)      AS so_phieu,
+       SUM(chi_phi)  AS tong_chi_phi
+FROM sucobaotri
+GROUP BY trang_thai
+ORDER BY tong_chi_phi DESC;
 ```
 
-### Báo cáo 15 — Xếp hạng phòng theo doanh thu
+### Báo cáo 16 — Lịch sử thay đổi đơn giá
 
-**Mục đích:** so sánh hiệu suất phòng.
-
-```sql
-SELECT p.ten_phong,
-       SUM(hd.tong_tien) AS doanh_thu,
-       RANK() OVER (ORDER BY SUM(hd.tong_tien) DESC) AS xep_hang
-FROM phongtro p
-JOIN hopdong h ON h.ma_phong = p.ma_phong
-JOIN hoadon hd ON hd.so_hop_dong = h.so_hop_dong
-GROUP BY p.ten_phong
-ORDER BY xep_hang;
-```
-
-### Báo cáo 16 — Tổng lũy kế doanh thu
-
-**Mục đích:** đánh giá xu hướng tăng trưởng.
+**Trang:** Dịch vụ. **Mục đích:** xem dịch vụ nào đã tăng hay giảm giá, từ ngày nào.
 
 ```sql
-SELECT ky_thang,
-       SUM(tong_tien)                               AS doanh_thu_thang,
-       SUM(SUM(tong_tien)) OVER (ORDER BY ky_thang) AS luy_ke
-FROM hoadon
-GROUP BY ky_thang
-ORDER BY ky_thang;
-```
-
-### Báo cáo 17 — So sánh tháng trước và tháng sau
-
-**Mục đích:** đánh giá biến động doanh thu.
-
-```sql
-SELECT ky_thang,
-       SUM(tong_tien) AS doanh_thu,
-       LAG(SUM(tong_tien)) OVER (ORDER BY ky_thang) AS thang_truoc,
-       SUM(tong_tien) - LAG(SUM(tong_tien)) OVER (ORDER BY ky_thang) AS chenh_lech
-FROM hoadon
-GROUP BY ky_thang
-ORDER BY ky_thang;
-```
-
-### Báo cáo 18 — Phân nhóm giá trị hóa đơn
-
-**Mục đích:** phân tích cơ cấu hóa đơn.
-
-```sql
-SELECT ma_hoa_don, tong_tien,
-       CASE
-           WHEN tong_tien >= 5000000 THEN 'Cao'
-           WHEN tong_tien >= 3000000 THEN 'Trung bình'
-           ELSE 'Thấp'
-       END AS nhom_gia_tri
-FROM hoadon
-ORDER BY tong_tien DESC;
-```
-
-### Báo cáo 19 — Cơ cấu nguồn thu
-
-**Mục đích:** phân tích doanh thu theo nhóm điện, nước.
-
-```sql
-SELECT 'Tiền điện' AS nguon,
-       SUM((hd.dien_moi - hd.dien_cu) * COALESCE(sd.don_gia_chot, 0)) AS so_tien
-FROM hoadon hd
-LEFT JOIN sudung sd ON sd.ma_hoa_don = hd.ma_hoa_don
-     AND sd.ma_dich_vu = (SELECT ma_dich_vu FROM dichvu WHERE ten_dich_vu = 'Tiền điện' LIMIT 1)
-UNION ALL
-SELECT 'Tiền nước',
-       SUM((hd.nuoc_moi - hd.nuoc_cu) * COALESCE(sd.don_gia_chot, 0))
-FROM hoadon hd
-LEFT JOIN sudung sd ON sd.ma_hoa_don = hd.ma_hoa_don
-     AND sd.ma_dich_vu = (SELECT ma_dich_vu FROM dichvu WHERE ten_dich_vu = 'Tiền nước' LIMIT 1)
-ORDER BY so_tien DESC;
-```
-
-### Báo cáo 20 — Danh sách sự cố bảo trì
-
-**Mục đích:** theo dõi tiến độ xử lý.
-
-```sql
-SELECT sc.ma_su_co, p.ten_phong, sc.tieu_de, sc.chi_phi,
-       sc.ben_chiu_chi_phi, sc.trang_thai
-FROM sucobaotri sc
-JOIN phongtro p ON p.ma_phong = sc.ma_phong
-ORDER BY sc.trang_thai, sc.chi_phi DESC;
+SELECT dv.ten_dich_vu,
+       ls.gia_cu,
+       ls.gia_moi,
+       ls.ngay_ap_dung
+FROM lichsugia ls
+JOIN dichvu dv ON dv.ma_dich_vu = ls.ma_dich_vu
+ORDER BY ls.ngay_ap_dung DESC;
 ```
 
 ## 5.3. Các view báo cáo
