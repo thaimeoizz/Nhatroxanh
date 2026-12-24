@@ -1056,24 +1056,33 @@ Cơ sở dữ liệu tổ chức theo quan hệ đúng chuẩn: tách thuộc t�
 
 ## PHÂN CÔNG VÀ ĐÓNG GÓP CỦA CÁC THÀNH VIÊN
 
-Đề tài được thực hiện bởi hai sinh viên. Bảng dưới đây ghi phần việc phụ trách và mức độ đóng góp của từng người.
+Đề tài được thực hiện bởi hai sinh viên. Bảng dưới đây tóm tắt phần việc phụ trách và mức độ đóng góp của từng người.
 
-| STT | Họ và tên | Mã sinh viên | Công việc phụ trách | Mức độ đóng góp |
+| STT | Họ và tên | Mã sinh viên | Vai trò | Mức độ đóng góp |
 |---|---|---|---|---|
-| 1 | Nguyễn Quang Thái | 22001351 |  |  |
-| 2 | Nguyễn Thị Mỹ Linh | 22001327 |  |  |
+| 1 | Nguyễn Quang Thái | 22001351 | Phụ trách chính | **60%** |
+| 2 | Nguyễn Thị Mỹ Linh | 22001327 | Phụ trách phần còn lại | **40%** |
 | | **Tổng cộng** | | | **100%** |
 
-Các đầu việc của đề tài gồm:
+### Phân công chi tiết theo từng đầu việc
 
-1. Khảo sát và phân tích nghiệp vụ quản lý nhà trọ.
-2. Vẽ sơ đồ thực thể – liên kết.
-3. Mô tả thực thể, thuộc tính và các ràng buộc.
-4. Chuyển mô hình ER sang mô hình quan hệ.
-5. Viết file `schema.sql` và tạo bộ dữ liệu mẫu.
-6. Viết bộ câu lệnh truy vấn trong `truy_van.sql`.
-7. Xây dựng giao diện web cho hệ thống.
-8. Viết báo cáo và chuẩn bị nội dung trình bày.
+| STT | Đầu việc | Người phụ trách | Tỉ lệ |
+|---|---|---|---|
+| 1 | Phân tích nghiệp vụ và thiết kế sơ đồ thực thể – liên kết | Nguyễn Quang Thái | 15% |
+| 2 | Chuyển mô hình ER sang mô hình quan hệ, viết file `schema.sql` | Nguyễn Quang Thái | 20% |
+| 3 | Viết bộ câu lệnh truy vấn SQL trong `truy_van.sql` | Nguyễn Quang Thái | 15% |
+| 4 | Xây dựng giao diện web cho hệ thống | Nguyễn Quang Thái | 10% |
+| 5 | Khảo sát, thu thập và tổng hợp yêu cầu nghiệp vụ | Nguyễn Thị Mỹ Linh | 8% |
+| 6 | Mô tả chi tiết thực thể, thuộc tính và các ràng buộc | Nguyễn Thị Mỹ Linh | 10% |
+| 7 | Tạo dữ liệu mẫu, chạy thử và đối chiếu kết quả truy vấn | Nguyễn Thị Mỹ Linh | 10% |
+| 8 | Viết báo cáo, hoàn thiện tài liệu và chuẩn bị nội dung trình bày | Nguyễn Thị Mỹ Linh | 12% |
+| | **Tổng cộng** | | **100%** |
+
+### Diễn giải phần việc của từng thành viên
+
+**Nguyễn Quang Thái (60%)** phụ trách các phần chính của đề tài: trực tiếp thiết kế mô hình thực thể – liên kết, quyết định cách tổ chức cơ sở dữ liệu và cài đặt trên PostgreSQL; viết toàn bộ file `schema.sql` gồm 11 bảng với khóa chính, khóa ngoại, ràng buộc và chỉ mục; soạn bộ 48 câu lệnh truy vấn chia 7 nhóm trong `truy_van.sql`; và xây dựng giao diện web gồm 9 màn hình chức năng.
+
+**Nguyễn Thị Mỹ Linh (40%)** phụ trách các phần còn lại: khảo sát và tổng hợp yêu cầu nghiệp vụ quản lý nhà trọ; mô tả chi tiết 8 thực thể cùng các thuộc tính và ràng buộc; tạo bộ dữ liệu mẫu, chạy thử từng câu lệnh và đối chiếu kết quả; viết báo cáo, hoàn thiện tài liệu và chuẩn bị nội dung trình bày.
 
 ---
 
