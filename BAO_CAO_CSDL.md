@@ -255,7 +255,3 @@ Hệ thống cơ sở dữ liệu của Nhà Trọ Xanh đã mô hình hóa đ�
 - **Khả năng báo cáo linh hoạt** nhờ các truy vấn thống kê, hàm cửa sổ và view.
 
 Hướng phát triển tiếp theo: bổ sung cột `user_id` và Row Level Security (RLS) để phân tách dữ liệu theo từng chủ nhà; tách các trường giao diện hiện lưu ở trình duyệt (localStorage) thành các bảng SQL riêng.
-
----
-
-*Tài liệu được tạo cho mục đích nộp đồ án môn Hệ quản trị cơ sở dữ liệu.*

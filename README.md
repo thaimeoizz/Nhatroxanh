@@ -176,10 +176,10 @@ Truy cập **http://localhost:3000**, đăng nhập bằng tài khoản Google �
 - **Môn học:** Hệ quản trị cơ sở dữ liệu
 - **Báo cáo:** `BAO_CAO_CSDL.pdf` (bản Markdown: `BAO_CAO_CSDL.md`)
 
-### Tài liệu nộp môn Cơ sở dữ liệu
+### Các file chính
 
 | File | Nội dung |
 |---|---|
-| `schema.sql` | Script tạo 11 bảng PostgreSQL: khóa chính, khóa ngoại, ràng buộc CHECK/UNIQUE, chỉ mục và dữ liệu mẫu |
-| `truy_van.sql` | Các câu lệnh SQL truy vấn, thống kê, báo cáo (51 câu, chia 7 nhóm) |
-| `BAO_CAO_CSDL.pdf` | Báo cáo đề tài, mô hình CSDL và danh sách report khả dĩ trên CSDL |
+| `schema.sql` | Cấu trúc 11 bảng PostgreSQL: khóa chính, khóa ngoại, ràng buộc, chỉ mục |
+| `truy_van.sql` | Các câu lệnh SQL truy vấn, thống kê, báo cáo |
+| `BAO_CAO_CSDL.pdf` | Báo cáo đề tài và mô hình cơ sở dữ liệu |

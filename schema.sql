@@ -1,16 +1,11 @@
 -- ============================================================================
 -- CƠ SỞ DỮ LIỆU QUẢN LÝ NHÀ TRỌ XANH
 -- ============================================================================
--- Đồ án môn: Hệ quản trị cơ sở dữ liệu
--- Hệ quản trị: PostgreSQL (Supabase)
---
--- Cách sử dụng:
---   Supabase Dashboard -> SQL Editor -> New query -> dán toàn bộ file -> Run
---
--- Ghi chú về tên bảng:
---   PostgreSQL tự động đổi tên bảng/chữ thường (PhongTro = phongtro).
---   Ứng dụng (supabaseRepository.ts) dùng tên chữ thường, nên file này
---   cũng viết chữ thường để khớp với code và database thật.
+-- Môn học          : Hệ quản trị cơ sở dữ liệu
+-- Hệ quản trị CSDL  : PostgreSQL
+-- Danh sách bảng    : phongtro, tiennghiphong, khachthue, hopdong, thamgia,
+--                     sucobaotri, hoadon, dichvu, sudung, lichsugia,
+--                     phieuthuchi
 -- ============================================================================
 
 -- Xóa bảng cũ (thứ tự con -> cha, tránh vi phạm khóa ngoại)
