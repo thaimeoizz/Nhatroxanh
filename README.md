@@ -181,7 +181,7 @@ Truy cập **http://localhost:3000**, đăng nhập bằng tài khoản Google �
 
 | File | Nội dung |
 |---|---|
-| `schema.sql` | Cấu trúc 11 bảng PostgreSQL: khóa chính, khóa ngoại, ràng buộc và chỉ mục (không kèm dữ liệu mẫu) |
+| `schema.sql` | Cấu trúc 11 bảng PostgreSQL: khóa chính, khóa ngoại và các ràng buộc (không kèm dữ liệu mẫu) |
 | `truy_van.sql` | 39 câu lệnh SQL chia 7 nhóm, mỗi câu ghi rõ màn hình web tương ứng |
 | `BAO_CAO_CSDL.pdf` | Báo cáo đề tài: mô hình ER, thiết kế cơ sở dữ liệu, các câu lệnh SQL và báo cáo khả dĩ |
 | `HUONG_DAN_CHAY_THU.md` | Cách chạy thử và đối chiếu từng câu lệnh với số liệu trên giao diện web |

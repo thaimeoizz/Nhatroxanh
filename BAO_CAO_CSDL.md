@@ -557,21 +557,25 @@ phieuthuchi → sudung → hoadon → thamgia → hopdong → sucobaotri → tie
 
 ## 4.4. Chỉ mục
 
-Để tăng tốc tra cứu, hệ thống tạo chỉ mục trên các cột được tra cứu nhiều:
+Cơ sở dữ liệu của hệ thống **không khai báo thêm chỉ mục riêng**. Với quy mô một khu nhà trọ, số bản ghi trong mỗi bảng không lớn nên các câu lệnh tra cứu đã chạy đủ nhanh.
 
-| STT | Chỉ mục | Bảng và cột được đánh chỉ mục |
-|---|---|---|
-| 1 | `idx_hopdong_ma_phong` | `hopdong` (ma_phong) |
-| 2 | `idx_hoadon_so_hop_dong` | `hoadon` (so_hop_dong) |
-| 3 | `idx_hoadon_ky_thang` | `hoadon` (ky_thang) |
-| 4 | `idx_thamgia_ma_khach` | `thamgia` (ma_khach) |
-| 5 | `idx_sucobaotri_ma_phong` | `sucobaotri` (ma_phong) |
-| 6 | `idx_sucobaotri_trang_thai` | `sucobaotri` (trang_thai) |
-| 7 | `idx_sudung_ma_dich_vu` | `sudung` (ma_dich_vu) |
-| 8 | `idx_lichsugia_ma_dich_vu` | `lichsugia` (ma_dich_vu) |
-| 9 | `idx_phieuthuchi_hoa_don` | `phieuthuchi` (ma_hoa_don) |
-| 10 | `idx_phieuthuchi_loai` | `phieuthuchi` (loai_phieu) |
-| 11 | `idx_phieuthuchi_ngay` | `phieuthuchi` (ngay_giao_dich) |
+Tuy nhiên PostgreSQL vẫn **tự động tạo chỉ mục** cho những cột có ràng buộc khóa chính hoặc ràng buộc duy nhất, cụ thể:
+
+| Bảng | Cột được PostgreSQL tự đánh chỉ mục |
+|---|---|
+| `phongtro` | `ma_phong` (khóa chính), `ten_phong` (duy nhất) |
+| `tiennghiphong` | cặp `ma_phong` và `tien_nghi` (khóa chính ghép) |
+| `khachthue` | `ma_khach` (khóa chính), `cccd` (duy nhất) |
+| `hopdong` | `so_hop_dong` (khóa chính) |
+| `thamgia` | cặp `so_hop_dong` và `ma_khach` (khóa chính ghép) |
+| `sucobaotri` | `ma_su_co` (khóa chính) |
+| `hoadon` | `ma_hoa_don` (khóa chính), cặp `so_hop_dong` và `ky_thang` (duy nhất) |
+| `dichvu` | `ma_dich_vu` (khóa chính), `ten_dich_vu` (duy nhất) |
+| `sudung` | cặp `ma_hoa_don` và `ma_dich_vu` (khóa chính ghép) |
+| `lichsugia` | `ma_lich_su` (khóa chính) |
+| `phieuthuchi` | `ma_phieu` (khóa chính) |
+
+Nhờ vậy những thao tác tra cứu thường dùng nhất như tìm phòng theo mã, tìm khách theo số căn cước, tìm hợp đồng theo số hợp đồng đều đã được tăng tốc sẵn mà không cần khai báo gì thêm.
 
 ---
 
@@ -1103,7 +1107,7 @@ Cơ sở dữ liệu tổ chức theo quan hệ đúng chuẩn: tách thuộc t�
 
 ### Diễn giải phần việc của từng thành viên
 
-**Nguyễn Quang Thái (60%)** phụ trách các phần chính của đề tài: trực tiếp thiết kế mô hình thực thể – liên kết, quyết định cách tổ chức cơ sở dữ liệu và cài đặt trên PostgreSQL; viết toàn bộ file `schema.sql` gồm 11 bảng với khóa chính, khóa ngoại, ràng buộc và chỉ mục; soạn bộ 39 câu lệnh truy vấn chia 7 nhóm trong `truy_van.sql`; và xây dựng giao diện web gồm 9 màn hình chức năng.
+**Nguyễn Quang Thái (60%)** phụ trách các phần chính của đề tài: trực tiếp thiết kế mô hình thực thể – liên kết, quyết định cách tổ chức cơ sở dữ liệu và cài đặt trên PostgreSQL; viết toàn bộ file `schema.sql` gồm 11 bảng với khóa chính, khóa ngoại và các ràng buộc; soạn bộ 39 câu lệnh truy vấn chia 7 nhóm trong `truy_van.sql`; và xây dựng giao diện web gồm 9 màn hình chức năng.
 
 **Nguyễn Thị Mỹ Linh (40%)** phụ trách các phần còn lại: khảo sát và tổng hợp yêu cầu nghiệp vụ quản lý nhà trọ; mô tả chi tiết 8 thực thể cùng các thuộc tính và ràng buộc; chạy thử từng câu lệnh truy vấn và đối chiếu kết quả hiển thị trên giao diện web; viết báo cáo, hoàn thiện tài liệu và chuẩn bị nội dung trình bày.
 
