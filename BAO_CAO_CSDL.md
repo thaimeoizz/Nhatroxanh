@@ -1,12 +1,13 @@
-# BÁO CÁO ĐỀ TÀI
-
-## Hệ thống quản lý nhà trọ Nhà Trọ Xanh
-
-- **Môn học:** Hệ quản trị cơ sở dữ liệu
-- **Tên đề tài:** Xây dựng hệ thống quản lý nhà trọ Nhà Trọ Xanh
-- **Công nghệ:** React 19, TypeScript, Vite, Tailwind CSS 4, Express, Firebase Authentication, Supabase PostgreSQL
-
----
+<!--COVER-->
+KICKER: BÁO CÁO MÔN HỌC
+SUBJECT: HỆ QUẢN TRỊ CƠ SỞ DỮ LIỆU
+TITLE: Hệ thống quản lý nhà trọ Nhà Trọ Xanh
+SUBTITLE: Xây dựng hệ thống quản lý nhà trọ Nhà Trọ Xanh
+AUTHORS:
+- Nguyễn Quang Thái — 22001351
+- Nguyễn Thị Mỹ Linh — 22001327
+DATE: Hà Nội, tháng 12 năm 2026
+<!--ENDCOVER-->
 
 ## MỤC LỤC
 
@@ -27,9 +28,8 @@
 
 3.1. Sơ đồ quan hệ giữa các bảng
 3.2. Mô tả chi tiết 11 bảng
-3.3. Mối quan hệ giữa các bảng
-3.4. Quy tắc toàn vẹn và xóa dữ liệu
-3.5. Chỉ mục
+3.3. Quy tắc toàn vẹn và xóa dữ liệu
+3.4. Chỉ mục
 
 **Chương 4. Các câu lệnh SQL**
 
@@ -114,43 +114,34 @@ Dữ liệu nghiệp vụ được lưu trữ trên **PostgreSQL** qua dịch v�
 
 ## 2.1. Quy trình nghiệp vụ quản lý nhà trọ
 
-Quy trình nghiệp vụ cơ bản của một khu nhà trọ được mô tả như sau:
+Quy trình nghiệp vụ cơ bản của một khu nhà trọ gồm các bước sau:
 
-```
-Đăng ký khách thuê
-        │
-        ▼
-Lập hợp đồng thuê phòng  ──►  Thu tiền cọc
-        │
-        ▼
-Ghi nhận khách vào ở  ──►  Ghi chỉ số điện nước đầu kỳ
-        │
-        ▼
-Mỗi tháng: chốt chỉ số  ──►  Lập hóa đơn  ──►  Thu tiền
-        │                                          │
-        ▼                                          ▼
-Sự cố bảo trì (nếu có)                     Cập nhật sổ thu chi
-        │
-        ▼
-Kết thúc: trả phòng  ──►  Quyết toán, hoàn cọc
-```
+| Bước | Công việc | Kết quả ghi nhận |
+|---|---|---|
+| 1 | Đăng ký khách thuê | Có hồ sơ khách (CCCD, số điện thoại) |
+| 2 | Lập hợp đồng thuê phòng, thu tiền cọc | Có hợp đồng và khoản thu cọc trong sổ thu chi |
+| 3 | Ghi nhận khách vào ở | Khách được gán vào phòng; ghi chỉ số điện nước đầu kỳ |
+| 4 | Hằng tháng: chốt chỉ số điện nước | Có chỉ số cũ và chỉ số mới của từng phòng |
+| 5 | Lập hóa đơn và thu tiền | Có hóa đơn; phiếu thu vào sổ thu chi |
+| 6 | Xử lý sự cố phát sinh (nếu có) | Có phiếu sự cố và chi phí bảo trì |
+| 7 | Kết thúc: trả phòng | Chấm dứt hợp đồng, quyết toán và hoàn cọc |
 
 Từ quy trình trên, hệ thống cần quản lý các đối tượng chính: **phòng trọ, khách thuê, hợp đồng, hóa đơn, dịch vụ, phiếu thu chi, sự cố bảo trì**.
 
 ## 2.2. Yêu cầu chức năng theo phân hệ
 
-| STT | Chức năng | Mô tả |
+| STT | Chức năng | Mô tả ngắn |
 |---|---|---|
-| 1 | Quản lý phòng | Thêm, sửa, xóa phòng; lưu mã, tên, giá thuê, tầng, diện tích, trạng thái |
-| 2 | Quản lý khách thuê | Lưu hồ sơ khách (họ tên, CCCD, SĐT, quê quán, biển số xe) |
-| 3 | Quản lý hợp đồng | Lập hợp đồng, gán nhiều khách vào một phòng, theo dõi thời hạn và tiền cọc |
-| 4 | Chốt điện nước | Nhập chỉ số cũ/mới, tính tiền theo đồng hồ, theo người hoặc khoán phòng |
-| 5 | Lập hóa đơn | Tính tiền phòng (có thể tính lẻ ngày), dịch vụ, phụ thu, giảm trừ |
-| 6 | Thu tiền | Thu đủ hoặc thu từng phần, tạo mã VietQR, in phiếu thu |
-| 7 | Thu chi | Sổ thu chi tách riêng quỹ tiền cọc |
-| 8 | Bảo trì | Phiếu sự cố, phân bổ chi phí chủ trọ / khách thuê |
-| 9 | Báo cáo | Doanh thu, tỉ lệ lấp đầy, công nợ, đối soát điện nước |
-| 10 | Cài đặt | Đơn giá dịch vụ, thông tin ngân hàng, sao lưu |
+| 1 | Phòng trọ | Thêm, sửa, xóa phòng; giá thuê, tầng, diện tích, tiện nghi |
+| 2 | Khách thuê | Hồ sơ khách: CCCD, SĐT, quê quán, biển số xe |
+| 3 | Hợp đồng | Lập hợp đồng, gán khách ở chung, tiền cọc, thời hạn |
+| 4 | Điện nước | Chốt chỉ số, tính theo công tơ / đầu người / khoán |
+| 5 | Hóa đơn | Tiền phòng, dịch vụ, phụ thu, giảm trừ, tính lẻ ngày |
+| 6 | Thu tiền | Thu đủ hoặc từng phần, mã VietQR, in phiếu |
+| 7 | Thu chi | Sổ thu chi, tách quỹ tiền cọc |
+| 8 | Bảo trì | Phiếu sự cố, phân bổ chi phí chủ trọ / khách |
+| 9 | Báo cáo | Doanh thu, cơ cấu thu, tỉ lệ lấp đầy, công nợ |
+| 10 | Cài đặt | Đơn giá, ngân hàng, sao lưu, xuất CSV |
 
 ## 2.3. Yêu cầu dữ liệu và ràng buộc
 
@@ -193,6 +184,13 @@ Sơ đồ dưới đây vẽ theo hướng **bảng cha → bảng con**. Mỗi 
 | `dichvu` | `sudung` | `sudung.ma_dich_vu` | 1 – nhiều |
 | `hoadon` | `phieuthuchi` | `phieuthuchi.ma_hoa_don` | 1 – nhiều (tùy chọn) |
 | `dichvu` | `lichsugia` | `lichsugia.ma_dich_vu` | 1 – nhiều |
+
+Trong đó có hai quan hệ **nhiều – nhiều** được tách bằng bảng trung gian:
+
+- **hopdong – khachthue:** một hợp đồng có nhiều khách ở chung, một khách có thể tham gia nhiều hợp đồng. Bảng trung gian là `thamgia`.
+- **hoadon – dichvu:** một hóa đơn dùng nhiều dịch vụ, một dịch vụ xuất hiện trong nhiều hóa đơn. Bảng trung gian là `sudung`.
+
+Riêng quan hệ **hoadon – phieuthuchi** là tùy chọn: một hóa đơn có thể có nhiều phiếu thu (thu từng phần), còn phiếu thu chi nhập tay thì không gắn hóa đơn.
 
 ## 3.2. Mô tả chi tiết 11 bảng
 
@@ -315,18 +313,7 @@ Bảng trung gian xử lý quan hệ **nhiều – nhiều** giữa hóa đơn v
 
 `ma_hoa_don` để trống với các phiếu thu/chi tay (tiền cọc, chi bảo trì). Một hóa đơn có thể được thu nhiều lần (thu từng phần), mỗi đợt thu là một phiếu riêng biệt.
 
-## 3.3. Mối quan hệ giữa các bảng
-
-- **phongtro – tiennghiphong:** một phòng có nhiều tiện nghi (1 – nhiều).
-- **phongtro – hopdong:** một phòng có thể có nhiều hợp đồng theo thời gian (1 – nhiều).
-- **phongtro – sucobaotri:** một phòng có nhiều sự cố bảo trì (1 – nhiều).
-- **hopdong – thamgia – khachthue:** một hợp đồng có nhiều khách thuê, một khách thuê có thể tham gia nhiều hợp đồng (nhiều – nhiều).
-- **hopdong – hoadon:** một hợp đồng phát sinh nhiều hóa đơn theo kỳ tháng (1 – nhiều).
-- **hoadon – sudung – dichvu:** một hóa đơn sử dụng nhiều dịch vụ, một dịch vụ xuất hiện trong nhiều hóa đơn (nhiều – nhiều).
-- **dichvu – lichsugia:** một dịch vụ có nhiều lần thay đổi giá (1 – nhiều).
-- **hoadon – phieuthuchi:** một hóa đơn có thể có nhiều phiếu thu; phiếu thu/chi tay không gắn hóa đơn.
-
-## 3.4. Quy tắc toàn vẹn và xóa dữ liệu
+## 3.3. Quy tắc toàn vẹn và xóa dữ liệu
 
 Khóa ngoại được cấu hình ba hành vi khác nhau:
 
@@ -342,16 +329,23 @@ Khi xóa một phòng hoặc hợp đồng, dữ liệu phải được xóa the
 phieuthuchi → sudung → hoadon → thamgia → hopdong → sucobaotri → tiennghiphong → phongtro
 ```
 
-## 3.5. Chỉ mục
+## 3.4. Chỉ mục
 
 Để tăng tốc tra cứu, hệ thống tạo chỉ mục trên các cột được tra cứu nhiều:
 
-```
-idx_hopdong_ma_phong      idx_hoadon_so_hop_dong    idx_hoadon_ky_thang
-idx_thamgia_ma_khach      idx_sucobaotri_ma_phong   idx_sucobaotri_trang_thai
-idx_sudung_ma_dich_vu     idx_lichsugia_ma_dich_vu  idx_phieuthuchi_hoa_don
-idx_phieuthuchi_loai      idx_phieuthuchi_ngay
-```
+| STT | Chỉ mục | Bảng và cột được đánh chỉ mục |
+|---|---|---|
+| 1 | `idx_hopdong_ma_phong` | `hopdong` (ma_phong) |
+| 2 | `idx_hoadon_so_hop_dong` | `hoadon` (so_hop_dong) |
+| 3 | `idx_hoadon_ky_thang` | `hoadon` (ky_thang) |
+| 4 | `idx_thamgia_ma_khach` | `thamgia` (ma_khach) |
+| 5 | `idx_sucobaotri_ma_phong` | `sucobaotri` (ma_phong) |
+| 6 | `idx_sucobaotri_trang_thai` | `sucobaotri` (trang_thai) |
+| 7 | `idx_sudung_ma_dich_vu` | `sudung` (ma_dich_vu) |
+| 8 | `idx_lichsugia_ma_dich_vu` | `lichsugia` (ma_dich_vu) |
+| 9 | `idx_phieuthuchi_hoa_don` | `phieuthuchi` (ma_hoa_don) |
+| 10 | `idx_phieuthuchi_loai` | `phieuthuchi` (loai_phieu) |
+| 11 | `idx_phieuthuchi_ngay` | `phieuthuchi` (ngay_giao_dich) |
 
 ---
 
@@ -781,7 +775,7 @@ ORDER BY ls.ngay_ap_dung DESC;
 
 ## 5.3. Các view báo cáo
 
-Hai view được định nghĩa sẵn để sử dụng lặp lại:
+Ứng dụng web lấy dữ liệu qua API của Supabase chứ không chạy trực tiếp các câu lệnh SQL. Vì vậy hai view dưới đây là **định nghĩa báo cáo viết sẵn bằng SQL**, dùng khi truy vấn trực tiếp trên cơ sở dữ liệu:
 
 ```sql
 -- View doanh thu theo tháng
@@ -815,7 +809,7 @@ Hệ thống cơ sở dữ liệu của Nhà Trọ Xanh đã mô hình hóa đ�
 - **Tính toàn vẹn tham chiếu** nhờ khóa ngoại và cơ chế `ON DELETE CASCADE / RESTRICT / SET NULL`.
 - **Tính toàn vẹn miền giá trị** nhờ các ràng buộc `CHECK`, `UNIQUE`.
 - **Tính nhất quán dữ liệu** nhờ việc lưu đơn giá chốt (`sudung.don_gia_chot`) và lịch sử giá (`lichsugia`).
-- **Khả năng báo cáo linh hoạt** nhờ 47 câu truy vấn, hàm cửa sổ và các view.
+- **Khả năng báo cáo linh hoạt** nhờ 47 câu truy vấn chia 7 nhóm và 16 báo cáo tổng hợp từ chính dữ liệu này.
 
 Cơ sở dữ liệu tổ chức theo quan hệ đúng chuẩn: tách thuộc tính đa trị (`tiennghiphong`), sử dụng bảng trung gian cho quan hệ nhiều – nhiều (`thamgia`, `sudung`), và lưu lịch sử thay đổi giá để không làm sai lệch dữ liệu lịch sử.
 
