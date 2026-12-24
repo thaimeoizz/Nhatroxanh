@@ -28,12 +28,13 @@ DATE: Hà Nội, 12/2026
 | Thi cuối kỳ | **08:30 ngày 29/12**, mỗi nhóm **20 phút gồm cả hỏi đáp**. Các nhóm tránh trùng đề bài. |
 | Gửi trước buổi thi 1 ngày | File `.sql`, báo cáo đề bài, các câu lệnh SQL và **report khả dĩ trên CSDL**. |
 
-Bài trình bày đi theo bốn bước:
+Bài trình bày đi theo năm bước:
 
-1. Trình bày mô hình ER: thực thể, thuộc tính và mối liên kết.
-2. Chuyển ER sang các bảng quan hệ.
-3. Giải thích khóa chính, khóa ngoại, `UNIQUE`, `CHECK` và toàn vẹn tham chiếu.
-4. Demo SQL, các view và report trên CSDL.
+1. Giới thiệu dự án, lý do và giải pháp.
+2. Trình bày mô hình ER: thực thể, thuộc tính và mối liên kết.
+3. Chuyển ER sang các bảng quan hệ.
+4. Giải thích khóa chính, khóa ngoại, `UNIQUE`, `CHECK` và toàn vẹn tham chiếu.
+5. Demo SQL, các view và report trên CSDL.
 
 **Điểm cần nhớ:** trọng tâm là ER → bảng quan hệ → ràng buộc → SQL, không phải kể thêm các tính năng web.
 
@@ -384,13 +385,13 @@ Chỉ cần chọn **2–3 report** để demo trong buổi thi, không cần ch
 
 ## 7. Kịch bản báo cáo 12–15 phút
 
-Phần trình bày chính dài **12–15 phút**, tập trung vào **sơ đồ ER và các kiến thức quan trọng của cơ sở dữ liệu**. Không đi sâu vào web.
+Phần trình bày chính dài **12–15 phút**. Mở đầu là dự án, lý do và giải pháp; sau đó đi vào sơ đồ ER và các kiến thức quan trọng của CSDL. Không đi sâu vào web.
 
 | Thời gian | Phần | Nội dung cần trình bày |
 |---|---|---|
-| 0–1 phút | Giới thiệu | Đề tài Nhà Trọ Xanh; trọng tâm là ER và CSDL. |
-| 1–5 phút | Sơ đồ ER | 8 thực thể, 7 mối liên kết; chỉ các liên kết quan trọng và hai thuộc tính đặc biệt. |
-| 5–8 phút | Chuyển ER sang quan hệ | Ba bảng phát sinh; tổng cộng 11 bảng, 54 cột, 10 khóa ngoại. |
+| 0–2 phút | Dự án, lý do và giải pháp | Giới thiệu Nhà Trọ Xanh, vấn đề quản lý và giải pháp CSDL. |
+| 2–6 phút | Sơ đồ ER | 8 thực thể, 7 mối liên kết; chỉ các liên kết quan trọng và hai thuộc tính đặc biệt. |
+| 6–8 phút | Chuyển ER sang quan hệ | Ba bảng phát sinh; tổng cộng 11 bảng, 54 cột, 10 khóa ngoại. |
 | 8–10 phút | Khóa và ràng buộc | Khóa chính, khóa ngoại, `UNIQUE`, `CHECK` và toàn vẹn tham chiếu. |
 | 10–12 phút | Demo SQL | Một câu B3 để giải thích `JOIN` qua bảng trung gian `thamgia`. |
 | 12–15 phút | Report/view và kết luận | Phần mở rộng nếu cần đủ 15 phút; giới thiệu một report trên CSDL. |
@@ -399,15 +400,15 @@ Nếu chỉ cần **12 phút**, bỏ phần 12–15 phút và nói câu kết lu
 
 ### Câu nói theo từng phần
 
-**0–1 phút — Giới thiệu**
+**0–2 phút — Dự án, lý do và giải pháp**
 
-> “Kính thưa thầy, nhóm em trình bày đề tài Nhà Trọ Xanh, tập trung vào mô hình ER và cơ sở dữ liệu.”
+> “Nhà Trọ Xanh là hệ thống quản lý khu nhà trọ. Việc quản lý phòng, khách thuê, hợp đồng, hóa đơn và thu chi bằng sổ sách dễ sai sót, khó tra cứu và tổng hợp báo cáo. Giải pháp của nhóm em là xây dựng cơ sở dữ liệu quan hệ trên PostgreSQL, từ mô hình ER đến các bảng, ràng buộc và truy vấn SQL để hỗ trợ quản lý và báo cáo.”
 
-**1–5 phút — Sơ đồ ER**
+**2–6 phút — Sơ đồ ER**
 
 > “Sơ đồ ER của nhóm em có 8 thực thể và 7 mối liên kết. Em sẽ chỉ các liên kết chính: PhongTro–HopDong là 1–N; HopDong–KhachThue là N–M; HoaDon–DichVu là N–M; HoaDon–PhieuThuChi là 1–N. `tien_nghi` là thuộc tính đa trị và `thoi_han_con_lai` là thuộc tính dẫn xuất.”
 
-**5–8 phút — Chuyển ER sang mô hình quan hệ**
+**6–8 phút — Chuyển ER sang mô hình quan hệ**
 
 > “Từ ER, 8 thực thể thành 8 bảng. `tien_nghi` tách thành bảng `tiennghiphong`; hai quan hệ nhiều – nhiều `Tham gia` và `Sử dụng` thành `thamgia` và `sudung`. Kết quả là 11 bảng, 54 cột và 10 khóa ngoại.”
 
