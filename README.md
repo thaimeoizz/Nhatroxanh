@@ -167,7 +167,6 @@ Truy cập **http://localhost:3000**, đăng nhập bằng tài khoản Google �
 ## 8. Ghi chú
 
 - Hệ thống phục vụ quản lý một khu nhà trọ; mọi tài khoản đăng nhập thao tác trên cùng một không gian dữ liệu. Hướng phát triển: bổ sung cột `user_id` và áp dụng Row Level Security (RLS) để phân tách dữ liệu theo từng chủ nhà.
-- Các tệp `firestore.rules`, `firebase-blueprint.json`, `security_spec.md` thuộc phiên bản trước (sử dụng Firestore), hiện không còn được sử dụng.
 
 ---
 
