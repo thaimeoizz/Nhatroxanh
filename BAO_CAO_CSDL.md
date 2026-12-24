@@ -165,44 +165,34 @@ Từ quy trình trên, hệ thống cần quản lý các đối tượng chính
 
 ## 3.1. Sơ đồ quan hệ giữa các bảng
 
-```
-                         ┌──────────────────┐
-                         │    phongtro      │
-                         │  (phòng trọ)     │
-                         └───────┬──────────┘
-              ┌─────────────────┼──────────────────┬───────────────────┐
-              │                 │                  │                   │
-              ▼                 ▼                  ▼                   ▼
-   ┌──────────────────┐ ┌──────────────┐ ┌────────────────┐ ┌────────────────┐
-   │ tiennghiphong    │ │   hopdong    │ │  sucobaotri    │ │                │
-   │ (tiện nghi)      │ │  (hợp đồng)  │ │  (sự cố)       │ │                │
-   └──────────────────┘ └──────┬───────┘ └────────────────┘ └────────────────┘
-                               │
-              ┌────────────────┼─────────────────┐
-              │                │                 │
-              ▼                ▼                 ▼
-   ┌──────────────────┐ ┌──────────────┐  ┌──────────────┐
-   │    thamgia       │ │    hoadon    │  │  phieuthuchi │
-   │ (khách-hợp đồng) │ │  (hóa đơn)   │  │  (thu/chi)   │
-   └────────┬─────────┘ └──────┬───────┘  └──────┬───────┘
-            │                  │                 │
-            ▼                  ▼                 │
-   ┌──────────────────┐ ┌──────────────┐          │
-   │   khachthue      │ │    sudung    │          │
-   │  (khách thuê)    │ │(dịch vụ đã   │          │
-   └──────────────────┘ │  chốt giá)   │          │
-                        └──────┬───────┘          │
-                               ▼                  │
-                        ┌──────────────┐          │
-                        │   dichvu     │          │
-                        │  (dịch vụ)   │          │
-                        └──────┬───────┘          │
-                               ▼                  │
-                        ┌──────────────┐          │
-                        │  lichsugia   │          │
-                        │ (lịch sử giá)│          │
-                        └──────────────┘          │
-```
+Sơ đồ dưới đây vẽ theo hướng **bảng cha → bảng con**. Mỗi mũi tên là một khóa ngoại.
+
+- **phongtro** (phòng trọ)
+  - **tiennghiphong** (tiện nghi)
+  - **hopdong** (hợp đồng)
+    - **thamgia** (khách tham gia) — cũng tham chiếu đến **khachthue**
+    - **hoadon** (hóa đơn)
+      - **sudung** (dịch vụ đã chốt) — cũng tham chiếu đến **dichvu**
+      - **phieuthuchi** (phiếu thu chi)
+  - **sucobaotri** (sự cố bảo trì)
+- **khachthue** (khách thuê)
+- **dichvu** (dịch vụ)
+  - **lichsugia** (lịch sử giá)
+
+Đầy đủ các mối quan hệ khóa ngoại được tổng hợp trong bảng sau:
+
+| Bảng cha | Bảng con | Khóa ngoại | Quan hệ |
+|---|---|---|---|
+| `phongtro` | `tiennghiphong` | `tiennghiphong.ma_phong` | 1 – nhiều |
+| `phongtro` | `hopdong` | `hopdong.ma_phong` | 1 – nhiều |
+| `phongtro` | `sucobaotri` | `sucobaotri.ma_phong` | 1 – nhiều |
+| `hopdong` | `thamgia` | `thamgia.so_hop_dong` | 1 – nhiều |
+| `hopdong` | `hoadon` | `hoadon.so_hop_dong` | 1 – nhiều |
+| `khachthue` | `thamgia` | `thamgia.ma_khach` | 1 – nhiều |
+| `hoadon` | `sudung` | `sudung.ma_hoa_don` | 1 – nhiều |
+| `dichvu` | `sudung` | `sudung.ma_dich_vu` | 1 – nhiều |
+| `hoadon` | `phieuthuchi` | `phieuthuchi.ma_hoa_don` | 1 – nhiều (tùy chọn) |
+| `dichvu` | `lichsugia` | `lichsugia.ma_dich_vu` | 1 – nhiều |
 
 ## 3.2. Mô tả chi tiết 11 bảng
 
