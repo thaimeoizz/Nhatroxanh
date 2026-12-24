@@ -18,15 +18,27 @@
 
 ## 2. Sơ đồ ER (2–6 phút)
 
-### 2–3 phút: cách đọc sơ đồ
+### 2–3 phút: quy ước về hình và thuộc tính
 
 **Cho xem:** `hinh/so_do_ER.jpg`.
 
 **Nói:**
 
-> “Trên sơ đồ ER, hình chữ nhật là thực thể, oval là thuộc tính và hình thoi là mối liên kết. Các chữ 1, N, M cho biết bản số của mối liên kết giữa hai thực thể.”
+> “Trên sơ đồ ER, hình chữ nhật là thực thể, oval là thuộc tính và hình thoi là mối liên kết. Thuộc tính được gạch chân là khóa; `(UQ)` nghĩa là duy nhất; oval nét kép là thuộc tính đa trị.”
 
-**Hướng dẫn:** Chỉ vào từng loại ký hiệu một lần, không giải thích quá dài.
+**Các quy ước cần giải thích:**
+
+| Ký hiệu trên sơ đồ | Định nghĩa | Ví dụ trong sơ đồ |
+|---|---|---|
+| Hình chữ nhật | **Thực thể:** đối tượng cần lưu trữ trong hệ thống. | `PhongTro`, `HopDong`, `HoaDon` |
+| Oval | **Thuộc tính:** thông tin của thực thể hoặc của mối liên kết. | `ten_phong`, `vai_tro` |
+| Oval nét kép | **Thuộc tính đa trị:** một thực thể có thể có nhiều giá trị cùng lúc. | `tien_nghi` của `PhongTro` |
+| Chữ gạch chân trong oval | **Thuộc tính khóa:** dùng để định danh từng bản ghi của thực thể. | `ma_phong`, `ma_khach`, `so_hop_dong` |
+| `(UQ)` | **Ràng buộc duy nhất:** giá trị không được trùng; đây không nhất thiết là khóa chính. | `ten_phong (UQ)`, `cccd (UQ)` |
+| Hình thoi | **Mối liên kết:** quan hệ giữa hai hoặc nhiều thực thể. | `Thuê`, `Tham gia`, `Sử dụng` |
+| Đường nối | Thể hiện sự liên hệ giữa thực thể, mối liên kết và thuộc tính. | Nối `PhongTro` với `Thuê`, nối `Thuê` với `HopDong` |
+
+**Hướng dẫn:** Chỉ vào từng ký hiệu khi nói. Bảng trên là ghi chú để giải thích chi tiết nếu thầy hỏi; không cần đọc hết bảng trong buổi trình bày.
 
 ### 3–4 phút: các thực thể
 
@@ -36,11 +48,20 @@
 
 **Hướng dẫn:** Chỉ lần lượt vào các hình chữ nhật; không cần đọc hết thuộc tính của từng thực thể.
 
-### 4–5 phút: các mối liên kết
+### 4–5 phút: bản số và các mối liên kết
+
+**Quy ước bản số:**
+
+| Ký hiệu | Ý nghĩa |
+|---|---|
+| `1` | Một bản ghi ở phía đó của mối liên kết. |
+| `N` hoặc `M` | Nhiều bản ghi ở phía đó; `N` và `M` là hai phía, không nhất thiết bằng nhau. |
+| `1–N` | Quan hệ một–nhiều: một bản ghi phía “một” có thể liên kết với nhiều bản ghi phía “nhiều”. |
+| `N–M` | Quan hệ nhiều–nhiều: nhiều bản ghi ở cả hai phía có thể liên kết với nhau. |
 
 **Nói:**
 
-> “Sơ đồ có 7 mối liên kết. PhongTro và HopDong là 1–N: một phòng có nhiều hợp đồng theo thời gian. HopDong và KhachThue là N–M qua mối liên kết Tham gia. PhongTro và SuCoBaoTri là 1–N; HopDong và HoaDon là 1–N; HoaDon và DichVu là N–M qua Sử dụng; HoaDon và PhieuThuChi là 1–N; DichVu và LichSuGia là 1–N.”
+> “`1` nghĩa là một bản ghi, `N` hoặc `M` nghĩa là nhiều bản ghi. `1–N` là một–nhiều, còn `N–M` là nhiều–nhiều. Sơ đồ có 7 mối liên kết: PhongTro–HopDong là 1–N; HopDong–KhachThue là N–M qua Tham gia; PhongTro–SuCoBaoTri là 1–N; HopDong–HoaDon là 1–N; HoaDon–DichVu là N–M qua Sử dụng; HoaDon–PhieuThuChi là 1–N; DichVu–LichSuGia là 1–N.”
 
 **Hướng dẫn:** Chỉ vào các hình thoi tương ứng. Nếu thời gian gấp, chỉ giải thích kỹ ba mối quan hệ: Thuê, Tham gia và Sử dụng.
 
@@ -48,7 +69,13 @@
 
 **Nói:**
 
-> “`tien_nghi` là thuộc tính đa trị vì một phòng có thể có nhiều tiện nghi. `thoi_han_con_lai` là thuộc tính dẫn xuất vì có thể tính từ ngày kết thúc hợp đồng và ngày hiện tại. Ngoài ra, mối liên kết Tham gia có thuộc tính `vai_tro`, còn mối liên kết Sử dụng có `don_gia_chot`.”
+> “`tien_nghi` được vẽ bằng oval nét kép vì là thuộc tính đa trị: một phòng có thể có nhiều tiện nghi. `thoi_han_con_lai` là thuộc tính dẫn xuất vì giá trị của nó được tính từ ngày kết thúc hợp đồng và ngày hiện tại, không cần lưu riêng trong bảng. Ngoài ra, mối liên kết Tham gia có thuộc tính `vai_tro`, còn mối liên kết Sử dụng có `don_gia_chot`.”
+
+**Giải thích thêm:**
+
+- **Thuộc tính của thực thể:** thuộc về một đối tượng, ví dụ `ten_phong` của `PhongTro`.
+- **Thuộc tính của mối liên kết:** thuộc về chính quan hệ giữa các thực thể, ví dụ `vai_tro` của `Tham gia` và `don_gia_chot` của `Sử dụng`.
+- **Thuộc tính dẫn xuất:** giá trị được tính từ dữ liệu có sẵn; `thoi_han_con_lai` được tính từ `ngay_ket_thuc` và ngày hiện tại.
 
 **Câu chuyển ý:**
 
