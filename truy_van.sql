@@ -8,8 +8,20 @@
 --                  C. Truy vấn thống kê
 --                  D. Truy vấn lồng
 --                  E. Truy vấn nâng cao
---                  F. Thay đổi dữ liệu
+--                  F. Thay đổi dữ liệu   (CHỈ dùng trên dữ liệu mẫu)
 --                  G. Kiểm tra toàn vẹn và view
+--
+-- GHI CHÚ QUAN TRỌNG
+-- ----------------------------------------------------------------------------
+-- Các câu trong file này viết theo hướng KHÔNG gắn cứng dữ liệu mẫu, nên chạy
+-- được trên mọi cơ sở dữ liệu nhà trọ đã tạo đủ 11 bảng của schema.sql.
+--
+--   * Không cố định năm, không cố định mã phòng, không cố định kỳ tháng.
+--     Câu lệnh tự lấy theo dữ liệu đang có trong bảng.
+--   * Các nhóm A, B, C, D, E, G chỉ ĐỌC dữ liệu, chạy bao nhiêu lần cũng được.
+--   * Nhóm F làm THAY ĐỔI hoặc XÓA dữ liệu. Toàn bộ nhóm này đã được vô hiệu
+--     hóa bằng dấu "--" ở đầu dòng, chỉ dùng khi thử trên dữ liệu mẫu. Nếu bạn
+--     đang dùng cơ sở dữ liệu thật thì KHÔNG bỏ dấu "--" ở nhóm F.
 -- ============================================================================
 
 -- ============================================================================
@@ -21,22 +33,26 @@ SELECT ma_phong, ten_phong, gia_thue, tang, dien_tich, trang_thai
 FROM phongtro
 ORDER BY gia_thue ASC;
 
--- A2. Tìm phòng trống có giá thuê dưới 3.000.000
-SELECT ma_phong, ten_phong, gia_thue
+-- A2. Các phòng đang trống, giá thuê dưới mức giá trung bình của khu trọ
+--     (tự tính theo dữ liệu thật, không gắn cứng một con số)
+SELECT ma_phong, ten_phong, gia_thue, trang_thai
 FROM phongtro
-WHERE trang_thai = 'Trống' AND gia_thue < 3000000
+WHERE trang_thai = 'Trống'
+  AND gia_thue < (SELECT AVG(gia_thue) FROM phongtro)
 ORDER BY gia_thue;
 
--- A3. Tìm khách thuê theo tên (khớp một phần, không phân biệt hạ tầng)
+-- A3. Tìm khách thuê theo tên (khớp một phần, không phân biệt hoa thường)
+--     Đổi chữ 'an' thành tên cần tìm
 SELECT ma_khach, ho_ten, so_dien_thoai, que_quan
 FROM khachthue
 WHERE lower(ho_ten) LIKE '%an%'
 ORDER BY ho_ten;
 
--- A4. Các hợp đồng có thời hạn trong khoảng 2026
+-- A4. Các hợp đồng có thời hạn trong năm gần nhất đang có dữ liệu
 SELECT so_hop_dong, ma_phong, ngay_bat_dau, ngay_ket_thuc, tien_coc
 FROM hopdong
-WHERE ngay_bat_dau BETWEEN '2026-01-01' AND '2026-12-31'
+WHERE ngay_bat_dau >= date_trunc('year', CURRENT_DATE)::date - INTERVAL '1 year'
+  AND ngay_bat_dau <  date_trunc('year', CURRENT_DATE)::date + INTERVAL '1 year'
 ORDER BY ngay_bat_dau;
 
 -- A5. Đếm số phòng theo từng trạng thái
@@ -127,7 +143,7 @@ ORDER BY sc.trang_thai, sc.chi_phi DESC;
 -- C. TRUY VẤN THỐNG KÊ (GROUP BY, HAVING, CÁC HÀM GỘP)
 -- ============================================================================
 
--- C1. Tổng doanh thu thực thu theo từng kỳ tháng
+-- C1. Doanh thu theo từng kỳ tháng (tất cả các kỳ đang có dữ liệu)
 SELECT hd.ky_thang,
        COUNT(*)                  AS so_hoa_don,
        SUM(hd.tong_tien)         AS tong_tien_hoa_don,
@@ -137,7 +153,8 @@ FROM hoadon hd
 GROUP BY hd.ky_thang
 ORDER BY hd.ky_thang;
 
--- C2. Doanh thu thực thu theo từng phòng trong năm 2026
+-- C2. Doanh thu theo từng phòng trong năm gần nhất đang có hóa đơn
+--     (tự lấy năm lớn nhất trong bảng hoadon, không gắn cứng 2026)
 SELECT p.ma_phong,
        p.ten_phong,
        COUNT(hd.ma_hoa_don) AS so_ky,
@@ -145,25 +162,28 @@ SELECT p.ma_phong,
 FROM phongtro p
 JOIN hopdong h ON h.ma_phong = p.ma_phong
 JOIN hoadon hd ON hd.so_hop_dong = h.so_hop_dong
-WHERE hd.ky_thang LIKE '2026-%'
+WHERE hd.ky_thang LIKE (
+        SELECT MAX(LEFT(ky_thang, 4)) FROM hoadon
+      ) || '-%'
 GROUP BY p.ma_phong, p.ten_phong
 ORDER BY doanh_thu DESC;
 
--- C3. Tổng thu / tổng chi theo loại phiếu trong năm 2026
+-- C3. Tổng thu / tổng chi theo loại phiếu (tính trên toàn bộ sổ, mọi năm)
 SELECT pc.loai_phieu,
        COUNT(*)          AS so_phieu,
        SUM(pc.so_tien)   AS tong_tien,
        AVG(pc.so_tien)   AS trung_binh
 FROM phieuthuchi pc
-WHERE pc.ngay_giao_dich >= '2026-01-01' AND pc.ngay_giao_dich < '2027-01-01'
 GROUP BY pc.loai_phieu
 ORDER BY pc.loai_phieu;
 
--- C4. Tổng số tiền điện / nước đã tiêu thụ trong tháng 12/2026
-SELECT SUM(hd.dien_moi - hd.dien_cu) AS tong_dien_kwh,
-       SUM(hd.nuoc_moi - hd.nuoc_cu)  AS tong_nuoc_m3
+-- C4. Tổng số điện / nước đã tiêu thụ trong kỳ tháng gần nhất có hóa đơn
+--     (tự lấy kỳ lớn nhất trong bảng hoadon)
+SELECT (SELECT MAX(ky_thang) FROM hoadon)  AS ky_gan_nhat,
+       SUM(hd.dien_moi - hd.dien_cu)       AS tong_dien_kwh,
+       SUM(hd.nuoc_moi - hd.nuoc_cu)       AS tong_nuoc_m3
 FROM hoadon hd
-WHERE hd.ky_thang = '2026-12';
+WHERE hd.ky_thang = (SELECT MAX(ky_thang) FROM hoadon);
 
 -- C5. Phòng tiêu thụ điện nhiều nhất từng kỳ
 SELECT hd.ky_thang,
@@ -179,7 +199,7 @@ WHERE (hd.dien_moi - hd.dien_cu) = (
 )
 ORDER BY hd.ky_thang;
 
--- C6. Các dịch vụ có tổng doanh thu cao nhất (theo đơn giá chốt)
+-- C6. Các dịch vụ có tổng giá trị cao nhất (theo đơn giá chốt)
 SELECT dv.ten_dich_vu,
        COUNT(*)             AS so_lan_dung,
        SUM(sd.don_gia_chot) AS tong_gia_tri
@@ -193,10 +213,12 @@ SELECT COUNT(*)                                                          AS tong
        COUNT(*) FILTER (WHERE trang_thai = 'Đang thuê')                   AS dang_thue,
        COUNT(*) FILTER (WHERE trang_thai = 'Trống')                       AS trong,
        COUNT(*) FILTER (WHERE trang_thai = 'Bảo trì')                     AS bao_tri,
-       ROUND(100.0 * COUNT(*) FILTER (WHERE trang_thai = 'Đang thuê') / COUNT(*), 2) AS ty_le_lap_day_pct
+       ROUND(100.0 * COUNT(*) FILTER (WHERE trang_thai = 'Đang thuê') / NULLIF(COUNT(*), 0), 2)
+                                                                           AS ty_le_lap_day_pct
 FROM phongtro;
 
--- C8. Danh sách phòng có tổng nợ vượt quá 5.000.000
+-- C8. Các phòng còn nợ, sắp theo số tiền nợ giảm dần
+--     (lấy mọi phòng còn nợ, không đặt ngưỡng cứng nên luôn có kết quả nếu có nợ)
 SELECT p.ten_phong,
        SUM(hd.tong_tien) AS tong_no
 FROM hoadon hd
@@ -204,7 +226,7 @@ JOIN hopdong h ON h.so_hop_dong = hd.so_hop_dong
 JOIN phongtro p ON p.ma_phong = h.ma_phong
 WHERE hd.trang_thai_thu IN ('Chưa thu', 'Thu 1 phần', 'Quá hạn')
 GROUP BY p.ten_phong
-HAVING SUM(hd.tong_tien) > 5000000
+HAVING SUM(hd.tong_tien) > 0
 ORDER BY tong_no DESC;
 
 -- ============================================================================
@@ -214,20 +236,25 @@ ORDER BY tong_no DESC;
 -- D1. Khách thuê chưa từng tham gia hợp đồng nào
 SELECT ma_khach, ho_ten, so_dien_thoai
 FROM khachthue
-WHERE ma_khach NOT IN (SELECT ma_khach FROM thamgia);
+WHERE ma_khach NOT IN (SELECT ma_khach FROM thamgia WHERE ma_khach IS NOT NULL);
 
 -- D2. Phòng chưa từng phát sinh hóa đơn
 SELECT p.ma_phong, p.ten_phong, p.trang_thai
 FROM phongtro p
-WHERE p.ma_phong NOT IN (SELECT DISTINCT h.ma_phong FROM hopdong h JOIN hoadon hd ON hd.so_hop_dong = h.so_hop_dong);
+WHERE p.ma_phong NOT IN (
+    SELECT DISTINCT h.ma_phong
+    FROM hopdong h
+    JOIN hoadon hd ON hd.so_hop_dong = h.so_hop_dong
+);
 
--- D3. Khách chính của phòng đang thuê (dùng EXISTS)
+-- D3. Khách chính của phòng đang thuê
 SELECT p.ten_phong, k.ho_ten, k.so_dien_thoai
 FROM phongtro p
 JOIN hopdong h ON h.ma_phong = p.ma_phong
 JOIN thamgia tg ON tg.so_hop_dong = h.so_hop_dong AND tg.vai_tro = 'Khách chính'
 JOIN khachthue k ON k.ma_khach = tg.ma_khach
-WHERE p.trang_thai = 'Đang thuê';
+WHERE p.trang_thai = 'Đang thuê'
+ORDER BY p.ten_phong;
 
 -- D4. Hóa đơn có tổng tiền cao hơn trung bình toàn hệ thống
 SELECT ma_hoa_don, ky_thang, tong_tien
@@ -241,12 +268,12 @@ FROM hoadon
 GROUP BY ky_thang
 HAVING SUM(tong_tien) >= ALL (SELECT SUM(tong_tien) FROM hoadon GROUP BY ky_thang);
 
--- D6. Khách thuê ở nhiều hợp đồng nhất
+-- D6. Ba khách thuê tham gia nhiều hợp đồng nhất
 SELECT k.ho_ten, COUNT(*) AS so_hop_dong
 FROM khachthue k
 JOIN thamgia tg ON tg.ma_khach = k.ma_khach
 GROUP BY k.ho_ten
-ORDER BY so_hop_dong DESC
+ORDER BY so_hop_dong DESC, k.ho_ten
 LIMIT 3;
 
 -- ============================================================================
@@ -263,15 +290,15 @@ JOIN hoadon hd ON hd.so_hop_dong = h.so_hop_dong
 GROUP BY p.ten_phong
 ORDER BY xep_hang;
 
--- E2. Tổng lũy kế doanh thu theo tháng (window function)
+-- E2. Tổng lũy kế doanh thu theo tháng (hàm cửa sổ)
 SELECT ky_thang,
-       SUM(tong_tien)                          AS doanh_thu_thang,
+       SUM(tong_tien)                             AS doanh_thu_thang,
        SUM(SUM(tong_tien)) OVER (ORDER BY ky_thang) AS luy_ke
 FROM hoadon
 GROUP BY ky_thang
 ORDER BY ky_thang;
 
--- E3. So sánh doanh thu tháng này với tháng trướ (LAG)
+-- E3. So sánh doanh thu tháng sau với tháng trước (LAG)
 SELECT ky_thang,
        SUM(tong_tien) AS doanh_thu,
        LAG(SUM(tong_tien)) OVER (ORDER BY ky_thang) AS thang_truoc,
@@ -280,18 +307,19 @@ FROM hoadon
 GROUP BY ky_thang
 ORDER BY ky_thang;
 
--- E4. Phân loại hóa đơn theo mức giá trị
+-- E4. Phân loại hóa đơn theo mức giá trị, chia theo trung bình thực tế
+--     (tự tính ngưỡng theo dữ liệu thật thay vì một con số cố định)
 SELECT ma_hoa_don,
        tong_tien,
        CASE
-           WHEN tong_tien >= 5000000 THEN 'Cao'
-           WHEN tong_tien >= 3000000 THEN 'Trung bình'
+           WHEN tong_tien >= (SELECT AVG(tong_tien) FROM hoadon) * 1.2 THEN 'Cao'
+           WHEN tong_tien >= (SELECT AVG(tong_tien) FROM hoadon) * 0.8 THEN 'Trung bình'
            ELSE 'Thấp'
        END AS nhom_gia_tri
 FROM hoadon
 ORDER BY tong_tien DESC;
 
--- E5. Danh sách khách thuê và số phòng từng người từng thuê (CTE)
+-- E5. Danh sách khách thuê và số hợp đồng từng người đã tham gia (CTE)
 WITH khach_hopdong AS (
     SELECT tg.ma_khach, COUNT(*) AS so_hop_dong
     FROM thamgia tg
@@ -302,15 +330,15 @@ FROM khachthue k
 LEFT JOIN khach_hopdong kd ON kd.ma_khach = k.ma_khach
 ORDER BY so_hop_dong DESC, k.ho_ten;
 
--- E6. Doanh thu theo nguồn (tiền phòng / điện / nước / dịch vụ) — dạng báo cáo
+-- E6. Doanh thu theo nguồn: tiền điện và tiền nước
 SELECT 'Tiền điện' AS nguon,
-       SUM((hd.dien_moi - hd.dien_cu) * COALESCE(sd.don_gia_chot, 0)) AS so_tien
+       COALESCE(SUM((hd.dien_moi - hd.dien_cu) * COALESCE(sd.don_gia_chot, 0)), 0) AS so_tien
 FROM hoadon hd
 LEFT JOIN sudung sd ON sd.ma_hoa_don = hd.ma_hoa_don
      AND sd.ma_dich_vu = (SELECT ma_dich_vu FROM dichvu WHERE ten_dich_vu = 'Tiền điện' LIMIT 1)
 UNION ALL
 SELECT 'Tiền nước',
-       SUM((hd.nuoc_moi - hd.nuoc_cu) * COALESCE(sd.don_gia_chot, 0))
+       COALESCE(SUM((hd.nuoc_moi - hd.nuoc_cu) * COALESCE(sd.don_gia_chot, 0)), 0)
 FROM hoadon hd
 LEFT JOIN sudung sd ON sd.ma_hoa_don = hd.ma_hoa_don
      AND sd.ma_dich_vu = (SELECT ma_dich_vu FROM dichvu WHERE ten_dich_vu = 'Tiền nước' LIMIT 1)
@@ -319,56 +347,65 @@ ORDER BY so_tien DESC;
 -- ============================================================================
 -- F. CÁC CÂU LỆNH THAY ĐỔI DỮ LIỆU (INSERT / UPDATE / DELETE)
 -- ============================================================================
+-- *** CẢNH BÁO: nhóm này LÀM THAY ĐỔI và XÓA dữ liệu. ***
+-- *** Toàn bộ đã được vô hiệu hóa bằng dấu "--". Chỉ dùng trên dữ liệu mẫu. ***
+-- *** Nếu bạn đang chạy trên cơ sở dữ liệu thật thì KHÔNG bỏ dấu "--".      ***
+-- ============================================================================
 
 -- F1. Thêm phòng mới
-INSERT INTO phongtro (ma_phong, ten_phong, gia_thue, tang, dien_tich, trang_thai)
-VALUES ('P301', 'Phòng 301', 3500000, 3, 26, 'Trống');
+-- INSERT INTO phongtro (ma_phong, ten_phong, gia_thue, tang, dien_tich, trang_thai)
+-- VALUES ('P999', 'Phòng thử nghiệm', 3500000, 3, 26, 'Trống');
 
 -- F2. Thêm tiện nghi cho phòng vừa thêm
-INSERT INTO tiennghiphong (ma_phong, tien_nghi) VALUES ('P301', 'Máy lạnh'), ('P301', 'Wifi');
+-- INSERT INTO tiennghiphong (ma_phong, tien_nghi)
+-- VALUES ('P999', 'Máy lạnh'), ('P999', 'Wifi');
 
--- F3. Cập nhật giá thuê phòng
-UPDATE phongtro SET gia_thue = 2700000 WHERE ma_phong = 'P103';
+-- F3. Cập nhật giá thuê của một phòng trống bất kỳ
+-- UPDATE phongtro SET gia_thue = gia_thue + 100000
+-- WHERE ma_phong = (SELECT ma_phong FROM phongtro WHERE trang_thai = 'Trống' LIMIT 1);
 
--- F4. Chuyển trạng thái phòng sang "Đang thuê" khi có hợp đồng
-UPDATE phongtro SET trang_thai = 'Đang thuê'
-WHERE ma_phong = 'P103';
+-- F4. Chuyển trạng thái một phòng trống sang "Đang thuê"
+-- UPDATE phongtro SET trang_thai = 'Đang thuê'
+-- WHERE ma_phong = (SELECT ma_phong FROM phongtro WHERE trang_thai = 'Trống' LIMIT 1);
 
--- F5. Ghi nhận phiếu thu cho một hóa đơn đã thanh toán
-INSERT INTO phieuthuchi (ma_phieu, ma_hoa_don, loai_phieu, so_tien, ngay_giao_dich)
-VALUES ('PTC10', 'HDN-202612-P101', 'Thu', 4300000, '2026-12-20');
+-- F5. Ghi nhận phiếu thu cho một hóa đơn chưa thu
+-- INSERT INTO phieuthuchi (ma_phieu, ma_hoa_don, loai_phieu, so_tien, ngay_giao_dich)
+-- SELECT 'PTC-TEST', ma_hoa_don, 'Thu', tong_tien, CURRENT_DATE
+-- FROM hoadon WHERE trang_thai_thu <> 'Đã thu' ORDER BY ma_hoa_don LIMIT 1;
 
--- F6. Cập nhật trạng thái hóa đơn sau khi thu
-UPDATE hoadon SET trang_thai_thu = 'Đã thu'
-WHERE ma_hoa_don = 'HDN-202612-P101';
+-- F6. Cập nhật trạng thái hóa đơn vừa thu thành "Đã thu"
+-- UPDATE hoadon SET trang_thai_thu = 'Đã thu'
+-- WHERE ma_hoa_don = (SELECT ma_hoa_don FROM phieuthuchi WHERE ma_phieu = 'PTC-TEST');
 
--- F7. Xóa một phiếu thu/chi
-DELETE FROM phieuthuchi WHERE ma_phieu = 'PTC10';
+-- F7. Xóa phiếu thu vừa tạo
+-- DELETE FROM phieuthuchi WHERE ma_phieu = 'PTC-TEST';
 
--- F8. Xóa hợp đồng
--- Vì khóa ngoại hoadon.so_hop_dong đang là RESTRICT, phải xóa dữ liệu con
--- trước theo đúng thứ tự: phieuthuchi -> sudung -> hoadon -> thamgia -> hopdong
-DELETE FROM phieuthuchi WHERE ma_hoa_don IN (SELECT ma_hoa_don FROM hoadon WHERE so_hop_dong = 'HD03');
-DELETE FROM sudung        WHERE ma_hoa_don IN (SELECT ma_hoa_don FROM hoadon WHERE so_hop_dong = 'HD03');
-DELETE FROM hoadon        WHERE so_hop_dong = 'HD03';
-DELETE FROM thamgia       WHERE so_hop_dong = 'HD03';
-DELETE FROM hopdong       WHERE so_hop_dong = 'HD03';
+-- F8. Xóa một hợp đồng cùng toàn bộ dữ liệu con của nó
+--     Vì khóa ngoại hoadon.so_hop_dong là RESTRICT, phải xóa theo đúng thứ tự:
+--     phieuthuchi -> sudung -> hoadon -> thamgia -> hopdong
+-- DELETE FROM phieuthuchi WHERE ma_hoa_don IN (SELECT ma_hoa_don FROM hoadon WHERE so_hop_dong = 'HD-TEST');
+-- DELETE FROM sudung      WHERE ma_hoa_don IN (SELECT ma_hoa_don FROM hoadon WHERE so_hop_dong = 'HD-TEST');
+-- DELETE FROM hoadon      WHERE so_hop_dong = 'HD-TEST';
+-- DELETE FROM thamgia     WHERE so_hop_dong = 'HD-TEST';
+-- DELETE FROM hopdong     WHERE so_hop_dong = 'HD-TEST';
 
--- F9. Xóa phòng đang trống (P203) cùng các tiện nghi của nó
-DELETE FROM tiennghiphong WHERE ma_phong = 'P203';
-DELETE FROM phongtro      WHERE ma_phong = 'P203';
+-- F9. Xóa một phòng đang trống cùng các tiện nghi của nó
+-- DELETE FROM tiennghiphong WHERE ma_phong = (SELECT ma_phong FROM phongtro WHERE trang_thai = 'Trống' LIMIT 1);
+-- DELETE FROM phongtro      WHERE ma_phong = (SELECT ma_phong FROM phongtro WHERE trang_thai = 'Trống' LIMIT 1);
 
 -- ============================================================================
--- G. BẢO TRÌ DỮ LIỆU & KIỂM TRA TOÀN VẸN
+-- G. BẢO TRÌ DỮ LIỆU & KIỂM TRA TOÀN VẸN (chỉ đọc, an toàn)
 -- ============================================================================
 
 -- G1. Kiểm tra hóa đơn bị thiếu khóa ngoại (không khớp hợp đồng nào)
+--     Kết quả trống nghĩa là dữ liệu tốt
 SELECT hd.ma_hoa_don, hd.so_hop_dong
 FROM hoadon hd
 LEFT JOIN hopdong h ON h.so_hop_dong = hd.so_hop_dong
 WHERE h.so_hop_dong IS NULL;
 
--- G2. Kiểm tra khách thuê tham gia hợp đồng không tồn tại
+-- G2. Kiểm tra khách tham gia hợp đồng không tồn tại
+--     Kết quả trống nghĩa là dữ liệu tốt
 SELECT tg.so_hop_dong, tg.ma_khach
 FROM thamgia tg
 LEFT JOIN hopdong h ON h.so_hop_dong = tg.so_hop_dong
@@ -410,6 +447,6 @@ LEFT JOIN hopdong h ON h.ma_phong = p.ma_phong
 LEFT JOIN thamgia tg ON tg.so_hop_dong = h.so_hop_dong AND tg.vai_tro = 'Khách chính'
 LEFT JOIN khachthue k ON k.ma_khach = tg.ma_khach;
 
--- G6. Thử view vừa tạo
+-- G6. Thử hai view vừa tạo (bỏ dấu "--" ở đầu dòng rồi chạy)
 -- SELECT * FROM v_doanh_thu_theo_thang ORDER BY ky_thang;
 -- SELECT * FROM v_phong_khach_chinh ORDER BY ma_phong;

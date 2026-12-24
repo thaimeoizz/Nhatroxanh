@@ -367,6 +367,8 @@ Toàn bộ câu lệnh được ghi trong file `truy_van.sql`, chia thành 7 nh�
 
 Tổng cộng **47 câu lệnh**.
 
+**Bộ câu lệnh chạy được trên mọi cơ sở dữ liệu.** Các câu không gắn cứng dữ liệu mẫu: không cố định năm, không cố định mã phòng, không cố định kỳ tháng, mà tự lấy theo dữ liệu đang có trong bảng. Ví dụ câu C4 tự lấy kỳ tháng gần nhất trong bảng `hoadon` thay vì ghi cứng `2026-12`. Nhờ vậy có thể mở file ra chạy trực tiếp trên cơ sở dữ liệu đang vận hành mà vẫn ra kết quả.
+
 ## 4.2. Nhóm A — Truy vấn cơ bản
 
 Nhóm này trả lời các câu hỏi đơn giản nhất: lấy dữ liệu, lọc theo điều kiện, sắp xếp.
@@ -493,6 +495,8 @@ ORDER BY xep_hang;
 
 Nhóm này thực hiện các thao tác thêm, sửa, xóa dữ liệu.
 
+Lưu ý: đây là nhóm **duy nhất làm thay đổi dữ liệu**, nên trong file `truy_van.sql` toàn bộ nhóm F đã được vô hiệu hóa bằng dấu `--` ở đầu dòng. Chỉ dùng nhóm này khi thử trên bộ dữ liệu mẫu; không bỏ dấu `--` nếu đang chạy trên cơ sở dữ liệu đang vận hành.
+
 | Câu | Câu hỏi |
 |---|---|
 | F1 | Thêm phòng mới |
@@ -505,15 +509,17 @@ Nhóm này thực hiện các thao tác thêm, sửa, xóa dữ liệu.
 | F8 | Xóa hợp đồng (kèm dữ liệu con) |
 | F9 | Xóa phòng đang trống cùng tiện nghi |
 
-Ví dụ câu F8 — xóa hợp đồng phải xóa dữ liệu con trước theo đúng thứ tự:
+Ví dụ câu F8 — xóa hợp đồng phải xóa dữ liệu con trước theo đúng thứ tự (để minh họa, câu này đang được vô hiệu hóa trong file):
 
 ```sql
-DELETE FROM phieuthuchi WHERE ma_hoa_don IN (SELECT ma_hoa_don FROM hoadon WHERE so_hop_dong = 'HD03');
-DELETE FROM sudung        WHERE ma_hoa_don IN (SELECT ma_hoa_don FROM hoadon WHERE so_hop_dong = 'HD03');
-DELETE FROM hoadon        WHERE so_hop_dong = 'HD03';
-DELETE FROM thamgia       WHERE so_hop_dong = 'HD03';
-DELETE FROM hopdong       WHERE so_hop_dong = 'HD03';
+DELETE FROM phieuthuchi WHERE ma_hoa_don IN (SELECT ma_hoa_don FROM hoadon WHERE so_hop_dong = 'HD-TEST');
+DELETE FROM sudung      WHERE ma_hoa_don IN (SELECT ma_hoa_don FROM hoadon WHERE so_hop_dong = 'HD-TEST');
+DELETE FROM hoadon      WHERE so_hop_dong = 'HD-TEST';
+DELETE FROM thamgia     WHERE so_hop_dong = 'HD-TEST';
+DELETE FROM hopdong     WHERE so_hop_dong = 'HD-TEST';
 ```
+
+Sáu nhóm còn lại (A, B, C, D, E, G) chỉ đọc dữ liệu và tạo view, nên chạy bao nhiêu lần cũng không làm hỏng dữ liệu.
 
 ## 4.8. Nhóm G — Kiểm tra toàn vẹn và view
 

@@ -1,5 +1,7 @@
 # KẾT QUẢ MONG ĐỢI KHI CHẠY THỬ
 
+> **Lưu ý mới:** file `truy_van.sql` đã được sửa để **chạy được trên mọi cơ sở dữ liệu**, kể cả cơ sở dữ liệu nhà trọ bạn đang dùng. Câu lệnh không còn gắn cứng năm, mã phòng hay kỳ tháng nữa. Vì vậy khi chạy trên dữ liệu thật của bạn, **số liệu sẽ khác** các con số ghi dưới đây — đó là đúng, không phải lỗi. Cách hiểu: *ra được kết quả, không báo lỗi* là đạt.
+
 Tài liệu này ghi sẵn **kết quả đúng** của các câu lệnh trong `truy_van.sql`, tính trên bộ dữ liệu mẫu nằm trong `schema.sql`. Khi bạn chạy từng câu trong Supabase, hãy mở tài liệu này ra so: giống là đúng, khác thì chép lại kết quả thật rồi nhờ kiểm tra.
 
 ---
@@ -148,11 +150,11 @@ Tài liệu này ghi sẵn **kết quả đúng** của các câu lệnh trong `
 
 ## 6. Nhóm F và G — cẩn thận, chúng làm thay đổi dữ liệu
 
-**Nhóm F thêm / sửa / xóa dữ liệu thật.** Chạy xong thì số liệu không còn giống bảng ở mục 1 nữa. Muốn thử lại từ đầu thì chạy lại `schema.sql`.
+**Nhóm F hiện đã được vô hiệu hóa bằng dấu `--` trong file, nên chạy file từ đầu đến cuối cũng không làm thay đổi dữ liệu.** Chỉ khi bạn chủ động bỏ dấu `--` thì nhóm này mới thêm / sửa / xóa dữ liệu. Chạy xong thì số liệu không còn giống bảng ở mục 1 nữa. Muốn thử lại từ đầu thì chạy lại `schema.sql`.
 
-Thứ tự nên chạy: F1 (thêm phòng P301) → F2 (thêm tiện nghi) → F3 (đổi giá P103 thành 2.700.000) → F4 (P103 thành Đang thuê) → F5 (thêm phiếu thu PTC10) → F6 (hóa đơn HDN-202612-P101 thành Đã thu) → F7 (xóa phiếu PTC10) → F8 (xóa hợp đồng HD03 cùng dữ liệu liên quan) → F9 (xóa phòng P203).
+Nếu muốn thử nhóm F trên dữ liệu mẫu (không phải dữ liệu thật), bỏ dấu `--` ở đầu từng dòng rồi chạy theo thứ tự: F1 (thêm phòng P999) → F2 (thêm tiện nghi) → F3 (tăng giá một phòng trống thêm 100.000) → F4 (chuyển một phòng trống sang Đang thuê) → F5 (thêm phiếu thu PTC-TEST) → F6 (đánh dấu hóa đơn đó đã thu) → F7 (xóa phiếu PTC-TEST) → F8 (xóa hợp đồng HD-TEST cùng dữ liệu liên quan) → F9 (xóa một phòng trống).
 
-Sau F8 và F9, chạy lại G3 sẽ thấy số bản ghi giảm đi: còn 5 phòng, 2 hợp đồng, 3 hóa đơn.
+Chạy xong, muốn trả dữ liệu mẫu về như cũ thì chạy lại `schema.sql`.
 
 **Nhóm G — kết quả mong đợi**
 
@@ -169,9 +171,10 @@ Có 3 câu chạy ra **0 dòng**. Đây là chuyện **bình thường**, vì d�
 
 | Câu | Hỏi gì | Vì sao trống |
 |---|---|---|
-| C8 | Phòng nào nợ trên 5 triệu | Phòng nợ nhiều nhất mới 4.700.000, chưa ai vượt 5 triệu |
 | D1 | Khách nào chưa có hợp đồng | Cả 5 khách trong dữ liệu mẫu đều đã có hợp đồng |
 | G1, G2 | Dữ liệu có bị lỗi mồ côi không | Không có lỗi — trống chính là câu trả lời tốt |
+
+**Câu C8 đã được sửa** để không còn đặt ngưỡng cứng 5 triệu, nên trên dữ liệu mẫu nó sẽ ra **3 dòng** (Phòng 102 nợ 4.700.000, Phòng 201 nợ 4.700.000, Phòng 101 nợ 4.300.000) thay vì bảng trống như trước.
 
 **Nếu thầy hỏi "sao câu này không ra gì"**, bạn trả lời được ngay:
 
