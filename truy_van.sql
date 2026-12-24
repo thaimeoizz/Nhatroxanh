@@ -339,11 +339,18 @@ WHERE ma_hoa_don = 'HDN-202612-P101';
 -- F7. Xóa một phiếu thu/chi
 DELETE FROM phieuthuchi WHERE ma_phieu = 'PTC10';
 
--- F8. Xóa hợp đồng (các hóa đơn, tham gia của hợp đồng đó tự xóa theo CASCADE)
-DELETE FROM hopdong WHERE so_hop_dong = 'HD03';
+-- F8. Xóa hợp đồng
+-- Vì khóa ngoại hoadon.so_hop_dong đang là RESTRICT, phải xóa dữ liệu con
+-- trước theo đúng thứ tự: phieuthuchi -> sudung -> hoadon -> thamgia -> hopdong
+DELETE FROM phieuthuchi WHERE ma_hoa_don IN (SELECT ma_hoa_don FROM hoadon WHERE so_hop_dong = 'HD03');
+DELETE FROM sudung        WHERE ma_hoa_don IN (SELECT ma_hoa_don FROM hoadon WHERE so_hop_dong = 'HD03');
+DELETE FROM hoadon        WHERE so_hop_dong = 'HD03';
+DELETE FROM thamgia       WHERE so_hop_dong = 'HD03';
+DELETE FROM hopdong       WHERE so_hop_dong = 'HD03';
 
--- F9. Xóa phòng (tiện nghi, sự cố, hợp đồng... tự xóa theo CASCADE)
--- DELETE FROM phongtro WHERE ma_phong = 'P301';
+-- F9. Xóa phòng đang trống (P203) cùng các tiện nghi của nó
+DELETE FROM tiennghiphong WHERE ma_phong = 'P203';
+DELETE FROM phongtro      WHERE ma_phong = 'P203';
 
 -- ============================================================================
 -- G. BẢO TRÌ DỮ LIỆU & KIỂM TRA TOÀN VẸN

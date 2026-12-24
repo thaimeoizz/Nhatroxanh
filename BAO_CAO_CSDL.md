@@ -92,16 +92,18 @@ Dữ liệu nghiệp vụ được lưu trữ tập trung trên **PostgreSQL** t
 | STT | Bảng | Khóa chính (PK) | Khóa ngoại (FK) & ràng buộc |
 |---|---|---|---|
 | 1 | `phongtro` | `ma_phong` | `ten_phong` UNIQUE; `gia_thue >= 0`; `tang >= 1`; `dien_tich > 0`; `trang_thai` CHECK |
-| 2 | `tiennghiphong` | (`ma_phong`, `tien_nghi`) | `ma_phong` → `phongtro` (CASCADE) |
+| 2 | `tiennghiphong` | (`ma_phong`, `tien_nghi`) | `ma_phong` → `phongtro` (ON DELETE CASCADE) |
 | 3 | `khachthue` | `ma_khach` | `cccd` UNIQUE; `bien_so_xe` ≤ 20 ký tự |
-| 4 | `hopdong` | `so_hop_dong` | `ma_phong` → `phongtro`; `tien_coc >= 0`; `ngay_ket_thuc > ngay_bat_dau` |
-| 5 | `thamgia` | (`so_hop_dong`, `ma_khach`) | `so_hop_dong` → `hopdong`; `ma_khach` → `khachthue`; `vai_tro` CHECK |
-| 6 | `sucobaotri` | `ma_su_co` | `ma_phong` → `phongtro`; `chi_phi >= 0`; `ben_chiu_chi_phi` CHECK |
-| 7 | `hoadon` | `ma_hoa_don` | `so_hop_dong` → `hopdong`; UNIQUE(`so_hop_dong`, `ky_thang`); chỉ số/tổng ≥ 0 |
+| 4 | `hopdong` | `so_hop_dong` | `ma_phong` → `phongtro` (RESTRICT); `tien_coc >= 0`; `ngay_ket_thuc > ngay_bat_dau` |
+| 5 | `thamgia` | (`so_hop_dong`, `ma_khach`) | `so_hop_dong` → `hopdong` (CASCADE); `ma_khach` → `khachthue` (RESTRICT); `vai_tro` CHECK |
+| 6 | `sucobaotri` | `ma_su_co` | `ma_phong` → `phongtro` (RESTRICT); `chi_phi >= 0`; `ben_chiu_chi_phi` CHECK; `trang_thai` CHECK |
+| 7 | `hoadon` | `ma_hoa_don` | `so_hop_dong` → `hopdong` (RESTRICT); UNIQUE(`so_hop_dong`, `ky_thang`); chỉ số/tổng ≥ 0 |
 | 8 | `dichvu` | `ma_dich_vu` | `ten_dich_vu` UNIQUE; `don_gia >= 0`; `cach_tinh` CHECK |
-| 9 | `sudung` | (`ma_hoa_don`, `ma_dich_vu`) | `ma_hoa_don` → `hoadon`; `ma_dich_vu` → `dichvu`; `don_gia_chot >= 0` |
-| 10 | `lichsugia` | `ma_lich_su` | `ma_dich_vu` → `dichvu`; `gia_cu, gia_moi >= 0` |
+| 9 | `sudung` | (`ma_hoa_don`, `ma_dich_vu`) | `ma_hoa_don` → `hoadon` (CASCADE); `ma_dich_vu` → `dichvu` (RESTRICT); `don_gia_chot >= 0` |
+| 10 | `lichsugia` | `ma_lich_su` | `ma_dich_vu` → `dichvu` (CASCADE); `gia_cu, gia_moi >= 0` |
 | 11 | `phieuthuchi` | `ma_phieu` | `ma_hoa_don` → `hoadon` (NULLABLE, SET NULL); `loai_phieu` CHECK; `so_tien > 0` |
+
+> **Lưu ý thiết kế:** bảng `phieuthuchi` **không** đặt ràng buộc UNIQUE cho `ma_hoa_don`, vì một hóa đơn có thể được thu nhiều lần (thu từng phần), mỗi đợt thu sinh một phiếu Thu riêng nhưng cùng `ma_hoa_don`. Các phiếu thu/chi tay (tiền cọc, chi bảo trì...) để `ma_hoa_don = NULL`.
 
 ### 3.3. Giải thích quan hệ
 
@@ -113,6 +115,22 @@ Dữ liệu nghiệp vụ được lưu trữ tập trung trên **PostgreSQL** t
 - **dichvu – lichsugia:** một dịch vụ có nhiều lần thay đổi giá (1 - nhiều).
 - **hoadon – phieuthuchi:** một hóa đơn có thể có nhiều phiếu thu; phiếu thu/chi tay để trống `ma_hoa_don`.
 - **phongtro – sucobaotri:** một phòng có nhiều sự cố bảo trì (1 - nhiều).
+
+### 3.4. Quy tắc xóa dữ liệu (ON DELETE)
+
+Khóa ngoại được cấu hình hai hành vi khác nhau, phù hợp với từng ngữ cảnh nghiệp vụ:
+
+| Hành vi | Áp dụng cho | Ý nghĩa |
+|---|---|---|
+| `CASCADE` | `tiennghiphong`, `thamgia`, `sudung`, `lichsugia` | Xóa bản ghi cha thì bản ghi con cũng tự động xóa (dữ liệu phụ thuộc, không có ý nghĩa khi mất cha) |
+| `RESTRICT` | `hopdong`, `sucobaotri`, `hoadon`, `sudung.ma_dich_vu`, `thamgia.ma_khach` | Không cho xóa bản ghi cha nếu còn bản ghi con — bảo vệ dữ liệu quan trọng (hóa đơn, hợp đồng, khách thuê) |
+| `SET NULL` | `phieuthuchi.ma_hoa_don` | Khi hóa đơn bị xóa, phiếu thu/chi không bị xóa mà chuyển `ma_hoa_don` về NULL (giữ lại dấu vết tài chính) |
+
+Do đó, khi xóa một phòng hoặc hợp đồng, ứng dụng phải xóa theo đúng thứ tự **con → cha**:
+
+```
+phieuthuchi → sudung → hoadon → thamgia → hopdong → sucobaotri → tiennghiphong → phongtro
+```
 
 ---
 
