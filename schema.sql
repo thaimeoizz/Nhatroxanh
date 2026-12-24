@@ -173,12 +173,11 @@ CREATE TABLE lichsugia (
 -- ============================================================================
 -- 10. Bảng PhieuThuChi
 -- ============================================================================
--- LƯU Ý QUAN TRỌNG:
---   KHÔNG đặt ràng buộc UNIQUE cho ma_hoa_don.
---   Một hóa đơn có thể được thu nhiều lần (thu từng phần), mỗi đợt thu sinh
---   một phiếu Thu riêng (cùng ma_hoa_don). Nếu để UNIQUE thì đợt thu thứ hai
---   sẽ bị từ chối ghi vào database.
---   Các phiếu thu/chi tay (không gắn hóa đơn) để ma_hoa_don = NULL.
+-- ma_hoa_don: khóa ngoại tùy chọn, trỏ đến hóa đơn được thanh toán.
+--   - Phiếu thu gắn hóa đơn: ma_hoa_don chứa mã hóa đơn tương ứng.
+--   - Phiếu thu/chi tay (tiền cọc, chi bảo trì, ...): ma_hoa_don = NULL.
+--   - Một hóa đơn có thể được thu nhiều lần (thu từng phần), mỗi đợt thu
+--     là một phiếu riêng biệt.
 -- ============================================================================
 CREATE TABLE phieuthuchi (
     ma_phieu       VARCHAR(15) PRIMARY KEY,

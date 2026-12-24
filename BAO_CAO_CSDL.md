@@ -103,7 +103,7 @@ Dữ liệu nghiệp vụ được lưu trữ tập trung trên **PostgreSQL** t
 | 10 | `lichsugia` | `ma_lich_su` | `ma_dich_vu` → `dichvu` (CASCADE); `gia_cu, gia_moi >= 0` |
 | 11 | `phieuthuchi` | `ma_phieu` | `ma_hoa_don` → `hoadon` (NULLABLE, SET NULL); `loai_phieu` CHECK; `so_tien > 0` |
 
-> **Lưu ý thiết kế:** bảng `phieuthuchi` **không** đặt ràng buộc UNIQUE cho `ma_hoa_don`, vì một hóa đơn có thể được thu nhiều lần (thu từng phần), mỗi đợt thu sinh một phiếu Thu riêng nhưng cùng `ma_hoa_don`. Các phiếu thu/chi tay (tiền cọc, chi bảo trì...) để `ma_hoa_don = NULL`.
+> **Thiết kế:** một hóa đơn có thể được thu nhiều lần (thu từng phần), mỗi đợt thu là một phiếu riêng biệt. Các phiếu thu/chi tay (tiền cọc, chi bảo trì...) không gắn hóa đơn, để `ma_hoa_don = NULL`.
 
 ### 3.3. Giải thích quan hệ
 
