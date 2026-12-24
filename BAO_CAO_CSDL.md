@@ -24,34 +24,45 @@ DATE: Hà Nội, tháng 12 năm 2026
 2.2. Yêu cầu chức năng theo phân hệ
 2.3. Yêu cầu dữ liệu và ràng buộc
 
-**Chương 3. Thiết kế cơ sở dữ liệu**
+**Chương 3. Mô hình thực thể – liên kết (ER)**
 
-3.1. Nhóm các bảng và quan hệ giữa chúng
-3.2. Mô tả chi tiết 11 bảng
-3.3. Quy tắc toàn vẹn và xóa dữ liệu
-3.4. Chỉ mục
+3.1. Tổng quan mô hình
+3.2. Sơ đồ ER
+3.3. Mô tả các thực thể
+3.4. Mô tả các mối liên kết
+3.5. Các ràng buộc
+3.6. Chuyển từ mô hình ER sang mô hình quan hệ
 
-**Chương 4. Các câu lệnh SQL**
+**Chương 4. Thiết kế cơ sở dữ liệu**
 
-4.1. Cách tổ chức bộ câu lệnh
-4.2. Nhóm A — Truy vấn cơ bản
-4.3. Nhóm B — Truy vấn kết hợp
-4.4. Nhóm C — Truy vấn thống kê
-4.5. Nhóm D — Truy vấn lồng
-4.6. Nhóm E — Truy vấn nâng cao
-4.7. Nhóm F — Thay đổi dữ liệu
-4.8. Nhóm G — Kiểm tra toàn vẹn và view
+4.1. Danh sách 11 bảng trong cơ sở dữ liệu
+4.2. Mô tả chi tiết 11 bảng
+4.3. Quy tắc toàn vẹn và xóa dữ liệu
+4.4. Chỉ mục
 
-**Chương 5. Report khả dĩ trên cơ sở dữ liệu**
+**Chương 5. Các câu lệnh SQL**
 
-5.1. Tổng quan
-5.2. Chi tiết các báo cáo
-5.3. Các view báo cáo
+5.1. Cách tổ chức bộ câu lệnh
+5.2. Nhóm A — Truy vấn cơ bản
+5.3. Nhóm B — Truy vấn kết hợp
+5.4. Nhóm C — Truy vấn thống kê
+5.5. Nhóm D — Truy vấn lồng
+5.6. Nhóm E — Truy vấn nâng cao
+5.7. Nhóm F — Thay đổi dữ liệu
+5.8. Nhóm G — Kiểm tra toàn vẹn và view
 
-**Chương 6. Kết luận và hướng phát triển**
+**Chương 6. Report khả dĩ trên cơ sở dữ liệu**
 
-6.1. Kết luận
-6.2. Hướng phát triển
+6.1. Tổng quan
+6.2. Chi tiết các báo cáo
+6.3. Các view báo cáo
+
+**Chương 7. Kết luận và hướng phát triển**
+
+7.1. Kết luận
+7.2. Hướng phát triển
+
+**Phân công và đóng góp của các thành viên**
 
 **Tài liệu tham khảo**
 
@@ -152,11 +163,234 @@ Từ quy trình trên, hệ thống cần quản lý các đối tượng chính
 
 ---
 
-# CHƯƠNG 3. THIẾT KẾ CƠ SỞ DỮ LIỆU
+# CHƯƠNG 3. MÔ HÌNH THỰC THỂ – LIÊN KẾT (ER)
 
-## 3.1. Nhóm các bảng và quan hệ giữa chúng
+## 3.1. Tổng quan mô hình
 
-Hệ thống dùng **11 bảng**, được chia thành **5 nhóm nghiệp vụ** như sau:
+Trước khi tạo bảng, hệ thống được mô hình hóa bằng **mô hình thực thể – liên kết** (Entity – Relationship, viết tắt là ER). Mô hình ER mô tả bài toán ở mức khái niệm: có những **đối tượng** nào cần lưu trữ, mỗi đối tượng có những **thông tin** gì, và chúng **liên hệ** với nhau ra sao. Mô hình này chưa phụ thuộc vào phần mềm quản trị cơ sở dữ liệu nào.
+
+Mô hình ER của hệ thống Nhà Trọ Xanh gồm:
+
+- **8 thực thể:** PhongTro, KhachThue, HopDong, HoaDon, DichVu, PhieuThuChi, SuCoBaoTri, LichSuGia.
+- **7 mối liên kết:** Thuê, Tham gia, Gặp sự cố, Lập, Sử dụng, Ghi sổ, Điều chỉnh.
+- **2 thuộc tính đặc biệt:** một thuộc tính đa trị (`tien_nghi`) và một thuộc tính dẫn xuất (`thoi_han_con_lai`).
+
+## 3.2. Sơ đồ ER
+
+![](hinh/so_do_ER.jpg)
+
+**Hình 3.1.** Sơ đồ thực thể – liên kết của hệ thống quản lý nhà trọ Nhà Trọ Xanh.
+
+Quy ước ký hiệu dùng trong hình:
+
+| Ký hiệu | Ý nghĩa |
+|---|---|
+| Hình chữ nhật | Thực thể |
+| Hình oval nối với thực thể | Thuộc tính của thực thể |
+| Thuộc tính được gạch chân | Thuộc tính khóa, dùng để phân biệt các bản ghi |
+| Oval nét kép | Thuộc tính đa trị (một đối tượng có nhiều giá trị) |
+| Hình thoi | Mối liên kết giữa các thực thể |
+| Chữ 1, N, M trên đường nối | Bản số của mối liên kết |
+
+## 3.3. Mô tả các thực thể
+
+Mỗi thực thể được mô tả bằng một bảng thuộc tính. Cột **Loại** cho biết thuộc tính đó là khóa, thuộc tính thường, thuộc tính đa trị hay thuộc tính dẫn xuất.
+
+### 3.3.1. Thực thể PhongTro — Phòng trọ
+
+| Thuộc tính | Kiểu | Loại | Ý nghĩa |
+|---|---|---|---|
+| `ma_phong` | varchar(10) | Khóa chính | Mã phòng, ví dụ P101 |
+| `ten_phong` | varchar(50) | Duy nhất | Tên phòng |
+| `gia_thue` | integer | | Giá thuê hằng tháng |
+| `tang` | integer | | Tầng của phòng |
+| `dien_tich` | float | | Diện tích phòng (m²) |
+| `trang_thai` | varchar(30) | | Trống / Đang thuê / Bảo trì |
+| `tien_nghi` | varchar | **Đa trị** | Tiện nghi của phòng: máy lạnh, wifi… |
+
+### 3.3.2. Thực thể KhachThue — Khách thuê
+
+| Thuộc tính | Kiểu | Loại | Ý nghĩa |
+|---|---|---|---|
+| `ma_khach` | varchar(10) | Khóa chính | Mã khách thuê |
+| `ho_ten` | varchar(50) | | Họ và tên |
+| `so_dien_thoai` | varchar(15) | | Số điện thoại liên hệ |
+| `cccd` | varchar(12) | Duy nhất | Số căn cước công dân |
+| `que_quan` | varchar(100) | | Quê quán |
+| `bien_so_xe` | varchar(20) | | Biển số xe |
+
+### 3.3.3. Thực thể HopDong — Hợp đồng thuê phòng
+
+| Thuộc tính | Kiểu | Loại | Ý nghĩa |
+|---|---|---|---|
+| `so_hop_dong` | varchar(20) | Khóa chính | Số hợp đồng |
+| `ngay_bat_dau` | Date | | Ngày bắt đầu thuê |
+| `ngay_ket_thuc` | Date | | Ngày kết thúc hợp đồng |
+| `tien_coc` | integer | | Tiền đặt cọc |
+| `thoi_han_con_lai` | int | **Dẫn xuất** | Số ngày còn lại, tính từ ngày kết thúc |
+
+### 3.3.4. Thực thể SuCoBaoTri — Sự cố bảo trì
+
+| Thuộc tính | Kiểu | Loại | Ý nghĩa |
+|---|---|---|---|
+| `ma_su_co` | varchar(10) | Khóa chính | Mã sự cố |
+| `tieu_de` | varchar(100) | | Nội dung sự cố |
+| `chi_phi` | integer | | Chi phí sửa chữa |
+| `ben_chiu_chi_phi` | varchar(20) | | Chủ trọ / Khách thuê |
+| `trang_thai` | varchar(30) | | Mới báo / Đang xử lý / Hoàn tất |
+
+### 3.3.5. Thực thể HoaDon — Hóa đơn
+
+| Thuộc tính | Kiểu | Loại | Ý nghĩa |
+|---|---|---|---|
+| `ma_hoa_don` | varchar(20) | Khóa chính | Mã hóa đơn |
+| `ky_thang` | varchar(7) | | Kỳ tháng, định dạng YYYY-MM |
+| `dien_cu` | integer | | Chỉ số điện cũ |
+| `dien_moi` | integer | | Chỉ số điện mới |
+| `nuoc_cu` | integer | | Chỉ số nước cũ |
+| `nuoc_moi` | integer | | Chỉ số nước mới |
+| `tong_tien` | integer | | Thành tiền |
+| `trang_thai_thu` | varchar(20) | | Chưa thu / Thu 1 phần / Quá hạn / Đã thu |
+
+### 3.3.6. Thực thể DichVu — Dịch vụ
+
+| Thuộc tính | Kiểu | Loại | Ý nghĩa |
+|---|---|---|---|
+| `ma_dich_vu` | varchar(10) | Khóa chính | Mã dịch vụ |
+| `ten_dich_vu` | varchar(50) | | Tên dịch vụ |
+| `don_gia` | integer | | Đơn giá hiện hành |
+| `cach_tinh` | varchar(30) | | Công tơ / Đầu người / Theo phòng |
+
+### 3.3.7. Thực thể PhieuThuChi — Phiếu thu chi
+
+| Thu thuộc tính | Kiểu | Loại | Ý nghĩa |
+|---|---|---|---|
+| `ma_phieu` | varchar(15) | Khóa chính | Mã phiếu |
+| `loai_phieu` | varchar(20) | | Thu / Chi / Thu cọc / Hoàn cọc |
+| `so_tien` | integer | | Số tiền giao dịch |
+| `ngay_giao_dich` | Date | | Ngày giao dịch |
+
+Thực thể này **không có thuộc tính mã hóa đơn**. Việc gắn phiếu với hóa đơn nào được thể hiện thông qua mối liên kết **Ghi sổ**, nên khi chuyển sang bảng quan hệ mới xuất hiện cột khóa ngoại `ma_hoa_don`.
+
+### 3.3.8. Thực thể LichSuGia — Lịch sử giá dịch vụ
+
+| Thuộc tính | Kiểu | Loại | Ý nghĩa |
+|---|---|---|---|
+| `ma_lich_su` | varchar(10) | Khóa chính | Mã bản ghi lịch sử |
+| `gia_cu` | integer | | Giá trước khi thay đổi |
+| `gia_moi` | integer | | Giá sau khi thay đổi |
+| `ngay_ap_dung` | Date | | Ngày áp dụng giá mới |
+
+Tương tự PhieuThuChi, thực thể này **không có thuộc tính mã dịch vụ**; quan hệ với DichVu thể hiện qua mối liên kết **Điều chỉnh**.
+
+**Về hai thuộc tính đặc biệt:**
+
+- `tien_nghi` là **thuộc tính đa trị**: một phòng có thể có nhiều tiện nghi cùng lúc. Thuộc tính kiểu này không lưu chung một ô được, nên khi chuyển sang mô hình quan hệ phải tách thành bảng riêng.
+- `thoi_han_con_lai` là **thuộc tính dẫn xuất**: giá trị của nó tính ra được từ `ngay_ket_thuc` và ngày hiện tại, nên không cần lưu thành cột trong cơ sở dữ liệu. Khi cần thì tính bằng câu lệnh SQL. Câu E7 trong file `truy_van.sql` minh họa cách tính thuộc tính này.
+
+## 3.4. Mô tả các mối liên kết
+
+Mỗi mối liên kết được mô tả bằng hai thực thể tham gia, bản số và ý nghĩa nghiệp vụ.
+
+| STT | Mối liên kết | Thực thể tham gia | Bản số | Ý nghĩa |
+|---|---|---|---|---|
+| 1 | Thuê | PhongTro và HopDong | 1 – N | Một phòng có nhiều hợp đồng theo thời gian; mỗi hợp đồng thuộc đúng một phòng |
+| 2 | Tham gia | HopDong và KhachThue | N – M | Một hợp đồng có nhiều khách ở chung; một khách có thể tham gia nhiều hợp đồng |
+| 3 | Gặp sự cố | PhongTro và SuCoBaoTri | 1 – N | Một phòng phát sinh nhiều sự cố; mỗi sự cố thuộc một phòng |
+| 4 | Lập | HopDong và HoaDon | 1 – N | Một hợp đồng có nhiều hóa đơn theo từng kỳ tháng; mỗi hóa đơn thuộc một hợp đồng |
+| 5 | Sử dụng | HoaDon và DichVu | N – M | Một hóa đơn dùng nhiều dịch vụ; một dịch vụ có mặt trong nhiều hóa đơn |
+| 6 | Ghi sổ | HoaDon và PhieuThuChi | 1 – N (tùy chọn) | Một hóa đơn có thể được thu làm nhiều lần; phiếu thu chi nhập tay thì không gắn hóa đơn nào |
+| 7 | Điều chỉnh | DichVu và LichSuGia | 1 – N | Một dịch vụ có nhiều lần thay đổi giá; mỗi bản ghi lịch sử thuộc một dịch vụ |
+
+**Hai mối liên kết có thuộc tính riêng:**
+
+- **Tham gia** có thuộc tính `vai_tro` (Khách chính hoặc Người ở cùng). Thuộc tính này không thuộc về hợp đồng cũng không thuộc về khách thuê, mà thuộc về chính việc khách đó tham gia hợp đồng đó.
+- **Sử dụng** có thuộc tính `don_gia_chot` (đơn giá tại thời điểm lập hóa đơn). Cùng một dịch vụ nhưng mỗi hóa đơn có thể chốt một giá khác nhau.
+
+**Về bản số của mối liên kết Ghi sổ:** quan hệ này là **1 – N** chứ không phải 1 – 1, và cả hai phía đều tham gia **không bắt buộc**. Lý do: hệ thống cho phép thu tiền một hóa đơn làm nhiều lần (thu từng phần), đồng thời có những phiếu không gắn hóa đơn nào như thu tiền cọc, hoàn cọc hay phiếu chi. Điều này đã được thể hiện đúng trong file `schema.sql`, nơi cột `phieuthuchi.ma_hoa_don` cho phép để trống và không đặt ràng buộc duy nhất.
+
+## 3.5. Các ràng buộc
+
+Ràng buộc là những quy tắc bắt buộc dữ liệu phải tuân theo, được chia làm bốn loại.
+
+**a) Ràng buộc khóa chính** — mỗi thực thể đều có một thuộc tính định danh, không được để trống và không được trùng:
+
+| Thực thể | Khóa chính |
+|---|---|
+| PhongTro | `ma_phong` |
+| KhachThue | `ma_khach` |
+| HopDong | `so_hop_dong` |
+| SuCoBaoTri | `ma_su_co` |
+| HoaDon | `ma_hoa_don` |
+| DichVu | `ma_dich_vu` |
+| PhieuThuChi | `ma_phieu` |
+| LichSuGia | `ma_lich_su` |
+
+**b) Ràng buộc duy nhất** — giá trị không được trùng nhau:
+
+| Thực thể | Thuộc tính | Ý nghĩa |
+|---|---|---|
+| PhongTro | `ten_phong` | Không đặt trùng tên phòng |
+| KhachThue | `cccd` | Mỗi số căn cước chỉ thuộc một người |
+| DichVu | `ten_dich_vu` | Không có hai dịch vụ trùng tên |
+| HoaDon | `ky_thang` trong phạm vi một `so_hop_dong` | Mỗi hợp đồng chỉ có một hóa đơn mỗi tháng |
+
+**c) Ràng buộc miền giá trị** — giới hạn giá trị được phép nhập:
+
+| Thực thể | Ràng buộc |
+|---|---|
+| PhongTro | `gia_thue` ≥ 0; `tang` ≥ 1; `dien_tich` > 0; `trang_thai` nhận một trong ba giá trị Trống, Đang thuê, Bảo trì |
+| KhachThue | `cccd` đúng 12 ký tự |
+| HopDong | `tien_coc` ≥ 0; `ngay_ket_thuc` phải sau `ngay_bat_dau` |
+| SuCoBaoTri | `chi_phi` ≥ 0; `ben_chiu_chi_phi` là Chủ trọ hoặc Khách thuê; `trang_thai` là Mới báo, Đang xử lý hoặc Hoàn tất |
+| HoaDon | Các chỉ số điện nước và `tong_tien` đều ≥ 0; `trang_thai_thu` là Chưa thu, Thu 1 phần, Quá hạn hoặc Đã thu |
+| DichVu | `don_gia` ≥ 0; `cach_tinh` là Công tơ, Đầu người hoặc Theo phòng |
+| PhieuThuChi | `so_tien` > 0; `loai_phieu` là Thu, Chi, Thu cọc hoặc Hoàn cọc |
+
+**d) Ràng buộc toàn vẹn tham chiếu** — dữ liệu ở bảng con phải trỏ tới bản ghi có thật ở bảng cha. Mười ràng buộc này được liệt kê đầy đủ ở mục 3.6, và quy tắc xóa tương ứng trình bày ở mục 4.3.
+
+## 3.6. Chuyển từ mô hình ER sang mô hình quan hệ
+
+Từ sơ đồ 8 thực thể ở trên, sau khi chuyển đổi thu được **11 bảng**. Ba bảng phát sinh thêm đến từ hai quy tắc sau.
+
+**Quy tắc 1 — Thuộc tính đa trị tách thành bảng riêng.** `tien_nghi` là thuộc tính đa trị của PhongTro nên không thể nằm chung một ô. Tách thành bảng `tiennghiphong` gồm mã phòng và tên tiện nghi, khóa chính là cặp ghép của hai cột này. Một phòng có bao nhiêu tiện nghi thì có bấy nhiêu dòng.
+
+**Quy tắc 2 — Quan hệ nhiều – nhiều tách thành bảng trung gian.**
+
+| Quan hệ | Bảng trung gian | Khóa chính ghép |
+|---|---|---|
+| Tham gia (HopDong – KhachThue) | `thamgia` | `so_hop_dong` + `ma_khach`, kèm cột `vai_tro` |
+| Sử dụng (HoaDon – DichVu) | `sudung` | `ma_hoa_don` + `ma_dich_vu`, kèm cột `don_gia_chot` |
+
+**Quy tắc 3 — Quan hệ một – nhiều chuyển thành khóa ngoại.** Đặt khóa chính của phía "một" làm cột khóa ngoại ở phía "nhiều":
+
+| Mối liên kết | Khóa ngoại được sinh ra |
+|---|---|
+| Thuê | `hopdong.ma_phong` |
+| Gặp sự cố | `sucobaotri.ma_phong` |
+| Lập | `hoadon.so_hop_dong` |
+| Ghi sổ | `phieuthuchi.ma_hoa_don` (cho phép để trống) |
+| Điều chỉnh | `lichsugia.ma_dich_vu` |
+
+**Quy tắc 4 — Thuộc tính dẫn xuất không tạo thành cột.** `thoi_han_con_lai` tính ra được từ `ngay_ket_thuc` nên không lưu trong bảng `hopdong`; khi cần thì tính bằng câu lệnh.
+
+Bảng tổng hợp kết quả chuyển đổi:
+
+| Thành phần trong mô hình ER | Chuyển thành |
+|---|---|
+| 8 thực thể | 8 bảng: `phongtro`, `khachthue`, `hopdong`, `sucobaotri`, `hoadon`, `dichvu`, `phieuthuchi`, `lichsugia` |
+| Thuộc tính đa trị `tien_nghi` | 1 bảng: `tiennghiphong` |
+| Quan hệ Tham gia (N – M) | 1 bảng: `thamgia` |
+| Quan hệ Sử dụng (N – M) | 1 bảng: `sudung` |
+| **Tổng cộng** | **11 bảng** |
+
+---
+
+# CHƯƠNG 4. THIẾT KẾ CƠ SỞ DỮ LIỆU
+
+## 4.1. Danh sách 11 bảng trong cơ sở dữ liệu
+
+Mười một bảng của hệ thống được chia thành **5 nhóm nghiệp vụ**:
 
 | Nhóm | Các bảng | Ý nghĩa |
 |---|---|---|
@@ -166,35 +400,27 @@ Hệ thống dùng **11 bảng**, được chia thành **5 nhóm nghiệp vụ**
 | Dịch vụ | `dichvu`, `sudung`, `lichsugia` | Bảng giá dịch vụ, dịch vụ đã dùng trong từng hóa đơn, lịch sử đổi giá |
 | Tài chính – vận hành | `hoadon`, `phieuthuchi`, `sucobaotri` | Hóa đơn hằng tháng, phiếu thu chi, sự cố bảo trì |
 
-### Cách các bảng nối với nhau
+Bảng dưới đây liệt kê đầy đủ 11 bảng kèm khóa chính và số cột:
 
-Các bảng nối với nhau bằng **khóa ngoại**, và có thể đọc theo một chuỗi nghiệp vụ: muốn biết một hóa đơn của phòng nào và của ai thì đi lần lượt `phongtro` → `hopdong` → `hoadon` → `phieuthuchi`; muốn biết ai đang ở trong phòng đó thì đi `hopdong` → `thamgia` → `khachthue`.
-
-Mười mối nối khóa ngoại được liệt kê đầy đủ trong bảng dưới đây:
-
-| STT | Bảng cha | Bảng con | Cột nối | Quan hệ |
+| STT | Bảng | Khóa chính | Số cột | Vai trò |
 |---|---|---|---|---|
-| 1 | `phongtro` | `tiennghiphong` | `tiennghiphong.ma_phong` | 1 – nhiều |
-| 2 | `phongtro` | `hopdong` | `hopdong.ma_phong` | 1 – nhiều |
-| 3 | `phongtro` | `sucobaotri` | `sucobaotri.ma_phong` | 1 – nhiều |
-| 4 | `hopdong` | `thamgia` | `thamgia.so_hop_dong` | 1 – nhiều |
-| 5 | `hopdong` | `hoadon` | `hoadon.so_hop_dong` | 1 – nhiều |
-| 6 | `khachthue` | `thamgia` | `thamgia.ma_khach` | 1 – nhiều |
-| 7 | `hoadon` | `sudung` | `sudung.ma_hoa_don` | 1 – nhiều |
-| 8 | `dichvu` | `sudung` | `sudung.ma_dich_vu` | 1 – nhiều |
-| 9 | `hoadon` | `phieuthuchi` | `phieuthuchi.ma_hoa_don` | 1 – nhiều (tùy chọn) |
-| 10 | `dichvu` | `lichsugia` | `lichsugia.ma_dich_vu` | 1 – nhiều |
+| 1 | `phongtro` | `ma_phong` | 6 | Danh sách phòng trọ |
+| 2 | `tiennghiphong` | `ma_phong` + `tien_nghi` | 2 | Tiện nghi của từng phòng |
+| 3 | `khachthue` | `ma_khach` | 6 | Hồ sơ khách thuê |
+| 4 | `hopdong` | `so_hop_dong` | 5 | Hợp đồng thuê phòng |
+| 5 | `thamgia` | `so_hop_dong` + `ma_khach` | 3 | Khách nào ở trong hợp đồng nào |
+| 6 | `sucobaotri` | `ma_su_co` | 6 | Sự cố và chi phí bảo trì |
+| 7 | `hoadon` | `ma_hoa_don` | 9 | Hóa đơn tiền phòng, điện nước |
+| 8 | `dichvu` | `ma_dich_vu` | 4 | Bảng giá dịch vụ |
+| 9 | `sudung` | `ma_hoa_don` + `ma_dich_vu` | 3 | Dịch vụ đã dùng trong hóa đơn |
+| 10 | `lichsugia` | `ma_lich_su` | 5 | Lịch sử thay đổi đơn giá |
+| 11 | `phieuthuchi` | `ma_phieu` | 5 | Sổ thu chi |
 
-Trong đó có hai quan hệ **nhiều – nhiều** được tách bằng bảng trung gian:
+Tổng cộng **54 cột**. Cách các bảng nối với nhau bằng khóa ngoại đã trình bày ở mục 3.4 và mục 3.6.
 
-- **hopdong – khachthue:** một hợp đồng có nhiều khách ở chung, một khách có thể tham gia nhiều hợp đồng. Bảng trung gian là `thamgia`.
-- **hoadon – dichvu:** một hóa đơn dùng nhiều dịch vụ, một dịch vụ xuất hiện trong nhiều hóa đơn. Bảng trung gian là `sudung`.
+## 4.2. Mô tả chi tiết 11 bảng
 
-Riêng quan hệ **hoadon – phieuthuchi** là tùy chọn: một hóa đơn có thể có nhiều phiếu thu (thu từng phần), còn phiếu thu chi nhập tay thì không gắn hóa đơn.
-
-## 3.2. Mô tả chi tiết 11 bảng
-
-### 3.2.1. Bảng `phongtro` — Phòng trọ
+### 4.2.1. Bảng `phongtro` — Phòng trọ
 
 | Cột | Kiểu dữ liệu | Ràng buộc | Ý nghĩa |
 |---|---|---|---|
@@ -205,7 +431,7 @@ Riêng quan hệ **hoadon – phieuthuchi** là tùy chọn: một hóa đơn c�
 | `dien_tich` | FLOAT | NOT NULL, > 0 | Diện tích (m²) |
 | `trang_thai` | VARCHAR(30) | NOT NULL, mặc định `Trống` | Trống / Đang thuê / Bảo trì |
 
-### 3.2.2. Bảng `tiennghiphong` — Tiện nghi của phòng
+### 4.2.2. Bảng `tiennghiphong` — Tiện nghi của phòng
 
 | Cột | Kiểu dữ liệu | Ràng buộc | Ý nghĩa |
 |---|---|---|---|
@@ -214,7 +440,7 @@ Riêng quan hệ **hoadon – phieuthuchi** là tùy chọn: một hóa đơn c�
 
 Bảng này tách thuộc tính **đa trị** `tien_nghi` ra khỏi bảng phòng, đảm bảo dữ liệu chuẩn, một phòng có thể có nhiều tiện nghi.
 
-### 3.2.3. Bảng `khachthue` — Khách thuê
+### 4.2.3. Bảng `khachthue` — Khách thuê
 
 | Cột | Kiểu dữ liệu | Ràng buộc | Ý nghĩa |
 |---|---|---|---|
@@ -225,7 +451,7 @@ Bảng này tách thuộc tính **đa trị** `tien_nghi` ra khỏi bảng phòn
 | `que_quan` | VARCHAR(100) | có thể trống | Quê quán |
 | `bien_so_xe` | VARCHAR(20) | ≤ 20 ký tự | Biển số xe |
 
-### 3.2.4. Bảng `hopdong` — Hợp đồng
+### 4.2.4. Bảng `hopdong` — Hợp đồng
 
 | Cột | Kiểu dữ liệu | Ràng buộc | Ý nghĩa |
 |---|---|---|---|
@@ -235,7 +461,7 @@ Bảng này tách thuộc tính **đa trị** `tien_nghi` ra khỏi bảng phòn
 | `ngay_ket_thuc` | DATE | NOT NULL, lớn hơn ngày bắt đầu | Ngày kết thúc |
 | `tien_coc` | INT | NOT NULL, ≥ 0 | Tiền cọc |
 
-### 3.2.5. Bảng `thamgia` — Khách tham gia hợp đồng
+### 4.2.5. Bảng `thamgia` — Khách tham gia hợp đồng
 
 | Cột | Kiểu dữ liệu | Ràng buộc | Ý nghĩa |
 |---|---|---|---|
@@ -245,7 +471,7 @@ Bảng này tách thuộc tính **đa trị** `tien_nghi` ra khỏi bảng phòn
 
 Bảng trung gian xử lý quan hệ **nhiều – nhiều** giữa hợp đồng và khách thuê.
 
-### 3.2.6. Bảng `sucobaotri` — Sự cố bảo trì
+### 4.2.6. Bảng `sucobaotri` — Sự cố bảo trì
 
 | Cột | Kiểu dữ liệu | Ràng buộc | Ý nghĩa |
 |---|---|---|---|
@@ -256,7 +482,7 @@ Bảng trung gian xử lý quan hệ **nhiều – nhiều** giữa hợp đồn
 | `ben_chiu_chi_phi` | VARCHAR(20) | NOT NULL | Chủ trọ / Khách thuê |
 | `trang_thai` | VARCHAR(30) | NOT NULL, mặc định `Mới báo` | Mới báo / Đang xử lý / Hoàn tất |
 
-### 3.2.7. Bảng `hoadon` — Hóa đơn
+### 4.2.7. Bảng `hoadon` — Hóa đơn
 
 | Cột | Kiểu dữ liệu | Ràng buộc | Ý nghĩa |
 |---|---|---|---|
@@ -272,7 +498,7 @@ Bảng trung gian xử lý quan hệ **nhiều – nhiều** giữa hợp đồn
 
 Ràng buộc `UNIQUE (so_hop_dong, ky_thang)` đảm bảo **một hợp đồng chỉ có một hóa đơn mỗi tháng**.
 
-### 3.2.8. Bảng `dichvu` — Dịch vụ
+### 4.2.8. Bảng `dichvu` — Dịch vụ
 
 | Cột | Kiểu dữ liệu | Ràng buộc | Ý nghĩa |
 |---|---|---|---|
@@ -281,7 +507,7 @@ Ràng buộc `UNIQUE (so_hop_dong, ky_thang)` đảm bảo **một hợp đồng
 | `don_gia` | INT | NOT NULL, ≥ 0 | Đơn giá |
 | `cach_tinh` | VARCHAR(30) | NOT NULL | Công tơ / Đầu người / Theo phòng |
 
-### 3.2.9. Bảng `sudung` — Dịch vụ đã sử dụng trong hóa đơn
+### 4.2.9. Bảng `sudung` — Dịch vụ đã sử dụng trong hóa đơn
 
 | Cột | Kiểu dữ liệu | Ràng buộc | Ý nghĩa |
 |---|---|---|---|
@@ -291,7 +517,7 @@ Ràng buộc `UNIQUE (so_hop_dong, ky_thang)` đảm bảo **một hợp đồng
 
 Bảng trung gian xử lý quan hệ **nhiều – nhiều** giữa hóa đơn và dịch vụ. Việc lưu `don_gia_chot` giúp hóa đơn cũ giữ nguyên giá ngay cả khi giá dịch vụ thay đổi.
 
-### 3.2.10. Bảng `lichsugia` — Lịch sử giá dịch vụ
+### 4.2.10. Bảng `lichsugia` — Lịch sử giá dịch vụ
 
 | Cột | Kiểu dữ liệu | Ràng buộc | Ý nghĩa |
 |---|---|---|---|
@@ -301,7 +527,7 @@ Bảng trung gian xử lý quan hệ **nhiều – nhiều** giữa hóa đơn v
 | `gia_moi` | INT | NOT NULL, ≥ 0 | Giá sau thay đổi |
 | `ngay_ap_dung` | DATE | NOT NULL | Ngày áp dụng giá mới |
 
-### 3.2.11. Bảng `phieuthuchi` — Phiếu thu chi
+### 4.2.11. Bảng `phieuthuchi` — Phiếu thu chi
 
 | Cột | Kiểu dữ liệu | Ràng buộc | Ý nghĩa |
 |---|---|---|---|
@@ -313,7 +539,7 @@ Bảng trung gian xử lý quan hệ **nhiều – nhiều** giữa hóa đơn v
 
 `ma_hoa_don` để trống với các phiếu thu/chi tay (tiền cọc, chi bảo trì). Một hóa đơn có thể được thu nhiều lần (thu từng phần), mỗi đợt thu là một phiếu riêng biệt.
 
-## 3.3. Quy tắc toàn vẹn và xóa dữ liệu
+## 4.3. Quy tắc toàn vẹn và xóa dữ liệu
 
 Khóa ngoại được cấu hình ba hành vi khác nhau:
 
@@ -329,7 +555,7 @@ Khi xóa một phòng hoặc hợp đồng, dữ liệu phải được xóa the
 phieuthuchi → sudung → hoadon → thamgia → hopdong → sucobaotri → tiennghiphong → phongtro
 ```
 
-## 3.4. Chỉ mục
+## 4.4. Chỉ mục
 
 Để tăng tốc tra cứu, hệ thống tạo chỉ mục trên các cột được tra cứu nhiều:
 
@@ -349,9 +575,9 @@ phieuthuchi → sudung → hoadon → thamgia → hopdong → sucobaotri → tie
 
 ---
 
-# CHƯƠNG 4. CÁC CÂU LỆNH SQL
+# CHƯƠNG 5. CÁC CÂU LỆNH SQL
 
-## 4.1. Cách tổ chức bộ câu lệnh
+## 5.1. Cách tổ chức bộ câu lệnh
 
 Toàn bộ câu lệnh được ghi trong file `truy_van.sql`, chia thành 7 nhóm theo mức độ phức tạp và mục đích sử dụng:
 
@@ -361,15 +587,15 @@ Toàn bộ câu lệnh được ghi trong file `truy_van.sql`, chia thành 7 nh�
 | B | Truy vấn kết hợp: `JOIN`, `LEFT JOIN`, `string_agg` | 7 |
 | C | Truy vấn thống kê: `GROUP BY`, `HAVING`, `SUM`, `COUNT`, `AVG`, `FILTER` | 8 |
 | D | Truy vấn lồng: subquery, `NOT IN`, `EXISTS`, `>= ALL`, `LIMIT` | 6 |
-| E | Truy vấn nâng cao: hàm cửa sổ `RANK`, `LAG`, CTE, `CASE` | 6 |
+| E | Truy vấn nâng cao: hàm cửa sổ `RANK`, `LAG`, CTE, `CASE` | 7 |
 | F | Thay đổi dữ liệu: `INSERT`, `UPDATE`, `DELETE` | 9 |
 | G | Kiểm tra toàn vẹn, tạo `VIEW` | 6 |
 
-Tổng cộng **47 câu lệnh**.
+Tổng cộng **48 câu lệnh**.
 
 **Bộ câu lệnh chạy được trên mọi cơ sở dữ liệu.** Các câu không gắn cứng dữ liệu mẫu: không cố định năm, không cố định mã phòng, không cố định kỳ tháng, mà tự lấy theo dữ liệu đang có trong bảng. Ví dụ câu C4 tự lấy kỳ tháng gần nhất trong bảng `hoadon` thay vì ghi cứng `2026-12`. Nhờ vậy có thể mở file ra chạy trực tiếp trên cơ sở dữ liệu đang vận hành mà vẫn ra kết quả.
 
-## 4.2. Nhóm A — Truy vấn cơ bản
+## 5.2. Nhóm A — Truy vấn cơ bản
 
 Nhóm này trả lời các câu hỏi đơn giản nhất: lấy dữ liệu, lọc theo điều kiện, sắp xếp.
 
@@ -390,7 +616,7 @@ WHERE trang_thai = 'Trống' AND gia_thue < 3000000
 ORDER BY gia_thue;
 ```
 
-## 4.3. Nhóm B — Truy vấn kết hợp
+## 5.3. Nhóm B — Truy vấn kết hợp
 
 Nhóm này **ghép nhiều bảng** lại để lấy thông tin liên quan.
 
@@ -416,7 +642,7 @@ JOIN phongtro p ON p.ma_phong = h.ma_phong
 ORDER BY k.ho_ten;
 ```
 
-## 4.4. Nhóm C — Truy vấn thống kê
+## 5.4. Nhóm C — Truy vấn thống kê
 
 Nhóm này dùng `GROUP BY` để tổng hợp số liệu theo nhóm.
 
@@ -444,7 +670,7 @@ GROUP BY hd.ky_thang
 ORDER BY hd.ky_thang;
 ```
 
-## 4.5. Nhóm D — Truy vấn lồng
+## 5.5. Nhóm D — Truy vấn lồng
 
 Nhóm này lồng một truy vấn trong truy vấn khác để xử lý các điều kiện phức tạp.
 
@@ -465,7 +691,7 @@ FROM khachthue
 WHERE ma_khach NOT IN (SELECT ma_khach FROM thamgia);
 ```
 
-## 4.6. Nhóm E — Truy vấn nâng cao
+## 5.6. Nhóm E — Truy vấn nâng cao
 
 Nhóm này sử dụng hàm cửa sổ và biểu thức chung (CTE).
 
@@ -473,10 +699,11 @@ Nhóm này sử dụng hàm cửa sổ và biểu thức chung (CTE).
 |---|---|
 | E1 | Xếp hạng phòng theo doanh thu (`RANK`) |
 | E2 | Tổng lũy kế doanh thu theo tháng |
-| E3 | So sánh doanh thu tháng này với tháng trướ (`LAG`) |
+| E3 | So sánh doanh thu tháng này với tháng trước (`LAG`) |
 | E4 | Phân loại hóa đơn theo mức giá trị (`CASE`) |
 | E5 | Khách thuê và số hợp đồng từng người tham gia (CTE) |
 | E6 | Cơ cấu nguồn thu: điện, nước, dịch vụ |
+| E7 | Tính thuộc tính dẫn xuất `thoi_han_con_lai` của hợp đồng |
 
 Ví dụ câu E1:
 
@@ -491,7 +718,7 @@ GROUP BY p.ten_phong
 ORDER BY xep_hang;
 ```
 
-## 4.7. Nhóm F — Thay đổi dữ liệu
+## 5.7. Nhóm F — Thay đổi dữ liệu
 
 Nhóm này thực hiện các thao tác thêm, sửa, xóa dữ liệu.
 
@@ -521,7 +748,7 @@ DELETE FROM hopdong     WHERE so_hop_dong = 'HD-TEST';
 
 Sáu nhóm còn lại (A, B, C, D, E, G) chỉ đọc dữ liệu và tạo view, nên chạy bao nhiêu lần cũng không làm hỏng dữ liệu.
 
-## 4.8. Nhóm G — Kiểm tra toàn vẹn và view
+## 5.8. Nhóm G — Kiểm tra toàn vẹn và view
 
 Nhóm này kiểm tra dữ liệu có bị lỗi không và tạo các view để dùng lại.
 
@@ -536,9 +763,9 @@ Nhóm này kiểm tra dữ liệu có bị lỗi không và tạo các view đ�
 
 ---
 
-# CHƯƠNG 5. REPORT KHẢ DĨ TRÊN CƠ SỞ DỮ LIỆU
+# CHƯƠNG 6. REPORT KHẢ DĨ TRÊN CƠ SỞ DỮ LIỆU
 
-## 5.1. Tổng quan
+## 6.1. Tổng quan
 
 Các báo cáo dưới đây là những số liệu **hiển thị thật trên trang web**. Mỗi báo cáo ghi rõ trang tương ứng, và câu truy vấn minh họa được ghi ngay dưới báo cáo đó.
 
@@ -553,7 +780,7 @@ Các báo cáo dưới đây là những số liệu **hiển thị thật trên
 
 Ngoài ra trang web có 3 chức năng **xuất bảng tính CSV**: xuất hóa đơn, xuất sổ thu chi, xuất danh sách khách thuê.
 
-## 5.2. Chi tiết các báo cáo
+## 6.2. Chi tiết các báo cáo
 
 ### Báo cáo 1 — Tổng quan phòng và tỉ lệ lấp đầy
 
@@ -779,7 +1006,7 @@ JOIN dichvu dv ON dv.ma_dich_vu = ls.ma_dich_vu
 ORDER BY ls.ngay_ap_dung DESC;
 ```
 
-## 5.3. Các view báo cáo
+## 6.3. Các view báo cáo
 
 Ứng dụng web lấy dữ liệu qua API của Supabase chứ không chạy trực tiếp các câu lệnh SQL. Vì vậy hai view dưới đây là **định nghĩa báo cáo viết sẵn bằng SQL**, dùng khi truy vấn trực tiếp trên cơ sở dữ liệu:
 
@@ -806,24 +1033,47 @@ LEFT JOIN khachthue k ON k.ma_khach = tg.ma_khach;
 
 ---
 
-# CHƯƠNG 6. KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN
+# CHƯƠNG 7. KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN
 
-## 6.1. Kết luận
+## 7.1. Kết luận
 
-Hệ thống cơ sở dữ liệu của Nhà Trọ Xanh đã mô hình hóa đầy đủ nghiệp vụ quản lý nhà trọ trên 11 bảng PostgreSQL, đảm bảo:
+Hệ thống quản lý nhà trọ Nhà Trọ Xanh được xây dựng trọn vẹn từ mô hình khái niệm đến cài đặt cụ thể. Mô hình ER gồm 8 thực thể và 7 mối liên kết, được chuyển thành 11 bảng PostgreSQL với 54 cột, đảm bảo:
 
 - **Tính toàn vẹn tham chiếu** nhờ khóa ngoại và cơ chế `ON DELETE CASCADE / RESTRICT / SET NULL`.
 - **Tính toàn vẹn miền giá trị** nhờ các ràng buộc `CHECK`, `UNIQUE`.
 - **Tính nhất quán dữ liệu** nhờ việc lưu đơn giá chốt (`sudung.don_gia_chot`) và lịch sử giá (`lichsugia`).
-- **Khả năng báo cáo linh hoạt** nhờ 47 câu truy vấn chia 7 nhóm và 16 báo cáo tổng hợp từ chính dữ liệu này.
+- **Khả năng báo cáo linh hoạt** nhờ 48 câu truy vấn chia 7 nhóm và 16 báo cáo tổng hợp từ chính dữ liệu này.
 
 Cơ sở dữ liệu tổ chức theo quan hệ đúng chuẩn: tách thuộc tính đa trị (`tiennghiphong`), sử dụng bảng trung gian cho quan hệ nhiều – nhiều (`thamgia`, `sudung`), và lưu lịch sử thay đổi giá để không làm sai lệch dữ liệu lịch sử.
 
-## 6.2. Hướng phát triển
+## 7.2. Hướng phát triển
 
 - Bổ sung cột `user_id` và Row Level Security (RLS) để phân tách dữ liệu theo từng chủ nhà.
 - Tách các trường giao diện hiện lưu ở trình duyệt (localStorage) thành các bảng SQL riêng.
 - Mở rộng thêm báo cáo so sánh giữa các khu nhà trọ.
+
+---
+
+## PHÂN CÔNG VÀ ĐÓNG GÓP CỦA CÁC THÀNH VIÊN
+
+Đề tài được thực hiện bởi hai sinh viên. Bảng dưới đây ghi phần việc phụ trách và mức độ đóng góp của từng người.
+
+| STT | Họ và tên | Mã sinh viên | Công việc phụ trách | Mức độ đóng góp |
+|---|---|---|---|---|
+| 1 | Nguyễn Quang Thái | 22001351 |  |  |
+| 2 | Nguyễn Thị Mỹ Linh | 22001327 |  |  |
+| | **Tổng cộng** | | | **100%** |
+
+Các đầu việc của đề tài gồm:
+
+1. Khảo sát và phân tích nghiệp vụ quản lý nhà trọ.
+2. Vẽ sơ đồ thực thể – liên kết.
+3. Mô tả thực thể, thuộc tính và các ràng buộc.
+4. Chuyển mô hình ER sang mô hình quan hệ.
+5. Viết file `schema.sql` và tạo bộ dữ liệu mẫu.
+6. Viết bộ câu lệnh truy vấn trong `truy_van.sql`.
+7. Xây dựng giao diện web cho hệ thống.
+8. Viết báo cáo và chuẩn bị nội dung trình bày.
 
 ---
 

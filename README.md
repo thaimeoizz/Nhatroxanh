@@ -1,6 +1,6 @@
 # Nhà Trọ Xanh — Hệ thống quản lý nhà trọ
 
-> Đồ án cuối kỳ môn **Hệ quản trị cơ sở dữ liệu**
+> Đồ án môn **Hệ quản trị cơ sở dữ liệu** — báo cáo mô hình thực thể – liên kết và cài đặt cơ sở dữ liệu
 > Hệ thống quản lý phòng trọ: theo dõi người thuê, hợp đồng, điện nước, hóa đơn, thu chi, bảo trì và báo cáo doanh thu.
 
 ---
@@ -174,12 +174,17 @@ Truy cập **http://localhost:3000**, đăng nhập bằng tài khoản Google �
 
 - **Tên đề tài:** Xây dựng hệ thống quản lý nhà trọ Nhà Trọ Xanh
 - **Môn học:** Hệ quản trị cơ sở dữ liệu
+- **Sinh viên thực hiện:** Nguyễn Quang Thái — 22001351; Nguyễn Thị Mỹ Linh — 22001327
 - **Báo cáo:** `BAO_CAO_CSDL.pdf` (bản Markdown: `BAO_CAO_CSDL.md`)
 
 ### Các file chính
 
 | File | Nội dung |
 |---|---|
-| `schema.sql` | Cấu trúc 11 bảng PostgreSQL: khóa chính, khóa ngoại, ràng buộc, chỉ mục |
-| `truy_van.sql` | Các câu lệnh SQL truy vấn, thống kê, báo cáo |
-| `BAO_CAO_CSDL.pdf` | Báo cáo đề tài và mô hình cơ sở dữ liệu |
+| `schema.sql` | Cấu trúc 11 bảng PostgreSQL: khóa chính, khóa ngoại, ràng buộc, chỉ mục và dữ liệu mẫu |
+| `truy_van.sql` | 48 câu lệnh SQL chia 7 nhóm: truy vấn, kết hợp, thống kê, truy vấn lồng, nâng cao, thay đổi dữ liệu, kiểm tra toàn vẹn |
+| `BAO_CAO_CSDL.pdf` | Báo cáo đề tài: mô hình ER, thiết kế cơ sở dữ liệu, các câu lệnh SQL và báo cáo khả dĩ |
+| `KET_QUA_MONG_DOI.md` | Kết quả đúng của từng câu lệnh khi chạy trên bộ dữ liệu mẫu |
+| `hinh/so_do_ER.jpg` | Sơ đồ thực thể – liên kết của hệ thống |
+
+Nội dung mô hình thực thể – liên kết (sơ đồ, mô tả 8 thực thể, 7 mối liên kết và các ràng buộc) nằm ở Chương 3 của báo cáo. Phần cài đặt trên PostgreSQL và giao diện web trình bày ở các chương tiếp theo.

@@ -344,6 +344,23 @@ LEFT JOIN sudung sd ON sd.ma_hoa_don = hd.ma_hoa_don
      AND sd.ma_dich_vu = (SELECT ma_dich_vu FROM dichvu WHERE ten_dich_vu = 'Tiền nước' LIMIT 1)
 ORDER BY so_tien DESC;
 
+-- E7. Tính thuộc tính dẫn xuất thoi_han_con_lai của hợp đồng
+--     Thuộc tính này có trong sơ đồ ER nhưng KHÔNG lưu thành cột trong bảng,
+--     vì giá trị của nó tính ra được từ ngay_ket_thuc. Đây là cách tính.
+SELECT h.so_hop_dong,
+       p.ten_phong,
+       h.ngay_bat_dau,
+       h.ngay_ket_thuc,
+       (h.ngay_ket_thuc - CURRENT_DATE) AS thoi_han_con_lai_ngay,
+       CASE
+           WHEN h.ngay_ket_thuc < CURRENT_DATE          THEN 'Đã hết hạn'
+           WHEN h.ngay_ket_thuc - CURRENT_DATE <= 30    THEN 'Sắp hết hạn'
+           ELSE 'Còn hiệu lực'
+       END AS tinh_trang
+FROM hopdong h
+JOIN phongtro p ON p.ma_phong = h.ma_phong
+ORDER BY h.ngay_ket_thuc;
+
 -- ============================================================================
 -- F. CÁC CÂU LỆNH THAY ĐỔI DỮ LIỆU (INSERT / UPDATE / DELETE)
 -- ============================================================================

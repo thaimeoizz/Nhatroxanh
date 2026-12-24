@@ -2,7 +2,7 @@
 
 > **Lưu ý mới:** file `truy_van.sql` đã được sửa để **chạy được trên mọi cơ sở dữ liệu**, kể cả cơ sở dữ liệu nhà trọ bạn đang dùng. Câu lệnh không còn gắn cứng năm, mã phòng hay kỳ tháng nữa. Vì vậy khi chạy trên dữ liệu thật của bạn, **số liệu sẽ khác** các con số ghi dưới đây — đó là đúng, không phải lỗi. Cách hiểu: *ra được kết quả, không báo lỗi* là đạt.
 
-Tài liệu này ghi sẵn **kết quả đúng** của các câu lệnh trong `truy_van.sql`, tính trên bộ dữ liệu mẫu nằm trong `schema.sql`. Khi bạn chạy từng câu trong Supabase, hãy mở tài liệu này ra so: giống là đúng, khác thì chép lại kết quả thật rồi nhờ kiểm tra.
+Tài liệu này ghi sẵn **kết quả đúng** của các câu lệnh trong `truy_van.sql` (48 câu), tính trên bộ dữ liệu mẫu nằm trong `schema.sql`. Khi bạn chạy từng câu trong Supabase, hãy mở tài liệu này ra so: giống là đúng, khác thì chép lại kết quả thật rồi nhờ kiểm tra.
 
 ---
 
@@ -145,6 +145,8 @@ Tài liệu này ghi sẵn **kết quả đúng** của các câu lệnh trong `
 **E5.** Danh sách khách và số hợp đồng → **5 dòng**, mỗi người 1 hợp đồng (vì dùng LEFT JOIN nên không mất khách nào).
 
 **E6.** Doanh thu theo nguồn → **2 dòng**: Tiền điện 367.500, Tiền nước 90.000.
+
+**E7.** Tính thuộc tính dẫn xuất `thoi_han_con_lai` của hợp đồng → mỗi hợp đồng một dòng, cho biết còn bao nhiêu ngày và tình trạng (Còn hiệu lực / Sắp hết hạn / Đã hết hạn). Với dữ liệu mẫu, cả 3 hợp đồng HD01, HD02, HD03 đều có ngày kết thúc trong năm 2026 – 2027 nên kết quả thay đổi tùy ngày chạy câu lệnh.
 
 ---
 
