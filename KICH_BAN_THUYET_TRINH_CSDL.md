@@ -1,81 +1,74 @@
-# KỊCH BẢN THUYẾT TRÌNH: NHÀ TRỌ XANH
+# KỊCH BẢN THUYẾT TRÌNH CHI TIẾT: NHÀ TRỌ XANH
 
-**Thời lượng:** 12–15 phút. **Trọng tâm:** sơ đồ ER và cơ sở dữ liệu.
+**Thời lượng chính:** 12–15 phút. **Trọng tâm:** sơ đồ ER và cơ sở dữ liệu.
 
 ## 1. Mở đầu: dự án, lý do và giải pháp (0–2 phút)
 
-**Nói:**
+**Lời nói chi tiết:**
 
-> “Nhà Trọ Xanh là hệ thống quản lý khu nhà trọ. Hệ thống cần lưu thông tin về phòng, khách thuê, hợp đồng, hóa đơn, dịch vụ, thu chi và sự cố bảo trì.”
+> “Kính thưa thầy, nhóm em trình bày đề tài Nhà Trọ Xanh. Đây là hệ thống được xây dựng để quản lý một khu nhà trọ, bao gồm thông tin về phòng, khách thuê, hợp đồng, hóa đơn, dịch vụ, thu chi và sự cố bảo trì.”
 
-> “Nếu quản lý bằng sổ sách, việc tra cứu và tổng hợp dữ liệu sẽ mất thời gian, dễ sai sót và khó kiểm tra tính chính xác. Giải pháp của nhóm em là xây dựng một cơ sở dữ liệu quan hệ trên PostgreSQL, từ mô hình ER đến các bảng, ràng buộc và truy vấn SQL để hỗ trợ quản lý và báo cáo.”
+> “Trước đây, nếu quản lý bằng sổ sách, dữ liệu sẽ bị phân tán ở nhiều nơi. Chủ trọ khó tra cứu thông tin nhanh, dễ ghi trùng hoặc ghi sai, và cũng khó tổng hợp các số liệu như doanh thu, công nợ hay tỉ lệ lấp đầy phòng. Đó là lý do nhóm em muốn xây dựng một hệ thống lưu dữ liệu tập trung.”
+
+> “Giải pháp của nhóm em là xây dựng một cơ sở dữ liệu quan hệ trên PostgreSQL. Nhóm em bắt đầu từ mô hình ER để xác định các đối tượng và mối liên hệ, sau đó chuyển sang các bảng, đặt khóa và ràng buộc, rồi sử dụng SQL để truy vấn và tạo report. Mục tiêu là dữ liệu được lưu nhất quán và có thể khai thác chính xác.”
 
 **Câu chuyển ý:**
 
-> “Sau khi nêu lý do và giải pháp, nhóm em sẽ đi vào phần chuyên môn trước tiên: mô hình ER.”
+> “Để hiểu rõ giải pháp này, trước hết nhóm em sẽ trình bày mô hình ER của hệ thống.”
 
-**Hướng dẫn:** Nói ngắn gọn về dự án và lý do; không đi vào chi tiết giao diện hoặc đọc lại yêu cầu đề bài.
+**Hướng dẫn:** Nói chậm phần dự án và lý do; không đi vào chi tiết giao diện hoặc đọc lại yêu cầu đề bài.
 
 ## 2. Sơ đồ ER (2–6 phút)
 
-### 2–3 phút: quy ước về hình và thuộc tính
+### 2–3 phút: quy ước trên sơ đồ ER
 
 **Cho xem:** `hinh/so_do_ER.jpg`.
 
-**Nói:**
+**Lời nói chi tiết:**
 
-> “Trên sơ đồ ER, hình chữ nhật là thực thể, oval là thuộc tính và hình thoi là mối liên kết. Thuộc tính được gạch chân là khóa; `(UQ)` nghĩa là duy nhất; oval nét kép là thuộc tính đa trị.”
+> “Trên sơ đồ ER, hình chữ nhật đại diện cho một thực thể, tức là một đối tượng cần lưu trữ, ví dụ PhongTro hoặc HopDong. Oval đại diện cho thuộc tính, tức là một thông tin của thực thể hoặc của mối liên kết, ví dụ tên phòng hoặc vai trò của khách.”
 
-**Các quy ước cần giải thích:**
+> “Hình thoi đại diện cho mối liên kết giữa các thực thể, ví dụ mối liên kết Thuê giữa PhongTro và HopDong. Các đường nối thể hiện sự liên hệ giữa thực thể, mối liên kết và thuộc tính.”
 
-| Ký hiệu trên sơ đồ | Định nghĩa | Ví dụ trong sơ đồ |
-|---|---|---|
-| Hình chữ nhật | **Thực thể:** đối tượng cần lưu trữ trong hệ thống. | `PhongTro`, `HopDong`, `HoaDon` |
-| Oval | **Thuộc tính:** thông tin của thực thể hoặc của mối liên kết. | `ten_phong`, `vai_tro` |
-| Oval nét kép | **Thuộc tính đa trị:** một thực thể có thể có nhiều giá trị cùng lúc. | `tien_nghi` của `PhongTro` |
-| Chữ gạch chân trong oval | **Thuộc tính khóa:** dùng để định danh từng bản ghi của thực thể. | `ma_phong`, `ma_khach`, `so_hop_dong` |
-| `(UQ)` | **Ràng buộc duy nhất:** giá trị không được trùng; đây không nhất thiết là khóa chính. | `ten_phong (UQ)`, `cccd (UQ)` |
-| Hình thoi | **Mối liên kết:** quan hệ giữa hai hoặc nhiều thực thể. | `Thuê`, `Tham gia`, `Sử dụng` |
-| Đường nối | Thể hiện sự liên hệ giữa thực thể, mối liên kết và thuộc tính. | Nối `PhongTro` với `Thuê`, nối `Thuê` với `HopDong` |
+> “Trong sơ đồ này, thuộc tính được gạch chân là thuộc tính khóa, dùng để định danh từng bản ghi. Ký hiệu `(UQ)` nghĩa là ràng buộc duy nhất, tức giá trị không được trùng; ví dụ `ten_phong (UQ)` và `cccd (UQ)`. `(UQ)` không nhất thiết là khóa chính.”
 
-**Hướng dẫn:** Chỉ vào từng ký hiệu khi nói. Bảng trên là ghi chú để giải thích chi tiết nếu thầy hỏi; không cần đọc hết bảng trong buổi trình bày.
+> “Oval nét kép là thuộc tính đa trị, tức một thực thể có thể có nhiều giá trị cùng lúc. Trong sơ đồ này, `tien_nghi` là ví dụ: một phòng có thể có nhiều tiện nghi.”
+
+**Hướng dẫn:** Chỉ vào từng ký hiệu khi nói. Phần này có thể dùng để trả lời câu hỏi về quy ước ER; không cần đọc hết các ví dụ nếu thời gian gấp.
 
 ### 3–4 phút: các thực thể
 
-**Nói:**
+**Lời nói chi tiết:**
 
-> “Mô hình có 8 thực thể: PhongTro, KhachThue, HopDong, HoaDon, DichVu, PhieuThuChi, SuCoBaoTri và LichSuGia. Mỗi thực thể đại diện cho một đối tượng cần lưu trữ trong hệ thống.”
+> “Mô hình ER của nhóm em có 8 thực thể. `PhongTro` lưu thông tin phòng trọ; `KhachThue` lưu hồ sơ khách thuê; `HopDong` lưu hợp đồng thuê; `HoaDon` lưu hóa đơn; `DichVu` lưu danh mục dịch vụ; `PhieuThuChi` lưu phiếu thu chi; `SuCoBaoTri` lưu sự cố bảo trì; và `LichSuGia` lưu lịch sử thay đổi giá dịch vụ.”
 
-**Hướng dẫn:** Chỉ lần lượt vào các hình chữ nhật; không cần đọc hết thuộc tính của từng thực thể.
+> “Mỗi thực thể có các thuộc tính riêng. Ví dụ `PhongTro` có mã phòng, tên phòng, giá thuê và trạng thái; `HopDong` có số hợp đồng, ngày bắt đầu và ngày kết thúc. Các thuộc tính này sẽ được chuyển thành cột khi chuyển sang mô hình quan hệ.”
+
+**Hướng dẫn:** Chỉ lần lượt vào các hình chữ nhật, không đọc hết tên thuộc tính.
 
 ### 4–5 phút: bản số và các mối liên kết
 
-**Quy ước bản số:**
+**Lời nói chi tiết về bản số:**
 
-| Ký hiệu | Ý nghĩa |
-|---|---|
-| `1` | Một bản ghi ở phía đó của mối liên kết. |
-| `N` hoặc `M` | Nhiều bản ghi ở phía đó; `N` và `M` là hai phía, không nhất thiết bằng nhau. |
-| `1–N` | Quan hệ một–nhiều: một bản ghi phía “một” có thể liên kết với nhiều bản ghi phía “nhiều”. |
-| `N–M` | Quan hệ nhiều–nhiều: nhiều bản ghi ở cả hai phía có thể liên kết với nhau. |
+> “Các chữ `1`, `N`, `M` trên đường nối là bản số của mối liên kết. `1` nghĩa là một bản ghi ở phía đó; `N` hoặc `M` nghĩa là nhiều bản ghi ở phía đó. `N` và `M` là hai phía của mối liên kết, không nhất thiết có cùng số lượng.”
 
-**Nói:**
+> “Quan hệ `1–N` là quan hệ một–nhiều: một bản ghi ở phía ‘một’ có thể liên kết với nhiều bản ghi ở phía ‘nhiều’. Quan hệ `N–M` là quan hệ nhiều–nhiều: nhiều bản ghi ở cả hai phía có thể liên kết với nhau.”
 
-> “`1` nghĩa là một bản ghi, `N` hoặc `M` nghĩa là nhiều bản ghi. `1–N` là một–nhiều, còn `N–M` là nhiều–nhiều. Sơ đồ có 7 mối liên kết: PhongTro–HopDong là 1–N; HopDong–KhachThue là N–M qua Tham gia; PhongTro–SuCoBaoTri là 1–N; HopDong–HoaDon là 1–N; HoaDon–DichVu là N–M qua Sử dụng; HoaDon–PhieuThuChi là 1–N; DichVu–LichSuGia là 1–N.”
+**Lời nói chi tiết về 7 mối liên kết:**
 
-**Hướng dẫn:** Chỉ vào các hình thoi tương ứng. Nếu thời gian gấp, chỉ giải thích kỹ ba mối quan hệ: Thuê, Tham gia và Sử dụng.
+> “Sơ đồ có 7 mối liên kết. `Thuê` giữa PhongTro và HopDong là 1–N: một phòng có thể có nhiều hợp đồng theo thời gian. `Tham gia` giữa HopDong và KhachThue là N–M: một hợp đồng có nhiều khách và một khách có thể tham gia nhiều hợp đồng.”
+
+> “`Gặp sự cố` giữa PhongTro và SuCoBaoTri là 1–N; `Lập` giữa HopDong và HoaDon là 1–N; `Sử dụng` giữa HoaDon và DichVu là N–M; `Ghi sổ` giữa HoaDon và PhieuThuChi là 1–N; `Điều chỉnh` giữa DichVu và LichSuGia là 1–N.”
+
+**Hướng dẫn:** Chỉ vào các hình thoi tương ứng. Nếu thời gian gấp, giải thích kỹ ba mối quan hệ Thuê, Tham gia và Sử dụng.
 
 ### 5–6 phút: thuộc tính đặc biệt và thuộc tính của mối liên kết
 
-**Nói:**
+**Lời nói chi tiết:**
 
-> “`tien_nghi` được vẽ bằng oval nét kép vì là thuộc tính đa trị: một phòng có thể có nhiều tiện nghi. `thoi_han_con_lai` là thuộc tính dẫn xuất vì giá trị của nó được tính từ ngày kết thúc hợp đồng và ngày hiện tại, không cần lưu riêng trong bảng. Ngoài ra, mối liên kết Tham gia có thuộc tính `vai_tro`, còn mối liên kết Sử dụng có `don_gia_chot`.”
+> “Ngoài các thuộc tính thông thường, sơ đồ có hai thuộc tính đặc biệt. `tien_nghi` là thuộc tính đa trị vì một phòng có nhiều tiện nghi, nên được vẽ bằng oval nét kép. `thoi_han_con_lai` là thuộc tính dẫn xuất vì giá trị của nó được tính từ ngày kết thúc hợp đồng và ngày hiện tại, không cần lưu riêng trong bảng.”
 
-**Giải thích thêm:**
-
-- **Thuộc tính của thực thể:** thuộc về một đối tượng, ví dụ `ten_phong` của `PhongTro`.
-- **Thuộc tính của mối liên kết:** thuộc về chính quan hệ giữa các thực thể, ví dụ `vai_tro` của `Tham gia` và `don_gia_chot` của `Sử dụng`.
-- **Thuộc tính dẫn xuất:** giá trị được tính từ dữ liệu có sẵn; `thoi_han_con_lai` được tính từ `ngay_ket_thuc` và ngày hiện tại.
+> “Ngoài ra, một mối liên kết cũng có thể có thuộc tính của riêng nó. Mối liên kết Tham gia có `vai_tro` để ghi nhận khách là khách chính hay người ở cùng. Mối liên kết Sử dụng có `don_gia_chot` để ghi nhận đơn giá tại thời điểm lập hóa đơn.”
 
 **Câu chuyển ý:**
 
@@ -83,20 +76,21 @@
 
 ## 3. Chuyển ER sang mô hình quan hệ (6–8 phút)
 
-**Nói:**
+**Lời nói chi tiết:**
 
-> “Khi chuyển sang mô hình quan hệ, 8 thực thể thành 8 bảng chính. Ba bảng phát sinh thêm là `tiennghiphong`, `thamgia` và `sudung`. Kết quả là 11 bảng, 54 cột và 10 khóa ngoại.”
+> “Khi chuyển sang mô hình quan hệ, 8 thực thể thành 8 bảng chính. Tuy nhiên, thuộc tính đa trị và hai quan hệ nhiều – nhiều cần được tách thành bảng riêng. Vì vậy, tổng cộng có 11 bảng, 54 cột và 10 khóa ngoại.”
 
-**Giải thích từng bảng phát sinh:**
+> “Đầu tiên, `tien_nghi` là thuộc tính đa trị nên được tách thành bảng `tiennghiphong`. Bảng này có khóa chính ghép `(ma_phong, tien_nghi)` và khóa ngoại `ma_phong` trỏ tới bảng `phongtro`. Nhờ vậy, mỗi phòng có thể có nhiều tiện nghi, mỗi tiện nghi nằm trên một dòng.”
 
-- **`tiennghiphong`:** tách thuộc tính đa trị `tien_nghi`. Mỗi phòng có nhiều tiện nghi nên mỗi tiện nghi nằm trên một dòng; khóa chính là `(ma_phong, tien_nghi)`.
-- **`thamgia`:** tách quan hệ nhiều – nhiều giữa HopDong và KhachThue; khóa chính là `(so_hop_dong, ma_khach)`, kèm `vai_tro` để ghi nhận vai trò của khách.
-- **`sudung`:** tách quan hệ nhiều – nhiều giữa HoaDon và DichVu; khóa chính là `(ma_hoa_don, ma_dich_vu)`, kèm `don_gia_chot` để giữ giá đã chốt.
+> “Thứ hai, quan hệ Tham gia giữa HopDong và KhachThue là N–M, nên được tách thành bảng `thamgia`. Khóa chính của bảng là `(so_hop_dong, ma_khach)`, kèm `vai_tro`. Bảng này có khóa ngoại tới `hopdong` và `khachthue`.”
 
-**Các quy tắc khác:**
+> “Thứ ba, quan hệ Sử dụng giữa HoaDon và DichVu cũng là N–M, nên được tách thành bảng `sudung`. Khóa chính là `(ma_hoa_don, ma_dich_vu)`, kèm `don_gia_chot`. Nhờ lưu đơn giá chốt, hóa đơn cũ vẫn giữ đúng giá tại thời điểm lập hóa đơn dù bảng giá dịch vụ thay đổi.”
 
-- Quan hệ 1–N được chuyển thành khóa ngoại ở bảng phía “nhiều”.
+**Các quy tắc chuyển đổi cần nhấn mạnh:**
+
+- Quan hệ 1–N được chuyển thành khóa ngoại ở bảng phía “nhiều”, ví dụ `hopdong.ma_phong` trỏ tới `phongtro.ma_phong`.
 - `thoi_han_con_lai` là thuộc tính dẫn xuất nên không cần lưu thành cột; khi cần sẽ tính bằng SQL.
+- Các bảng trung gian `thamgia` và `sudung` chính là cách cài quan hệ nhiều – nhiều trên mô hình quan hệ.
 
 **Câu chuyển ý:**
 
@@ -104,19 +98,15 @@
 
 ## 4. Khóa và ràng buộc (8–10 phút)
 
-**Nói:**
+**Lời nói chi tiết:**
 
-> “Khóa chính dùng để định danh duy nhất từng dòng và không được để trống. Khóa ngoại trỏ tới khóa chính của bảng cha, giúp dữ liệu giữa các bảng liên kết với nhau và giữ toàn vẹn tham chiếu.”
+> “Khóa chính dùng để định danh duy nhất từng dòng trong một bảng. Khóa chính không được để trống và không được trùng. Ví dụ `ma_phong` là khóa chính của bảng `phongtro`, còn `ma_hoa_don` là khóa chính của bảng `hoadon`.”
 
-**Giải thích `UNIQUE`:**
+> “Khóa ngoại là cột ở bảng con trỏ tới khóa chính của bảng cha. Nhờ khóa ngoại, hóa đơn phải gắn với một hợp đồng có thật, dịch vụ đã dùng phải tồn tại trong bảng dịch vụ. Điều này giúp giữ toàn vẹn tham chiếu và tránh dữ liệu mồ côi.”
 
-> “`UNIQUE` dùng để ngăn dữ liệu trùng. Ví dụ `UNIQUE(so_hop_dong, ky_thang)` đảm bảo trong một hợp đồng, mỗi kỳ tháng chỉ có một hóa đơn.”
+> “`UNIQUE` dùng để ngăn dữ liệu trùng. Ví dụ `ten_phong`, `cccd` và `ten_dich_vu` không được trùng. `UNIQUE(so_hop_dong, ky_thang)` đảm bảo trong một hợp đồng, mỗi kỳ tháng chỉ có một hóa đơn.”
 
-**Giải thích `CHECK`:**
-
-> “`CHECK` dùng để giới hạn giá trị, ví dụ giá thuê không âm, tiền cọc không âm hoặc ngày kết thúc phải sau ngày bắt đầu.”
-
-**Lưu ý khi nói:** Chỉ cần nêu hai ví dụ chính là `UNIQUE` và `CHECK`; phần còn lại dùng để trả lời câu hỏi.
+> “`CHECK` dùng để giới hạn giá trị. Ví dụ giá thuê, tiền cọc và chi phí không được âm; ngày kết thúc phải sau ngày bắt đầu; trạng thái phải thuộc danh sách cho phép. Tuy nhiên, không phải mọi quy tắc nghiệp vụ đều được `CHECK` kiểm tra, nên cần đối chiếu thêm khi cài đặt.”
 
 **Nếu thầy hỏi về xóa dữ liệu:**
 
@@ -142,20 +132,19 @@ JOIN phongtro p ON p.ma_phong = h.ma_phong
 ORDER BY k.ho_ten;
 ```
 
-**Nói trước khi chạy:**
+**Lời nói trước khi chạy:**
 
 > “Câu này dùng `JOIN` qua bảng trung gian `thamgia` để nối khách thuê với hợp đồng và phòng. Đây chính là cách quan hệ nhiều – nhiều trong ER được cài trên SQL.”
 
-**Giải thích từng phần:**
+**Lời nói giải thích từng phần:**
 
-- `FROM khachthue k`: lấy dữ liệu từ bảng khách thuê.
-- `JOIN thamgia tg ON tg.ma_khach = k.ma_khach`: nối khách với bảng trung gian theo mã khách.
-- `JOIN hopdong h ON h.so_hop_dong = tg.so_hop_dong`: nối tiếp với hợp đồng theo số hợp đồng.
-- `JOIN phongtro p ON p.ma_phong = h.ma_phong`: nối với phòng theo mã phòng.
-- `SELECT`: chọn các cột cần hiển thị.
-- `ORDER BY k.ho_ten`: sắp kết quả theo tên khách.
+> “Đầu tiên, `FROM khachthue k` lấy dữ liệu từ bảng khách thuê. Tiếp theo, `JOIN thamgia tg ON tg.ma_khach = k.ma_khach` nối khách với bảng trung gian theo mã khách.”
 
-**Nói sau khi chạy:**
+> “Sau đó, `JOIN hopdong h ON h.so_hop_dong = tg.so_hop_dong` nối tiếp với hợp đồng theo số hợp đồng. Cuối cùng, `JOIN phongtro p ON p.ma_phong = h.ma_phong` nối với phòng theo mã phòng.”
+
+> “Phần `SELECT` cho biết các cột cần hiển thị: mã khách, họ tên, số điện thoại, số hợp đồng, tên phòng và vai trò. `ORDER BY k.ho_ten` sắp kết quả theo tên khách.”
+
+**Lời nói sau khi chạy:**
 
 > “Kết quả gồm khách, hợp đồng, phòng và vai trò của khách trong hợp đồng. Vì câu này dùng `JOIN`, chỉ những khách có tham gia hợp đồng mới xuất hiện.”
 
@@ -167,19 +156,15 @@ ORDER BY k.ho_ten;
 SELECT * FROM v_doanh_thu_theo_thang ORDER BY ky_thang;
 ```
 
-**Nói:**
+**Lời nói chi tiết:**
 
-> “View `v_doanh_thu_theo_thang` là một report trên CSDL. Nó tổng hợp theo từng tháng: số hóa đơn, doanh thu, số đã thu và số còn nợ. VIEW lưu câu truy vấn để dùng lại, không lưu dữ liệu riêng.”
+> “View `v_doanh_thu_theo_thang` là một report trên CSDL. Nó tổng hợp theo từng tháng các cột: số hóa đơn, doanh thu, số đã thu và số còn nợ. VIEW lưu câu truy vấn để dùng lại, không lưu dữ liệu riêng; mỗi lần truy vấn view, database sẽ thực thi câu SELECT tương ứng.”
 
-**Các report có thể nêu thêm:**
-
-- Tỉ lệ lấp đầy phòng từ câu C1.
-- Thu chi theo loại phiếu và quỹ tiền cọc từ các câu C5, C6.
-- Sự cố bảo trì theo trạng thái từ câu C8.
+> “Ngoài report này, nhóm em còn có thể tạo report tỉ lệ lấp đầy phòng từ câu C1, thu chi theo loại phiếu và quỹ tiền cọc từ các câu C5, C6, hoặc sự cố bảo trì theo trạng thái từ câu C8. Đây là các report có thể dùng lại trên CSDL.”
 
 **Kết luận:**
 
-> “Tóm lại, nhóm em đã đi từ dự án và lý do, qua sơ đồ ER, chuyển sang mô hình quan hệ, đặt khóa và ràng buộc, rồi dùng SQL và view để khai thác dữ liệu trên CSDL.”
+> “Tóm lại, nhóm em đã đi từ dự án và lý do, qua sơ đồ ER, chuyển sang mô hình quan hệ, đặt khóa và ràng buộc, rồi dùng SQL và view để khai thác dữ liệu trên CSDL. Đây là toàn bộ hướng đi từ phân tích bài toán đến cài đặt cơ sở dữ liệu của nhóm em.”
 
 Nếu chỉ cần **12 phút**, bỏ phần report/view mở rộng và dùng câu kết luận ngay sau phần demo SQL.
 
@@ -196,6 +181,10 @@ Dành **8 phút hỏi đáp** nếu trình bày 12 phút, hoặc **5 phút** n�
 **Khóa chính và khóa ngoại khác nhau thế nào?**
 
 > “Khóa chính định danh một dòng trong bảng của nó. Khóa ngoại là cột ở bảng con trỏ tới khóa chính của bảng cha để thể hiện quan hệ và giữ toàn vẹn tham chiếu.”
+
+**`(UQ)` và khóa chính khác nhau thế nào?**
+
+> “Khóa chính dùng để định danh duy nhất từng dòng và không được NULL. `(UQ)` chỉ yêu cầu giá trị không trùng; một cột có thể có `(UQ)` mà không phải khóa chính.”
 
 **Vì sao `phieuthuchi.ma_hoa_don` không đặt UNIQUE?**
 
