@@ -26,7 +26,7 @@ DATE: Hà Nội, tháng 12 năm 2026
 
 **Chương 3. Thiết kế cơ sở dữ liệu**
 
-3.1. Sơ đồ quan hệ giữa các bảng
+3.1. Nhóm các bảng và quan hệ giữa chúng
 3.2. Mô tả chi tiết 11 bảng
 3.3. Quy tắc toàn vẹn và xóa dữ liệu
 3.4. Chỉ mục
@@ -154,36 +154,36 @@ Từ quy trình trên, hệ thống cần quản lý các đối tượng chính
 
 # CHƯƠNG 3. THIẾT KẾ CƠ SỞ DỮ LIỆU
 
-## 3.1. Sơ đồ quan hệ giữa các bảng
+## 3.1. Nhóm các bảng và quan hệ giữa chúng
 
-Sơ đồ dưới đây vẽ theo hướng **bảng cha → bảng con**. Mỗi mũi tên là một khóa ngoại.
+Hệ thống dùng **11 bảng**, được chia thành **5 nhóm nghiệp vụ** như sau:
 
-- **phongtro** (phòng trọ)
-  - **tiennghiphong** (tiện nghi)
-  - **hopdong** (hợp đồng)
-    - **thamgia** (khách tham gia) — cũng tham chiếu đến **khachthue**
-    - **hoadon** (hóa đơn)
-      - **sudung** (dịch vụ đã chốt) — cũng tham chiếu đến **dichvu**
-      - **phieuthuchi** (phiếu thu chi)
-  - **sucobaotri** (sự cố bảo trì)
-- **khachthue** (khách thuê)
-- **dichvu** (dịch vụ)
-  - **lichsugia** (lịch sử giá)
+| Nhóm | Các bảng | Ý nghĩa |
+|---|---|---|
+| Phòng trọ | `phongtro`, `tiennghiphong` | Thông tin từng phòng và các tiện nghi đi kèm |
+| Khách thuê | `khachthue` | Hồ sơ người thuê |
+| Thuê phòng | `hopdong`, `thamgia` | Hợp đồng thuê phòng và danh sách khách trong hợp đồng |
+| Dịch vụ | `dichvu`, `sudung`, `lichsugia` | Bảng giá dịch vụ, dịch vụ đã dùng trong từng hóa đơn, lịch sử đổi giá |
+| Tài chính – vận hành | `hoadon`, `phieuthuchi`, `sucobaotri` | Hóa đơn hằng tháng, phiếu thu chi, sự cố bảo trì |
 
-Đầy đủ các mối quan hệ khóa ngoại được tổng hợp trong bảng sau:
+### Cách các bảng nối với nhau
 
-| Bảng cha | Bảng con | Khóa ngoại | Quan hệ |
-|---|---|---|---|
-| `phongtro` | `tiennghiphong` | `tiennghiphong.ma_phong` | 1 – nhiều |
-| `phongtro` | `hopdong` | `hopdong.ma_phong` | 1 – nhiều |
-| `phongtro` | `sucobaotri` | `sucobaotri.ma_phong` | 1 – nhiều |
-| `hopdong` | `thamgia` | `thamgia.so_hop_dong` | 1 – nhiều |
-| `hopdong` | `hoadon` | `hoadon.so_hop_dong` | 1 – nhiều |
-| `khachthue` | `thamgia` | `thamgia.ma_khach` | 1 – nhiều |
-| `hoadon` | `sudung` | `sudung.ma_hoa_don` | 1 – nhiều |
-| `dichvu` | `sudung` | `sudung.ma_dich_vu` | 1 – nhiều |
-| `hoadon` | `phieuthuchi` | `phieuthuchi.ma_hoa_don` | 1 – nhiều (tùy chọn) |
-| `dichvu` | `lichsugia` | `lichsugia.ma_dich_vu` | 1 – nhiều |
+Các bảng nối với nhau bằng **khóa ngoại**, và có thể đọc theo một chuỗi nghiệp vụ: muốn biết một hóa đơn của phòng nào và của ai thì đi lần lượt `phongtro` → `hopdong` → `hoadon` → `phieuthuchi`; muốn biết ai đang ở trong phòng đó thì đi `hopdong` → `thamgia` → `khachthue`.
+
+Mười mối nối khóa ngoại được liệt kê đầy đủ trong bảng dưới đây:
+
+| STT | Bảng cha | Bảng con | Cột nối | Quan hệ |
+|---|---|---|---|---|
+| 1 | `phongtro` | `tiennghiphong` | `tiennghiphong.ma_phong` | 1 – nhiều |
+| 2 | `phongtro` | `hopdong` | `hopdong.ma_phong` | 1 – nhiều |
+| 3 | `phongtro` | `sucobaotri` | `sucobaotri.ma_phong` | 1 – nhiều |
+| 4 | `hopdong` | `thamgia` | `thamgia.so_hop_dong` | 1 – nhiều |
+| 5 | `hopdong` | `hoadon` | `hoadon.so_hop_dong` | 1 – nhiều |
+| 6 | `khachthue` | `thamgia` | `thamgia.ma_khach` | 1 – nhiều |
+| 7 | `hoadon` | `sudung` | `sudung.ma_hoa_don` | 1 – nhiều |
+| 8 | `dichvu` | `sudung` | `sudung.ma_dich_vu` | 1 – nhiều |
+| 9 | `hoadon` | `phieuthuchi` | `phieuthuchi.ma_hoa_don` | 1 – nhiều (tùy chọn) |
+| 10 | `dichvu` | `lichsugia` | `lichsugia.ma_dich_vu` | 1 – nhiều |
 
 Trong đó có hai quan hệ **nhiều – nhiều** được tách bằng bảng trung gian:
 
