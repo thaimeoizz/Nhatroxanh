@@ -583,52 +583,53 @@ Toàn bộ câu lệnh được ghi trong file `truy_van.sql`, chia thành 7 nh�
 
 | Nhóm | Nội dung | Số câu |
 |---|---|---|
-| A | Truy vấn cơ bản: `SELECT`, `WHERE`, `ORDER BY`, `LIKE`, `BETWEEN`, `GROUP BY` | 5 |
-| B | Truy vấn kết hợp: `JOIN`, `LEFT JOIN`, `string_agg` | 7 |
-| C | Truy vấn thống kê: `GROUP BY`, `HAVING`, `SUM`, `COUNT`, `AVG`, `FILTER` | 8 |
-| D | Truy vấn lồng: subquery, `NOT IN`, `EXISTS`, `>= ALL`, `LIMIT` | 6 |
-| E | Truy vấn nâng cao: hàm cửa sổ `RANK`, `LAG`, CTE, `CASE` | 7 |
-| F | Thay đổi dữ liệu: `INSERT`, `UPDATE`, `DELETE` | 9 |
+| A | Truy vấn cơ bản: `SELECT`, `WHERE`, `ORDER BY`, `LIKE`, `GROUP BY` | 5 |
+| B | Truy vấn kết hợp: `JOIN`, `LEFT JOIN`, `string_agg` | 6 |
+| C | Truy vấn thống kê: `GROUP BY`, `SUM`, `COUNT`, `AVG`, `FILTER` | 8 |
+| D | Truy vấn lồng: subquery, `NOT IN` | 4 |
+| E | Truy vấn nâng cao: hàm cửa sổ `RANK`, `LAG`, `CASE` | 6 |
+| F | Thay đổi dữ liệu: `INSERT`, `UPDATE` (đã vô hiệu hóa) | 4 |
 | G | Kiểm tra toàn vẹn, tạo `VIEW` | 6 |
 
-Tổng cộng **48 câu lệnh**.
+Tổng cộng **39 câu lệnh**.
 
-**Bộ câu lệnh chạy được trên mọi cơ sở dữ liệu.** Các câu không gắn cứng dữ liệu mẫu: không cố định năm, không cố định mã phòng, không cố định kỳ tháng, mà tự lấy theo dữ liệu đang có trong bảng. Ví dụ câu C4 tự lấy kỳ tháng gần nhất trong bảng `hoadon` thay vì ghi cứng `2026-12`. Nhờ vậy có thể mở file ra chạy trực tiếp trên cơ sở dữ liệu đang vận hành mà vẫn ra kết quả.
+**Mỗi câu gắn với một màn hình của ứng dụng.** Trong file `truy_van.sql`, câu nào phục vụ màn hình nào đều được ghi rõ ngay trên dòng chú thích, ví dụ `[Web] Trang Phòng trọ`. Nhờ vậy có thể chạy một câu lệnh rồi mở màn hình tương ứng để đối chiếu số liệu.
+
+**Bộ câu lệnh viết theo dữ liệu thật đang có.** Không câu nào gắn cứng năm, mã phòng hay kỳ tháng; các giá trị này được lấy ra từ chính các bảng. Ví dụ câu C7 tự lấy kỳ tháng gần nhất trong bảng `hoadon` thay vì ghi cứng một tháng cụ thể.
 
 ## 5.2. Nhóm A — Truy vấn cơ bản
 
 Nhóm này trả lời các câu hỏi đơn giản nhất: lấy dữ liệu, lọc theo điều kiện, sắp xếp.
 
-| Câu | Câu hỏi |
-|---|---|
-| A1 | Liệt kê tất cả phòng, xếp theo giá thuê tăng dần |
-| A2 | Tìm phòng trống có giá dưới 3.000.000 |
-| A3 | Tìm khách thuê theo tên (khớp một phần) |
-| A4 | Các hợp đồng có thời hạn trong khoảng 2026 |
-| A5 | Đếm số phòng theo từng trạng thái |
+| Câu | Câu hỏi | Màn hình trên web |
+|---|---|---|
+| A1 | Danh sách toàn bộ phòng, xếp theo giá thuê tăng dần | Phòng trọ |
+| A2 | Các phòng đang trống, sắp theo giá thuê | Phòng trọ |
+| A3 | Tìm khách thuê theo tên hoặc số điện thoại | Khách thuê |
+| A4 | Danh sách hợp đồng kèm thời hạn và tiền cọc | Hợp đồng |
+| A5 | Đếm số phòng theo từng trạng thái | Tổng quan |
 
 Ví dụ câu A2:
 
 ```sql
-SELECT ma_phong, ten_phong, gia_thue
+SELECT ma_phong, ten_phong, gia_thue, tang, dien_tich
 FROM phongtro
-WHERE trang_thai = 'Trống' AND gia_thue < 3000000
+WHERE trang_thai = 'Trống'
 ORDER BY gia_thue;
 ```
 
 ## 5.3. Nhóm B — Truy vấn kết hợp
 
-Nhóm này **ghép nhiều bảng** lại để lấy thông tin liên quan.
+Nhóm này **ghép nhiều bảng** lại để lấy thông tin liên quan, đúng như cách giao diện web hiển thị.
 
-| Câu | Câu hỏi |
-|---|---|
-| B1 | Liệt kê phòng kèm tiện nghi (gộp thành một chuỗi) |
-| B2 | Hợp đồng kèm thông tin phòng |
-| B3 | Khách thuê và hợp đồng họ đang tham gia |
-| B4 | Hóa đơn kèm thông tin phòng và khách chính |
-| B5 | Chi tiết hóa đơn: dịch vụ và đơn giá đã chốt |
-| B6 | Phiếu thu chi kèm nội dung hóa đơn |
-| B7 | Sự cố bảo trì kèm phòng |
+| Câu | Câu hỏi | Màn hình trên web |
+|---|---|---|
+| B1 | Phòng kèm tiện nghi, gộp thành một chuỗi | Phòng trọ |
+| B2 | Hợp đồng kèm tên phòng và giá thuê | Hợp đồng |
+| B3 | Khách thuê và hợp đồng họ đang tham gia | Khách thuê |
+| B4 | Hóa đơn kèm tên phòng và khách chính | Hóa đơn & Điện nước |
+| B5 | Chi tiết các dịch vụ đã dùng trong từng hóa đơn | Hóa đơn & Điện nước |
+| B6 | Sự cố bảo trì kèm tên phòng | Bảo trì & Sự cố |
 
 Ví dụ câu B3:
 
@@ -644,66 +645,68 @@ ORDER BY k.ho_ten;
 
 ## 5.4. Nhóm C — Truy vấn thống kê
 
-Nhóm này dùng `GROUP BY` để tổng hợp số liệu theo nhóm.
+Nhóm này dùng `GROUP BY` để tổng hợp số liệu theo nhóm. Đây chính là nhóm tạo ra các con số hiển thị trên các màn hình Tổng quan, Thu chi và Báo cáo.
 
-| Câu | Câu hỏi |
-|---|---|
-| C1 | Tổng doanh thu thực thu theo từng kỳ tháng |
-| C2 | Doanh thu theo từng phòng trong năm 2026 |
-| C3 | Tổng thu – tổng chi theo loại phiếu |
-| C4 | Tổng điện nước tiêu thụ trong tháng |
-| C5 | Phòng tiêu thụ điện nhiều nhất từng kỳ |
-| C6 | Doanh thu theo loại dịch vụ |
-| C7 | Tỷ lệ lấp đầy phòng |
-| C8 | Phòng có tổng nợ vượt quá 5.000.000 |
+| Câu | Câu hỏi | Màn hình trên web |
+|---|---|---|
+| C1 | Tỉ lệ lấp đầy phòng | Tổng quan, Báo cáo |
+| C2 | Số phòng theo trạng thái và giá thuê trung bình | Báo cáo |
+| C3 | Doanh thu, số đã thu và số còn nợ theo từng kỳ tháng | Hóa đơn & Điện nước |
+| C4 | Doanh thu theo từng phòng | Báo cáo |
+| C5 | Tổng thu và tổng chi theo loại phiếu | Thu chi |
+| C6 | Quỹ tiền cọc đang giữ và số đã hoàn | Thu chi |
+| C7 | Điện nước đã tiêu thụ trong kỳ gần nhất | Hóa đơn & Điện nước, Báo cáo |
+| C8 | Sự cố theo trạng thái và tổng chi phí bảo trì | Bảo trì & Sự cố |
 
-Ví dụ câu C1:
+Ví dụ câu C1 — chính là tỉ lệ lấp đầy hiển thị trên trang Tổng quan:
 
 ```sql
-SELECT hd.ky_thang,
-       COUNT(*)          AS so_hoa_don,
-       SUM(hd.tong_tien) AS tong_tien_hoa_don,
-       SUM(CASE WHEN hd.trang_thai_thu = 'Đã thu' THEN hd.tong_tien ELSE 0 END) AS da_thu,
-       SUM(CASE WHEN hd.trang_thai_thu <> 'Đã thu' THEN hd.tong_tien ELSE 0 END) AS con_no
-FROM hoadon hd
-GROUP BY hd.ky_thang
-ORDER BY hd.ky_thang;
+SELECT COUNT(*)                                                AS tong_phong,
+       COUNT(*) FILTER (WHERE trang_thai = 'Đang thuê')         AS dang_thue,
+       COUNT(*) FILTER (WHERE trang_thai = 'Trống')             AS trong,
+       COUNT(*) FILTER (WHERE trang_thai = 'Bảo trì')           AS bao_tri,
+       ROUND(100.0 * COUNT(*) FILTER (WHERE trang_thai = 'Đang thuê')
+             / NULLIF(COUNT(*), 0), 2)                          AS ty_le_lap_day_pct
+FROM phongtro;
 ```
 
 ## 5.5. Nhóm D — Truy vấn lồng
 
-Nhóm này lồng một truy vấn trong truy vấn khác để xử lý các điều kiện phức tạp.
+Nhóm này lồng một truy vấn bên trong truy vấn khác để xử lý các điều kiện phức tạp.
 
-| Câu | Câu hỏi |
-|---|---|
-| D1 | Khách thuê chưa từng tham gia hợp đồng nào |
-| D2 | Phòng chưa từng phát sinh hóa đơn |
-| D3 | Khách chính của phòng đang thuê |
-| D4 | Hóa đơn có tổng tiền cao hơn trung bình |
-| D5 | Kỳ tháng có doanh thu cao nhất |
-| D6 | Khách thuê tham gia nhiều hợp đồng nhất |
+| Câu | Câu hỏi | Màn hình trên web |
+|---|---|---|
+| D1 | Các phòng chưa từng phát sinh hóa đơn | Phòng trọ |
+| D2 | Khách thuê chưa từng tham gia hợp đồng nào | Khách thuê |
+| D3 | Hóa đơn có tổng tiền cao hơn mức trung bình | Hóa đơn & Điện nước |
+| D4 | Các phòng còn nợ cần thu tiền | Tổng quan |
 
-Ví dụ câu D1:
+Ví dụ câu D4 — danh sách công nợ hiển thị ở trang Tổng quan:
 
 ```sql
-SELECT ma_khach, ho_ten, so_dien_thoai
-FROM khachthue
-WHERE ma_khach NOT IN (SELECT ma_khach FROM thamgia);
+SELECT p.ten_phong,
+       COUNT(hd.ma_hoa_don) AS so_hoa_don_chua_thu,
+       SUM(hd.tong_tien)    AS so_tien_can_thu
+FROM phongtro p
+JOIN hopdong h ON h.ma_phong = p.ma_phong
+JOIN hoadon hd ON hd.so_hop_dong = h.so_hop_dong
+WHERE hd.trang_thai_thu <> 'Đã thu'
+GROUP BY p.ten_phong
+ORDER BY so_tien_can_thu DESC;
 ```
 
 ## 5.6. Nhóm E — Truy vấn nâng cao
 
-Nhóm này sử dụng hàm cửa sổ và biểu thức chung (CTE).
+Nhóm này dùng hàm cửa sổ và biểu thức `CASE`.
 
-| Câu | Câu hỏi |
-|---|---|
-| E1 | Xếp hạng phòng theo doanh thu (`RANK`) |
-| E2 | Tổng lũy kế doanh thu theo tháng |
-| E3 | So sánh doanh thu tháng này với tháng trước (`LAG`) |
-| E4 | Phân loại hóa đơn theo mức giá trị (`CASE`) |
-| E5 | Khách thuê và số hợp đồng từng người tham gia (CTE) |
-| E6 | Cơ cấu nguồn thu: điện, nước, dịch vụ |
-| E7 | Tính thuộc tính dẫn xuất `thoi_han_con_lai` của hợp đồng |
+| Câu | Câu hỏi | Màn hình trên web |
+|---|---|---|
+| E1 | Xếp hạng các phòng theo doanh thu (`RANK`) | Báo cáo |
+| E2 | Doanh thu từng tháng và tổng lũy kế | Báo cáo |
+| E3 | So sánh doanh thu tháng sau với tháng trước (`LAG`) | Báo cáo |
+| E4 | Cơ cấu doanh thu theo nguồn: tiền điện và tiền nước | Báo cáo |
+| E5 | Hợp đồng kèm số ngày còn lại và tình trạng | Hợp đồng |
+| E6 | Lịch sử thay đổi đơn giá của từng dịch vụ | Dịch vụ |
 
 Ví dụ câu E1:
 
@@ -718,48 +721,68 @@ GROUP BY p.ten_phong
 ORDER BY xep_hang;
 ```
 
-## 5.7. Nhóm F — Thay đổi dữ liệu
-
-Nhóm này thực hiện các thao tác thêm, sửa, xóa dữ liệu.
-
-Lưu ý: đây là nhóm **duy nhất làm thay đổi dữ liệu**, nên trong file `truy_van.sql` toàn bộ nhóm F đã được vô hiệu hóa bằng dấu `--` ở đầu dòng. Chỉ dùng nhóm này khi thử trên bộ dữ liệu mẫu; không bỏ dấu `--` nếu đang chạy trên cơ sở dữ liệu đang vận hành.
-
-| Câu | Câu hỏi |
-|---|---|
-| F1 | Thêm phòng mới |
-| F2 | Thêm tiện nghi cho phòng |
-| F3 | Cập nhật giá thuê phòng |
-| F4 | Chuyển trạng thái phòng sang "Đang thuê" |
-| F5 | Ghi nhận phiếu thu cho hóa đơn đã thanh toán |
-| F6 | Cập nhật trạng thái hóa đơn sau khi thu |
-| F7 | Xóa một phiếu thu chi |
-| F8 | Xóa hợp đồng (kèm dữ liệu con) |
-| F9 | Xóa phòng đang trống cùng tiện nghi |
-
-Ví dụ câu F8 — xóa hợp đồng phải xóa dữ liệu con trước theo đúng thứ tự (để minh họa, câu này đang được vô hiệu hóa trong file):
+Câu E5 cũng chính là cách tính thuộc tính dẫn xuất `thoi_han_con_lai` đã nêu ở mục 3.3:
 
 ```sql
-DELETE FROM phieuthuchi WHERE ma_hoa_don IN (SELECT ma_hoa_don FROM hoadon WHERE so_hop_dong = 'HD-TEST');
-DELETE FROM sudung      WHERE ma_hoa_don IN (SELECT ma_hoa_don FROM hoadon WHERE so_hop_dong = 'HD-TEST');
-DELETE FROM hoadon      WHERE so_hop_dong = 'HD-TEST';
-DELETE FROM thamgia     WHERE so_hop_dong = 'HD-TEST';
-DELETE FROM hopdong     WHERE so_hop_dong = 'HD-TEST';
+SELECT h.so_hop_dong, p.ten_phong, h.ngay_ket_thuc,
+       (h.ngay_ket_thuc - CURRENT_DATE) AS so_ngay_con_lai,
+       CASE
+           WHEN h.ngay_ket_thuc < CURRENT_DATE       THEN 'Đã hết hạn'
+           WHEN h.ngay_ket_thuc - CURRENT_DATE <= 30 THEN 'Sắp hết hạn'
+           ELSE 'Còn hiệu lực'
+       END AS tinh_trang
+FROM hopdong h
+JOIN phongtro p ON p.ma_phong = h.ma_phong
+ORDER BY h.ngay_ket_thuc;
 ```
 
-Sáu nhóm còn lại (A, B, C, D, E, G) chỉ đọc dữ liệu và tạo view, nên chạy bao nhiêu lần cũng không làm hỏng dữ liệu.
+## 5.7. Nhóm F — Thay đổi dữ liệu
+
+Nhóm này thực hiện các thao tác thêm và cập nhật dữ liệu, tương ứng với các nút chức năng trên giao diện.
+
+Lưu ý: đây là nhóm **duy nhất làm thay đổi dữ liệu**, nên trong file `truy_van.sql` toàn bộ nhóm F đã được vô hiệu hóa bằng dấu `--` ở đầu dòng. Không bỏ dấu `--` khi đang chạy trên cơ sở dữ liệu đang vận hành.
+
+| Câu | Thao tác | Tương ứng trên web |
+|---|---|---|
+| F1 | Thêm một phòng trọ mới | Phòng trọ — nút Thêm phòng |
+| F2 | Cập nhật giá thuê của một phòng | Phòng trọ — nút Sửa |
+| F3 | Ghi nhận một phiếu thu cho hóa đơn | Thu chi — lập phiếu thu |
+| F4 | Cập nhật trạng thái hóa đơn sau khi thu đủ | Hóa đơn & Điện nước |
+
+Ví dụ câu F1 (đang được vô hiệu hóa trong file):
+
+```sql
+INSERT INTO phongtro (ma_phong, ten_phong, gia_thue, tang, dien_tich, trang_thai)
+VALUES ('P999', 'Phòng 999', 3000000, 3, 25, 'Trống');
+```
+
+Bốn nhóm còn lại (A, B, C, D, E và phần lớn nhóm G) chỉ đọc dữ liệu và tạo view, nên chạy bao nhiêu lần cũng không làm thay đổi dữ liệu.
 
 ## 5.8. Nhóm G — Kiểm tra toàn vẹn và view
 
-Nhóm này kiểm tra dữ liệu có bị lỗi không và tạo các view để dùng lại.
+Nhóm này dùng để kiểm tra dữ liệu có nhất quán không, và tạo sẵn hai view dùng lại cho báo cáo.
 
-| Câu | Câu hỏi |
+| Câu | Nội dung |
 |---|---|
-| G1 | Hóa đơn bị thiếu khóa ngoại (không khớp hợp đồng) |
-| G2 | Khách tham gia hợp đồng không tồn tại |
-| G3 | Đếm số bản ghi toàn bộ 11 bảng |
-| G4 | Tạo view doanh thu theo tháng |
-| G5 | Tạo view danh sách phòng kèm khách chính |
-| G6 | Truy vấn thử các view vừa tạo |
+| G1 | Kiểm tra hóa đơn không khớp hợp đồng nào — kết quả trống nghĩa là dữ liệu tốt |
+| G2 | Kiểm tra khách tham gia hợp đồng không tồn tại — kết quả trống nghĩa là dữ liệu tốt |
+| G3 | Đếm số bản ghi hiện có của toàn bộ 11 bảng |
+| G4 | Tạo view doanh thu theo tháng, dùng cho trang Báo cáo |
+| G5 | Tạo view danh sách phòng kèm khách chính, dùng cho trang Phòng trọ |
+| G6 | Chạy thử hai view vừa tạo |
+
+Ví dụ câu G4:
+
+```sql
+CREATE OR REPLACE VIEW v_doanh_thu_theo_thang AS
+SELECT hd.ky_thang,
+       COUNT(*)            AS so_hoa_don,
+       SUM(hd.tong_tien)   AS doanh_thu,
+       SUM(CASE WHEN hd.trang_thai_thu = 'Đã thu'  THEN hd.tong_tien ELSE 0 END) AS da_thu,
+       SUM(CASE WHEN hd.trang_thai_thu <> 'Đã thu' THEN hd.tong_tien ELSE 0 END) AS con_no
+FROM hoadon hd
+GROUP BY hd.ky_thang;
+```
 
 ---
 
@@ -824,7 +847,7 @@ SELECT ky_thang,
        SUM(CASE WHEN trang_thai_thu = 'Đã thu' THEN tong_tien ELSE 0 END) AS da_thu,
        SUM(CASE WHEN trang_thai_thu <> 'Đã thu' THEN tong_tien ELSE 0 END) AS con_no
 FROM hoadon
-WHERE ky_thang = '2026-12'
+WHERE ky_thang = (SELECT MAX(ky_thang) FROM hoadon)
 GROUP BY ky_thang;
 ```
 
@@ -836,7 +859,7 @@ GROUP BY ky_thang;
 SELECT ma_phieu, loai_phieu, so_tien, ngay_giao_dich
 FROM phieuthuchi
 WHERE loai_phieu IN ('Thu', 'Thu cọc')
-  AND to_char(ngay_giao_dich, 'YYYY-MM') = '2026-12'
+  AND to_char(ngay_giao_dich, 'YYYY-MM') = (SELECT MAX(ky_thang) FROM hoadon)
 ORDER BY ngay_giao_dich;
 ```
 
@@ -866,7 +889,7 @@ SELECT ky_thang,
        SUM(tong_tien) - SUM(CASE WHEN trang_thai_thu <> 'Đã thu'
                                  THEN tong_tien ELSE 0 END)             AS thuc_thu
 FROM hoadon
-WHERE ky_thang = '2026-12'
+WHERE ky_thang = (SELECT MAX(ky_thang) FROM hoadon)
 GROUP BY ky_thang;
 ```
 
@@ -879,7 +902,7 @@ SELECT ky_thang,
        SUM(dien_moi - dien_cu) AS dien_tieu_thu_kwh,
        SUM(nuoc_moi - nuoc_cu) AS nuoc_tieu_thu_m3
 FROM hoadon
-WHERE ky_thang = '2026-12'
+WHERE ky_thang = (SELECT MAX(ky_thang) FROM hoadon)
 GROUP BY ky_thang;
 ```
 
@@ -963,7 +986,7 @@ FROM phongtro;
 SELECT SUM(dien_moi - dien_cu) AS dien_cac_phong_kwh,
        SUM(nuoc_moi - nuoc_cu) AS nuoc_cac_phong_m3
 FROM hoadon
-WHERE ky_thang = '2026-12';
+WHERE ky_thang = (SELECT MAX(ky_thang) FROM hoadon);
 ```
 
 > Trang web so sánh hai con số này với chỉ số hóa đơn tổng nhà nước nhập tay. Hóa đơn tổng hiện lưu ở trình duyệt nên chưa có trong cơ sở dữ liệu.
@@ -976,7 +999,7 @@ WHERE ky_thang = '2026-12';
 SELECT SUM(CASE WHEN loai_phieu = 'Thu' THEN so_tien ELSE 0 END) AS tong_thuc_thu,
        SUM(CASE WHEN loai_phieu = 'Chi' THEN so_tien ELSE 0 END) AS tong_chi_phi
 FROM phieuthuchi
-WHERE to_char(ngay_giao_dich, 'YYYY-MM') = '2026-12';
+WHERE to_char(ngay_giao_dich, 'YYYY-MM') = (SELECT MAX(ky_thang) FROM hoadon);
 ```
 
 ### Báo cáo 15 — Chi phí bảo trì và sự cố theo trạng thái
@@ -1042,7 +1065,7 @@ Hệ thống quản lý nhà trọ Nhà Trọ Xanh được xây dựng trọn v
 - **Tính toàn vẹn tham chiếu** nhờ khóa ngoại và cơ chế `ON DELETE CASCADE / RESTRICT / SET NULL`.
 - **Tính toàn vẹn miền giá trị** nhờ các ràng buộc `CHECK`, `UNIQUE`.
 - **Tính nhất quán dữ liệu** nhờ việc lưu đơn giá chốt (`sudung.don_gia_chot`) và lịch sử giá (`lichsugia`).
-- **Khả năng báo cáo linh hoạt** nhờ 48 câu truy vấn chia 7 nhóm và 16 báo cáo tổng hợp từ chính dữ liệu này.
+- **Khả năng báo cáo linh hoạt** nhờ 39 câu truy vấn chia 7 nhóm và 16 báo cáo tổng hợp từ chính dữ liệu này.
 
 Cơ sở dữ liệu tổ chức theo quan hệ đúng chuẩn: tách thuộc tính đa trị (`tiennghiphong`), sử dụng bảng trung gian cho quan hệ nhiều – nhiều (`thamgia`, `sudung`), và lưu lịch sử thay đổi giá để không làm sai lệch dữ liệu lịch sử.
 
@@ -1074,15 +1097,15 @@ Cơ sở dữ liệu tổ chức theo quan hệ đúng chuẩn: tách thuộc t�
 | 4 | Xây dựng giao diện web cho hệ thống | Nguyễn Quang Thái | 10% |
 | 5 | Khảo sát, thu thập và tổng hợp yêu cầu nghiệp vụ | Nguyễn Thị Mỹ Linh | 8% |
 | 6 | Mô tả chi tiết thực thể, thuộc tính và các ràng buộc | Nguyễn Thị Mỹ Linh | 10% |
-| 7 | Tạo dữ liệu mẫu, chạy thử và đối chiếu kết quả truy vấn | Nguyễn Thị Mỹ Linh | 10% |
+| 7 | Chạy thử từng câu lệnh và đối chiếu kết quả với giao diện web | Nguyễn Thị Mỹ Linh | 10% |
 | 8 | Viết báo cáo, hoàn thiện tài liệu và chuẩn bị nội dung trình bày | Nguyễn Thị Mỹ Linh | 12% |
 | | **Tổng cộng** | | **100%** |
 
 ### Diễn giải phần việc của từng thành viên
 
-**Nguyễn Quang Thái (60%)** phụ trách các phần chính của đề tài: trực tiếp thiết kế mô hình thực thể – liên kết, quyết định cách tổ chức cơ sở dữ liệu và cài đặt trên PostgreSQL; viết toàn bộ file `schema.sql` gồm 11 bảng với khóa chính, khóa ngoại, ràng buộc và chỉ mục; soạn bộ 48 câu lệnh truy vấn chia 7 nhóm trong `truy_van.sql`; và xây dựng giao diện web gồm 9 màn hình chức năng.
+**Nguyễn Quang Thái (60%)** phụ trách các phần chính của đề tài: trực tiếp thiết kế mô hình thực thể – liên kết, quyết định cách tổ chức cơ sở dữ liệu và cài đặt trên PostgreSQL; viết toàn bộ file `schema.sql` gồm 11 bảng với khóa chính, khóa ngoại, ràng buộc và chỉ mục; soạn bộ 39 câu lệnh truy vấn chia 7 nhóm trong `truy_van.sql`; và xây dựng giao diện web gồm 9 màn hình chức năng.
 
-**Nguyễn Thị Mỹ Linh (40%)** phụ trách các phần còn lại: khảo sát và tổng hợp yêu cầu nghiệp vụ quản lý nhà trọ; mô tả chi tiết 8 thực thể cùng các thuộc tính và ràng buộc; tạo bộ dữ liệu mẫu, chạy thử từng câu lệnh và đối chiếu kết quả; viết báo cáo, hoàn thiện tài liệu và chuẩn bị nội dung trình bày.
+**Nguyễn Thị Mỹ Linh (40%)** phụ trách các phần còn lại: khảo sát và tổng hợp yêu cầu nghiệp vụ quản lý nhà trọ; mô tả chi tiết 8 thực thể cùng các thuộc tính và ràng buộc; chạy thử từng câu lệnh truy vấn và đối chiếu kết quả hiển thị trên giao diện web; viết báo cáo, hoàn thiện tài liệu và chuẩn bị nội dung trình bày.
 
 ---
 

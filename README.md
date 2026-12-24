@@ -181,10 +181,10 @@ Truy cập **http://localhost:3000**, đăng nhập bằng tài khoản Google �
 
 | File | Nội dung |
 |---|---|
-| `schema.sql` | Cấu trúc 11 bảng PostgreSQL: khóa chính, khóa ngoại, ràng buộc, chỉ mục và dữ liệu mẫu |
-| `truy_van.sql` | 48 câu lệnh SQL chia 7 nhóm: truy vấn, kết hợp, thống kê, truy vấn lồng, nâng cao, thay đổi dữ liệu, kiểm tra toàn vẹn |
+| `schema.sql` | Cấu trúc 11 bảng PostgreSQL: khóa chính, khóa ngoại, ràng buộc và chỉ mục (không kèm dữ liệu mẫu) |
+| `truy_van.sql` | 39 câu lệnh SQL chia 7 nhóm, mỗi câu ghi rõ màn hình web tương ứng |
 | `BAO_CAO_CSDL.pdf` | Báo cáo đề tài: mô hình ER, thiết kế cơ sở dữ liệu, các câu lệnh SQL và báo cáo khả dĩ |
-| `KET_QUA_MONG_DOI.md` | Kết quả đúng của từng câu lệnh khi chạy trên bộ dữ liệu mẫu |
+| `HUONG_DAN_CHAY_THU.md` | Cách chạy thử và đối chiếu từng câu lệnh với số liệu trên giao diện web |
 | `hinh/so_do_ER.jpg` | Sơ đồ thực thể – liên kết của hệ thống |
 
 Nội dung mô hình thực thể – liên kết (sơ đồ, mô tả 8 thực thể, 7 mối liên kết và các ràng buộc) nằm ở Chương 3 của báo cáo. Phần cài đặt trên PostgreSQL và giao diện web trình bày ở các chương tiếp theo.

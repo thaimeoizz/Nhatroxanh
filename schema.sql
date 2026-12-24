@@ -6,6 +6,8 @@
 -- Danh sách bảng    : phongtro, tiennghiphong, khachthue, hopdong, thamgia,
 --                     sucobaotri, hoadon, dichvu, sudung, lichsugia,
 --                     phieuthuchi
+-- Nội dung          : chỉ tạo cấu trúc bảng, ràng buộc và chỉ mục;
+--                     không chèn dữ liệu mẫu.
 -- ============================================================================
 
 -- Xóa bảng cũ (thứ tự con -> cha, tránh vi phạm khóa ngoại)
@@ -201,100 +203,19 @@ CREATE INDEX idx_phieuthuchi_loai      ON phieuthuchi (loai_phieu);
 CREATE INDEX idx_phieuthuchi_ngay      ON phieuthuchi (ngay_giao_dich);
 
 -- ============================================================================
--- DỮ LIỆU MẪU (để chạy thử / demo)
+-- KIỂM TRA SAU KHI TẠO
 -- ============================================================================
+-- File này chỉ tạo CẤU TRÚC 11 bảng, không chèn dữ liệu mẫu.
+-- Dữ liệu của hệ thống do người dùng nhập trực tiếp trên giao diện web.
+-- Hai câu dưới đây dùng để kiểm tra kết quả sau khi chạy file.
 
--- Phòng trọ
-INSERT INTO phongtro (ma_phong, ten_phong, gia_thue, tang, dien_tich, trang_thai) VALUES
-('P101', 'Phòng 101', 2500000, 1, 20, 'Đang thuê'),
-('P102', 'Phòng 102', 2800000, 1, 24, 'Đang thuê'),
-('P103', 'Phòng 103', 2300000, 1, 18, 'Trống'),
-('P201', 'Phòng 201', 3200000, 2, 30, 'Đang thuê'),
-('P202', 'Phòng 202', 3000000, 2, 28, 'Bảo trì'),
-('P203', 'Phòng 203', 2600000, 2, 22, 'Trống');
+-- 1) Liệt kê các bảng vừa tạo trong cơ sở dữ liệu
+SELECT table_name
+FROM information_schema.tables
+WHERE table_schema = 'public' AND table_type = 'BASE TABLE'
+ORDER BY table_name;
 
--- Tiện nghi
-INSERT INTO tiennghiphong (ma_phong, tien_nghi) VALUES
-('P101', 'Máy lạnh'), ('P101', 'Nóng lạnh'), ('P101', 'Wifi'),
-('P102', 'Máy lạnh'), ('P102', 'Wifi'), ('P102', 'Tủ lạnh'),
-('P103', 'Quạt'), ('P103', 'Wifi'),
-('P201', 'Máy lạnh'), ('P201', 'Nóng lạnh'), ('P201', 'Wifi'), ('P201', 'Gác lửng'),
-('P202', 'Máy lạnh'), ('P202', 'Wifi'),
-('P203', 'Quạt'), ('P203', 'Wifi');
-
--- Khách thuê
-INSERT INTO khachthue (ma_khach, ho_ten, so_dien_thoai, cccd, que_quan, bien_so_xe) VALUES
-('KH01', 'Nguyễn Văn An',  '0901234567', '012345001234', 'Hà Nội',    '29A1-12345'),
-('KH02', 'Trần Thị Bích',  '0902345678', '012345002345', 'Hải Phòng', NULL),
-('KH03', 'Lê Hoàng Cường', '0903456789', '012345003456', 'Nam Định',  '30B2-67890'),
-('KH04', 'Phạm Thu Dung',  '0904567890', '012345004567', 'Hưng Yên',  NULL),
-('KH05', 'Vũ Đức Hải',     '0905678901', '012345005678', 'Bắc Ninh',  '29C3-45678');
-
--- Hợp đồng
-INSERT INTO hopdong (so_hop_dong, ma_phong, ngay_bat_dau, ngay_ket_thuc, tien_coc) VALUES
-('HD01', 'P101', '2026-01-01', '2026-12-31', 2500000),
-('HD02', 'P102', '2026-02-01', '2027-01-31', 2800000),
-('HD03', 'P201', '2026-03-01', '2027-02-28', 3200000);
-
--- Khách thuê tham gia hợp đồng
-INSERT INTO thamgia (so_hop_dong, ma_khach, vai_tro) VALUES
-('HD01', 'KH01', 'Khách chính'),
-('HD01', 'KH02', 'Người ở cùng'),
-('HD02', 'KH03', 'Khách chính'),
-('HD02', 'KH04', 'Người ở cùng'),
-('HD03', 'KH05', 'Khách chính');
-
--- Dịch vụ
-INSERT INTO dichvu (ma_dich_vu, ten_dich_vu, don_gia, cach_tinh) VALUES
-('DV01', 'Tiền điện',     3500,  'Công tơ'),
-('DV02', 'Tiền nước',     15000, 'Công tơ'),
-('DV03', 'Rác sinh hoạt', 20000, 'Theo phòng'),
-('DV04', 'Wifi',          100000,'Theo phòng'),
-('DV05', 'Gửi xe máy',    100000,'Theo phòng');
-
--- Lịch sử giá
-INSERT INTO lichsugia (ma_lich_su, ma_dich_vu, gia_cu, gia_moi, ngay_ap_dung) VALUES
-('LS01', 'DV01', 3300,  3500,  '2026-01-01'),
-('LS02', 'DV02', 14000, 15000, '2026-01-01'),
-('LS03', 'DV04', 90000, 100000,'2026-06-01');
-
--- Hóa đơn
-INSERT INTO hoadon (ma_hoa_don, so_hop_dong, ky_thang, dien_cu, dien_moi, nuoc_cu, nuoc_moi, tong_tien, trang_thai_thu) VALUES
-('HDN-202611-P101', 'HD01', '2026-11', 100, 130, 8, 10, 3650000, 'Đã thu'),
-('HDN-202612-P101', 'HD01', '2026-12', 130, 165, 10, 12, 4300000, 'Chưa thu'),
-('HDN-202611-P102', 'HD02', '2026-11', 200, 225, 12, 14, 4500000, 'Đã thu'),
-('HDN-202612-P102', 'HD02', '2026-12', 225, 260, 14, 16, 4700000, 'Thu 1 phần'),
-('HDN-202611-P201', 'HD03', '2026-11', 50,  80,  5,  7,  4200000, 'Đã thu'),
-('HDN-202612-P201', 'HD03', '2026-12', 80,  115, 7,  9,  4700000, 'Quá hạn');
-
--- Sử dụng dịch vụ trong hóa đơn
-INSERT INTO sudung (ma_hoa_don, ma_dich_vu, don_gia_chot) VALUES
-('HDN-202612-P101', 'DV01', 3500), ('HDN-202612-P101', 'DV02', 15000),
-('HDN-202612-P101', 'DV03', 20000),('HDN-202612-P101', 'DV04', 100000),
-('HDN-202612-P102', 'DV01', 3500), ('HDN-202612-P102', 'DV02', 15000),
-('HDN-202612-P102', 'DV03', 20000),('HDN-202612-P102', 'DV04', 100000),
-('HDN-202612-P102', 'DV05', 100000),
-('HDN-202612-P201', 'DV01', 3500), ('HDN-202612-P201', 'DV02', 15000),
-('HDN-202612-P201', 'DV03', 20000),('HDN-202612-P201', 'DV04', 100000);
-
--- Sự cố bảo trì
-INSERT INTO sucobaotri (ma_su_co, ma_phong, tieu_de, chi_phi, ben_chiu_chi_phi, trang_thai) VALUES
-('SC01', 'P202', 'Hỏng vòi nước phòng tắm', 300000, 'Chủ trọ',   'Đang xử lý'),
-('SC02', 'P102', 'Máy lạnh không lạnh',     500000, 'Khách thuê', 'Hoàn tất'),
-('SC03', 'P101', 'Thay ổ khóa cửa',          150000, 'Chủ trọ',   'Mới báo');
-
--- Phiếu thu / chi
-INSERT INTO phieuthuchi (ma_phieu, ma_hoa_don, loai_phieu, so_tien, ngay_giao_dich) VALUES
-('PTC01', 'HDN-202611-P101', 'Thu', 3650000, '2026-11-20'),
-('PTC02', 'HDN-202611-P102', 'Thu', 4500000, '2026-11-21'),
-('PTC03', 'HDN-202611-P201', 'Thu', 4200000, '2026-11-22'),
-('PTC04', 'HDN-202612-P102', 'Thu', 2000000, '2026-12-10'),
-('PTC05', NULL,              'Thu', 2500000, '2026-01-01'),   -- thu tiền cọc
-('PTC06', NULL,              'Chi', 300000,  '2026-12-05');   -- chi bảo trì
-
--- ============================================================================
--- KIỂM TRA: đếm số bản ghi sau khi tạo
--- ============================================================================
+-- 2) Đếm số bản ghi hiện có của từng bảng
 SELECT 'phongtro' AS bang, COUNT(*) AS so_dong FROM phongtro
 UNION ALL SELECT 'tiennghiphong', COUNT(*) FROM tiennghiphong
 UNION ALL SELECT 'khachthue', COUNT(*) FROM khachthue
