@@ -158,49 +158,48 @@ ORDER BY k.ho_ten;
 
 ## 6. Web vận hành và kết nối với cơ sở dữ liệu (12–14 phút)
 
-**Cho xem:** giao diện web và sơ đồ luồng bên dưới. Không đọc mã nguồn; chỉ giải thích theo lời nói.
+**Cho xem:** giao diện web và sơ đồ đơn giản bên dưới. Không đọc mã nguồn; chỉ kể theo ví dụ.
 
 ```text
-Trình duyệt: React + Vite
-  ├─ Firebase Auth: đăng nhập Google
-  └─ RentalContext + supabaseRepository
-       └─ Supabase JS client
-            └─ Supabase PostgreSQL: 11 bảng
+Web trên trình duyệt
+  ├─ Đăng nhập Google (Firebase)
+  └─ Gửi yêu cầu xem hoặc sửa dữ liệu
+       ↓
+Supabase (PostgreSQL)
+  └─ Kho dữ liệu gồm 11 bảng
 
-Express server: phục vụ giao diện và /api/health, không phải API CSDL.
+Express: cung cấp giao diện web cho trình duyệt.
 ```
 
-**Lời nói chi tiết về tổng quan:**
+**Cách hình dung:**
 
-> “Để thấy web không chỉ là một giao diện đẹp, nhóm em sẽ đi qua hai luồng: khi mở ứng dụng để đọc dữ liệu và khi người dùng sửa một phòng để ghi dữ liệu. Giao diện web là lớp người dùng thao tác; dữ liệu chính vẫn nằm trên Supabase PostgreSQL.”
+> “Có thể hình dung web giống như quầy tiếp nhận, còn Supabase giống như kho hồ sơ. Khi muốn xem thông tin, web đi lấy hồ sơ từ kho. Khi muốn sửa thông tin, web gửi hồ sơ mới xuống kho.”
 
-### Luồng 1: mở web và đọc dữ liệu
+### Khi mở web: lấy dữ liệu từ kho lên màn hình
 
-**Lời nói chi tiết:**
+> “Đầu tiên, web kiểm tra xem bạn đã đăng nhập chưa. Nếu chưa, web mở đăng nhập Google. Nếu đã đăng nhập, web biết đây là tài khoản nào.”
 
-> “Khi mở ứng dụng, React được Vite phục vụ trong môi trường phát triển; khi chạy production, Express phục vụ bản đã build. `App.tsx` theo dõi trạng thái đăng nhập bằng `onAuthStateChanged`. Nếu người dùng chưa đăng nhập, `AuthGate` mở đăng nhập Google qua Firebase Authentication.”
+> “Sau đó, web hỏi Supabase: ‘Cho mình xem dữ liệu nhà trọ’. Web đọc các bảng về phòng, khách thuê, hợp đồng, hóa đơn, dịch vụ, thu chi, bảo trì và các bảng liên kết — tổng cộng 11 bảng.”
 
-> “Sau khi có người dùng, `RentalProvider` lấy `uid` và gọi `loadInitialData`. Hàm này gọi `loadAllFromSupabase`, còn `supabaseRepository.ts` dùng Supabase JavaScript client để đọc đồng thời 11 bảng: `phongtro`, `tiennghiphong`, `khachthue`, `hopdong`, `thamgia`, `sucobaotri`, `hoadon`, `dichvu`, `sudung`, `lichsugia` và `phieuthuchi`.”
+> “Dữ liệu lấy về được sắp xếp lại cho dễ nhìn. Ví dụ, web nhóm các tiện nghi theo từng phòng; khách nào thuộc hợp đồng nào cũng được nối với nhau. Nhờ vậy, khi mở màn hình phòng, bạn thấy một phòng với đầy đủ thông tin, chứ không thấy từng bảng dữ liệu riêng rẽ.”
 
-> “Repository không chỉ lấy dữ liệu rồi hiển thị ngay. Nó ánh xạ các cột SQL sang dữ liệu giao diện. Ví dụ, các dòng `tiennghiphong` được nhóm theo `ma_phong` để tạo danh sách tiện nghi của từng phòng; bảng `thamgia` được dùng để nối khách thuê với hợp đồng. Kết quả được đưa vào state React để các màn hình phòng, khách thuê, hợp đồng, hóa đơn và báo cáo sử dụng.”
+> “Một vài cài đặt nhỏ của giao diện có thể được lưu trên máy. Còn dữ liệu chính của nhà trọ vẫn nằm trong Supabase.”
 
-> “Một phần cấu hình và thông tin chỉ dành cho giao diện được lưu trên trình duyệt; dữ liệu nghiệp vụ chính của 11 bảng vẫn được đọc từ Supabase. Vì vậy, khi nói web kết nối CSDL, ý là web đọc và ghi dữ liệu qua Supabase, không phải mọi thứ đều lưu trong một file trên máy.”
+### Khi sửa phòng: gửi dữ liệu từ màn hình xuống kho
 
-### Luồng 2: người dùng sửa phòng
+> “Ví dụ, bạn sửa phòng P101: đổi giá thuê hoặc thêm tiện nghi. Web cập nhật thông tin trên màn hình, rồi gửi yêu cầu lưu dữ liệu lên Supabase.”
 
-**Lời nói chi tiết:**
+> “Thông tin phòng được lưu vào bảng `phongtro`. Hai tiện nghi được lưu vào bảng `tiennghiphong`, gắn với mã phòng P101. Khi cần, database kiểm tra khóa chính, khóa ngoại và các ràng buộc để dữ liệu giữa các bảng không bị sai lệch.”
 
-> “Khi người dùng sửa tên phòng, giá thuê hoặc tiện nghi, form gọi hàm trong `RentalContext`. Context cập nhật state để giao diện phản hồi, đồng thời đưa thao tác ghi dữ liệu vào hàng đợi `enqueueDbSync` để các lệnh đồng bộ không chạy chồng chéo.”
+> “Nếu dữ liệu gửi lên không hợp lệ, database sẽ báo lỗi. Nhờ vậy, web không chỉ kiểm tra trên màn hình mà còn được database bảo vệ dữ liệu.”
 
-> “Hàm `upsertRoomToSupabase` chuyển dữ liệu giao diện sang cấu trúc `DbPhongTro`, rồi dùng Supabase client với `from('phongtro').upsert(..., { onConflict: 'ma_phong' })`. Nếu người dùng thay đổi tiện nghi, repository xóa các dòng cũ và thêm lại các dòng mới trong `tiennghiphong` theo `ma_phong`.”
+**Câu kết phần:**
 
-> “Supabase gửi yêu cầu tới PostgreSQL để thực hiện thao tác. Lúc này, khóa chính, khóa ngoại, `UNIQUE` và `CHECK` do database kiểm tra, chứ không chỉ do form trên web kiểm tra. Đây chính là chỗ mô hình quan hệ và ràng buộc ER/CSDL được web sử dụng trong thực tế.”
+> “Nói đơn giản: web là nơi bạn nhìn và thao tác; Supabase là nơi lưu dữ liệu; database giúp các bảng giữ đúng quan hệ với nhau.”
 
-**Câu chuyển ý:**
+**Ghi chú kỹ thuật nếu thầy hỏi mã nguồn:** kết nối nằm ở `src/supabase.ts`; đọc và ghi dữ liệu nằm ở `src/services/supabaseRepository.ts`; luồng giao diện nằm ở `src/context/RentalContext.tsx`.
 
-> “Nói ngắn gọn, web là giao diện và lớp điều khiển; repository là cầu nối giữa dữ liệu giao diện và Supabase; PostgreSQL là nơi lưu trữ và bảo đảm tính nhất quán của dữ liệu.”
-
-**Cách giữ thời lượng 12–15 phút:** Bản đủ dùng khoảng 15 phút. Nếu nói 12 phút, bỏ phần report/view ở mục 7 và rút gọn các mục ER, mô hình quan hệ, ràng buộc; vẫn giữ hai luồng đọc và ghi của web, không đọc hết bảng 11 bảng hoặc mã nguồn.
+**Cách giữ thời lượng 12–15 phút:** Bản đủ dùng khoảng 15 phút. Nếu nói 12 phút, bỏ phần report/view ở mục 7 và rút gọn các phần ER, ví dụ phòng trọ và ràng buộc; vẫn giữ hai chiều “lấy dữ liệu lên” và “gửi dữ liệu xuống” của web.
 
 ## 7. Report/view và kết luận (14–15 phút, phần mở rộng)
 
