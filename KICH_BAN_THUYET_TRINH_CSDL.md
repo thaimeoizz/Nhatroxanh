@@ -1,6 +1,6 @@
 # KỊCH BẢN THUYẾT TRÌNH CHI TIẾT: NHÀ TRỌ XANH
 
-**Thời lượng chính:** 12–15 phút. **Trọng tâm:** sơ đồ ER và cơ sở dữ liệu.
+**Thời lượng chính:** 12–15 phút. **Trọng tâm:** sơ đồ ER và cơ sở dữ liệu, kèm luồng web–Supabase.
 
 ## 1. Mở đầu: dự án, lý do và giải pháp (0–2 phút)
 
@@ -166,7 +166,53 @@ ORDER BY k.ho_ten;
 
 > “Kết quả gồm khách, hợp đồng, phòng và vai trò của khách trong hợp đồng. Vì câu này dùng `JOIN`, chỉ những khách có tham gia hợp đồng mới xuất hiện.”
 
-## 6. Report/view và kết luận (12–15 phút, phần mở rộng)
+## 6. Web vận hành và kết nối với cơ sở dữ liệu (12–14 phút)
+
+**Cho xem:** giao diện web và sơ đồ luồng bên dưới. Không đọc mã nguồn; chỉ giải thích theo lời nói.
+
+```text
+Trình duyệt: React + Vite
+  ├─ Firebase Auth: đăng nhập Google
+  └─ RentalContext + supabaseRepository
+       └─ Supabase JS client
+            └─ Supabase PostgreSQL: 11 bảng
+
+Express server: phục vụ giao diện và /api/health, không phải API CSDL.
+```
+
+**Lời nói chi tiết về tổng quan:**
+
+> “Để thấy web không chỉ là một giao diện đẹp, nhóm em sẽ đi qua hai luồng: khi mở ứng dụng để đọc dữ liệu và khi người dùng sửa một phòng để ghi dữ liệu. Giao diện web là lớp người dùng thao tác; dữ liệu chính vẫn nằm trên Supabase PostgreSQL.”
+
+### Luồng 1: mở web và đọc dữ liệu
+
+**Lời nói chi tiết:**
+
+> “Khi mở ứng dụng, React được Vite phục vụ trong môi trường phát triển; khi chạy production, Express phục vụ bản đã build. `App.tsx` theo dõi trạng thái đăng nhập bằng `onAuthStateChanged`. Nếu người dùng chưa đăng nhập, `AuthGate` mở đăng nhập Google qua Firebase Authentication.”
+
+> “Sau khi có người dùng, `RentalProvider` lấy `uid` và gọi `loadInitialData`. Hàm này gọi `loadAllFromSupabase`, còn `supabaseRepository.ts` dùng Supabase JavaScript client để đọc đồng thời 11 bảng: `phongtro`, `tiennghiphong`, `khachthue`, `hopdong`, `thamgia`, `sucobaotri`, `hoadon`, `dichvu`, `sudung`, `lichsugia` và `phieuthuchi`.”
+
+> “Repository không chỉ lấy dữ liệu rồi hiển thị ngay. Nó ánh xạ các cột SQL sang dữ liệu giao diện. Ví dụ, các dòng `tiennghiphong` được nhóm theo `ma_phong` để tạo danh sách tiện nghi của từng phòng; bảng `thamgia` được dùng để nối khách thuê với hợp đồng. Kết quả được đưa vào state React để các màn hình phòng, khách thuê, hợp đồng, hóa đơn và báo cáo sử dụng.”
+
+> “Một phần cấu hình và thông tin chỉ dành cho giao diện được lưu trên trình duyệt; dữ liệu nghiệp vụ chính của 11 bảng vẫn được đọc từ Supabase. Vì vậy, khi nói web kết nối CSDL, ý là web đọc và ghi dữ liệu qua Supabase, không phải mọi thứ đều lưu trong một file trên máy.”
+
+### Luồng 2: người dùng sửa phòng
+
+**Lời nói chi tiết:**
+
+> “Khi người dùng sửa tên phòng, giá thuê hoặc tiện nghi, form gọi hàm trong `RentalContext`. Context cập nhật state để giao diện phản hồi, đồng thời đưa thao tác ghi dữ liệu vào hàng đợi `enqueueDbSync` để các lệnh đồng bộ không chạy chồng chéo.”
+
+> “Hàm `upsertRoomToSupabase` chuyển dữ liệu giao diện sang cấu trúc `DbPhongTro`, rồi dùng Supabase client với `from('phongtro').upsert(..., { onConflict: 'ma_phong' })`. Nếu người dùng thay đổi tiện nghi, repository xóa các dòng cũ và thêm lại các dòng mới trong `tiennghiphong` theo `ma_phong`.”
+
+> “Supabase gửi yêu cầu tới PostgreSQL để thực hiện thao tác. Lúc này, khóa chính, khóa ngoại, `UNIQUE` và `CHECK` do database kiểm tra, chứ không chỉ do form trên web kiểm tra. Đây chính là chỗ mô hình quan hệ và ràng buộc ER/CSDL được web sử dụng trong thực tế.”
+
+**Câu chuyển ý:**
+
+> “Nói ngắn gọn, web là giao diện và lớp điều khiển; repository là cầu nối giữa dữ liệu giao diện và Supabase; PostgreSQL là nơi lưu trữ và bảo đảm tính nhất quán của dữ liệu.”
+
+**Cách giữ thời lượng 12–15 phút:** Bản đủ dùng khoảng 15 phút. Nếu nói 12 phút, bỏ phần report/view ở mục 7 và rút gọn các mục ER, mô hình quan hệ, ràng buộc; vẫn giữ hai luồng đọc và ghi của web, không đọc hết bảng 11 bảng hoặc mã nguồn.
+
+## 7. Report/view và kết luận (14–15 phút, phần mở rộng)
 
 **Chạy nếu view đã tồn tại:**
 
@@ -182,11 +228,11 @@ SELECT * FROM v_doanh_thu_theo_thang ORDER BY ky_thang;
 
 **Kết luận:**
 
-> “Tóm lại, nhóm em đã đi từ dự án và lý do, qua sơ đồ ER, chuyển sang mô hình quan hệ, đặt khóa và ràng buộc, rồi dùng SQL và view để khai thác dữ liệu trên CSDL. Đây là toàn bộ hướng đi từ phân tích bài toán đến cài đặt cơ sở dữ liệu của nhóm em.”
+> “Tóm lại, nhóm em đã đi từ dự án và lý do, qua sơ đồ ER, chuyển sang mô hình quan hệ, đặt khóa và ràng buộc, rồi dùng SQL và view để khai thác dữ liệu trên CSDL. Web sử dụng chính dữ liệu đó qua Supabase; đây là hướng đi từ phân tích bài toán đến cài đặt cơ sở dữ liệu và giao diện của nhóm em.”
 
-Nếu chỉ cần **12 phút**, bỏ phần report/view mở rộng và dùng câu kết luận ngay sau phần demo SQL.
+Nếu chỉ cần **12 phút**, bỏ phần report/view mở rộng, giữ hai luồng đọc và ghi của web rồi dùng câu kết luận ngay sau phần đó.
 
-## 7. Hỏi đáp nếu buổi thi đủ 20 phút
+## 8. Hỏi đáp nếu buổi thi đủ 20 phút
 
 Dành **8 phút hỏi đáp** nếu trình bày 12 phút, hoặc **5 phút** nếu trình bày 15 phút.
 
@@ -223,5 +269,21 @@ Dành **8 phút hỏi đáp** nếu trình bày 12 phút, hoặc **5 phút** n�
 **VIEW và report trên CSDL dùng để làm gì?**
 
 > “VIEW lưu một câu truy vấn để dùng lại. Report là kết quả có ý nghĩa nghiệp vụ, ví dụ doanh thu theo tháng, tỉ lệ lấp đầy phòng hoặc thu chi theo loại phiếu.”
+
+**Web kết nối với cơ sở dữ liệu bằng cách nào?**
+
+> “Web dùng Supabase JavaScript client trong tầng `supabaseRepository`. Repository đọc các bảng và ánh xạ dữ liệu sang giao diện React; khi người dùng thao tác, repository gửi upsert, insert, update hoặc delete tới Supabase. PostgreSQL thực hiện thao tác và kiểm tra ràng buộc.”
+
+**Express có phải là backend xử lý CSDL không?**
+
+> “Trong mã nguồn hiện tại, Express chỉ phục vụ giao diện và endpoint `/api/health`. Các thao tác đọc ghi dữ liệu đi qua Supabase JS từ trình duyệt, không đi qua một API CSDL riêng của Express.”
+
+**Firebase Auth và Supabase có cùng vai trò không?**
+
+> “Firebase Auth dùng để đăng nhập Google và xác định người dùng. Supabase PostgreSQL dùng để lưu dữ liệu phòng trọ, khách thuê, hợp đồng, hóa đơn và các dữ liệu nghiệp vụ khác.”
+
+**Nếu thầy hỏi về phân quyền theo tài khoản:**
+
+> “Hiện mã nguồn dùng một không gian dữ liệu chung cho các tài khoản đăng nhập; chưa có `user_id` và Row Level Security để tách dữ liệu theo từng chủ trọ. Đây là hướng phát triển cần bổ sung nếu triển khai nhiều chủ trọ thực tế.”
 
 **Nếu cần nêu đóng góp:** Nguyễn Quang Thái 60% phụ trách thiết kế ER, chuyển sang mô hình quan hệ, viết SQL và xây dựng hệ thống; Nguyễn Thị Mỹ Linh 40% phụ trách khảo sát, mô tả ràng buộc, kiểm thử và chuẩn bị báo cáo/trình bày.
