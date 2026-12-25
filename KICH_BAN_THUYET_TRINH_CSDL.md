@@ -184,40 +184,38 @@ ORDER BY k.ho_ten;
 
 > “Kết quả gồm khách, hợp đồng, phòng và vai trò của khách trong hợp đồng. Vì câu này dùng `JOIN`, chỉ những khách có tham gia hợp đồng mới xuất hiện.”
 
-## 6. Web vận hành và kết nối với cơ sở dữ liệu (12–14 phút)
+## 6. Giao diện quản lý và nơi lưu dữ liệu (12–14 phút)
 
 **SLIDE 13 — Web: đăng nhập và đọc dữ liệu**
 
-**Cho xem:** mở website thật khi tới slide 13 để mọi người theo dõi và thao tác; dùng sơ đồ bên dưới để giải thích luồng đọc dữ liệu. Không đọc mã nguồn.
+**Cho xem:** mở trang quản lý thật khi tới slide 13 để mọi người theo dõi và thao tác; dùng sơ đồ bên dưới để giải thích cách dữ liệu được lấy lên và gửi xuống. Không đọc mã nguồn.
 
 ```text
-Web trên trình duyệt
-  ├─ Đăng nhập Google (Firebase)
-  └─ Gửi yêu cầu xem hoặc sửa dữ liệu
+Trình duyệt
+  ├─ Đăng nhập
+  └─ Gửi yêu cầu xem hoặc sửa thông tin
        ↓
-Supabase (PostgreSQL)
-  └─ Kho dữ liệu gồm 11 bảng
-
-Express: cung cấp giao diện web cho trình duyệt.
+Supabase
+  └─ Kho dữ liệu về nhà trọ trong 11 bảng
 ```
 
 **Cách hình dung:**
 
-> “Có thể hình dung web giống như quầy tiếp nhận, còn Supabase giống như kho hồ sơ. Khi muốn xem thông tin, web đi lấy hồ sơ từ kho. Khi muốn sửa thông tin, web gửi hồ sơ mới xuống kho.”
+> “Có thể hình dung giao diện quản lý giống như quầy tiếp nhận, còn Supabase giống như kho hồ sơ. Khi muốn xem thông tin, giao diện đi lấy hồ sơ từ kho. Khi muốn sửa thông tin, giao diện gửi hồ sơ mới xuống kho.”
 
-### Khi mở web: lấy dữ liệu từ kho lên màn hình
+### Khi mở trang quản lý: lấy dữ liệu từ kho lên màn hình
 
-> “Đầu tiên, web kiểm tra xem bạn đã đăng nhập chưa. Nếu chưa, web mở đăng nhập Google. Nếu đã đăng nhập, web biết đây là tài khoản nào.”
+> “Đầu tiên, giao diện kiểm tra xem bạn đã đăng nhập chưa. Nếu chưa, giao diện mở phần đăng nhập. Nếu đã đăng nhập, giao diện biết đây là tài khoản nào.”
 
-> “Sau đó, web hỏi Supabase: ‘Cho mình xem dữ liệu nhà trọ’. Web đọc các bảng về phòng, khách thuê, hợp đồng, hóa đơn, dịch vụ, thu chi, bảo trì và các bảng liên kết — tổng cộng 11 bảng.”
+> “Sau đó, giao diện yêu cầu Supabase cho xem dữ liệu nhà trọ. Supabase trả về thông tin về phòng, khách thuê, hợp đồng, hóa đơn, dịch vụ, thu chi, bảo trì và các bảng liên kết — tổng cộng 11 bảng.”
 
-> “Dữ liệu lấy về được sắp xếp lại cho dễ nhìn. Ví dụ, web nhóm các tiện nghi theo từng phòng; khách nào thuộc hợp đồng nào cũng được nối với nhau. Nhờ vậy, khi mở màn hình phòng, bạn thấy một phòng với đầy đủ thông tin, chứ không thấy từng bảng dữ liệu riêng rẽ.”
+> “Dữ liệu lấy về được sắp xếp lại cho dễ nhìn. Ví dụ, giao diện nhóm các tiện nghi theo từng phòng; khách nào thuộc hợp đồng nào cũng được nối với nhau. Nhờ vậy, khi mở màn hình phòng, bạn thấy một phòng với đầy đủ thông tin, chứ không thấy từng bảng dữ liệu riêng rẽ.”
 
-> “Một vài cài đặt nhỏ của giao diện có thể được lưu trên máy. Còn dữ liệu chính của nhà trọ vẫn nằm trong Supabase.”
+> “Một vài thiết lập nhỏ của giao diện có thể được lưu trên máy. Còn dữ liệu chính của nhà trọ vẫn nằm trong Supabase.”
 
 **SLIDE 14 — Web: sửa phòng và ghi dữ liệu**
 
-**Thao tác trực tiếp:** mở website thật và sửa phòng P101 theo ví dụ bên dưới để cả lớp cùng theo dõi.
+**Thao tác trực tiếp:** mở trang quản lý thật và sửa phòng P101 theo ví dụ bên dưới để cả lớp cùng theo dõi.
 
 ### Khi sửa phòng: gửi dữ liệu từ màn hình xuống kho
 
@@ -226,31 +224,31 @@ Express: cung cấp giao diện web cho trình duyệt.
 Mở phòng **P101**, bấm **Sửa**, đổi giá thuê từ **3.000.000 đồng** thành **3.500.000 đồng**, rồi bấm **Lưu thay đổi**. Sau đó mở lại phòng P101 để kiểm tra.
 
 ```text
-WEB — người dùng thao tác
+GIAO DIỆN QUẢN LÝ — người dùng thao tác
   P101: đổi giá thuê 3.000.000 → 3.500.000 → Lưu thay đổi
   ↓ gửi yêu cầu cập nhật
-SUPABASE (PostgreSQL)
+SUPABASE
   Bảng phongtro
   Dòng có ma_phong = P101
   Cột gia_thue = 3500000
   ↓ đọc lại dữ liệu
-WEB
+GIAO DIỆN QUẢN LÝ
   Hiển thị giá thuê mới: 3.500.000 đồng
 ```
 
-> “Nhìn từ phía người dùng, em chỉ thao tác trên web và bấm Lưu thay đổi. Web gửi yêu cầu cập nhật tới Supabase; Supabase ghi giá mới vào đúng dòng phòng P101 trong bảng phongtro. Khi mở lại, web đọc dữ liệu từ Supabase và hiển thị giá thuê mới.”
+> “Nhìn từ phía người dùng, em chỉ thao tác trên giao diện và bấm Lưu thay đổi. Giao diện gửi yêu cầu cập nhật tới Supabase; Supabase ghi giá mới vào đúng dòng phòng P101 trong bảng phongtro. Khi mở lại, giao diện đọc dữ liệu từ Supabase và hiển thị giá thuê mới.”
 
-> “Thông tin phòng được lưu vào bảng `phongtro`. Hai tiện nghi được lưu vào bảng `tiennghiphong`, gắn với mã phòng P101. Khi cần, database kiểm tra khóa chính, khóa ngoại và các ràng buộc để dữ liệu giữa các bảng không bị sai lệch.”
+> “Thông tin phòng được lưu vào bảng `phongtro`. Hai tiện nghi được lưu vào bảng `tiennghiphong`, gắn với mã phòng P101. Khi cần, cơ sở dữ liệu kiểm tra khóa chính, khóa ngoại và các ràng buộc để dữ liệu giữa các bảng không bị sai lệch.”
 
-> “Nếu dữ liệu gửi lên không hợp lệ, database sẽ báo lỗi. Nhờ vậy, web không chỉ kiểm tra trên màn hình mà còn được database bảo vệ dữ liệu.”
+> “Nếu dữ liệu gửi lên không hợp lệ, cơ sở dữ liệu sẽ báo lỗi. Nhờ vậy, giao diện không chỉ kiểm tra trên màn hình mà còn được cơ sở dữ liệu bảo vệ dữ liệu.”
 
 **Câu kết phần:**
 
-> “Nói đơn giản: web là nơi bạn nhìn và thao tác; Supabase là nơi lưu dữ liệu; database giúp các bảng giữ đúng quan hệ với nhau.”
+> “Nói đơn giản: giao diện là nơi bạn nhìn và thao tác; Supabase là nơi lưu dữ liệu; cơ sở dữ liệu giúp các bảng giữ đúng quan hệ với nhau.”
 
-**Ghi chú kỹ thuật nếu thầy hỏi mã nguồn:** kết nối nằm ở `src/supabase.ts`; đọc và ghi dữ liệu nằm ở `src/services/supabaseRepository.ts`; luồng giao diện nằm ở `src/context/RentalContext.tsx`.
+**Ghi chú kỹ thuật nếu thầy hỏi mã nguồn (không đọc):** kết nối nằm ở `src/supabase.ts`; đọc và ghi dữ liệu nằm ở `src/services/supabaseRepository.ts`; luồng giao diện nằm ở `src/context/RentalContext.tsx`.
 
-**Cách giữ thời lượng 12–15 phút:** Bản đủ dùng khoảng 15 phút. Nếu nói 12 phút, chỉ nhắc một report trong mục 7 và rút gọn các phần ER, ví dụ phòng trọ và ràng buộc; vẫn giữ hai chiều “lấy dữ liệu lên” và “gửi dữ liệu xuống” của web.
+**Cách giữ thời lượng 12–15 phút:** Bản đủ dùng khoảng 15 phút. Nếu nói 12 phút, chỉ nhắc một báo cáo trong mục 7 và rút gọn các phần mô hình dữ liệu, ví dụ phòng trọ và ràng buộc; vẫn giữ hai chiều “lấy dữ liệu lên” và “gửi dữ liệu xuống” của giao diện.
 
 ## 7. Report khả dĩ trên SQL và kết luận (14–15 phút)
 
