@@ -221,7 +221,24 @@ Express: cung cấp giao diện web cho trình duyệt.
 
 ### Khi sửa phòng: gửi dữ liệu từ màn hình xuống kho
 
-> “Ví dụ, bạn sửa phòng P101: đổi giá thuê hoặc thêm tiện nghi. Web cập nhật thông tin trên màn hình, rồi gửi yêu cầu lưu dữ liệu lên Supabase.”
+**Ví dụ thao tác trực tiếp — sửa giá phòng P101:**
+
+Mở phòng **P101**, bấm **Sửa**, đổi giá thuê từ **3.000.000 đồng** thành **3.500.000 đồng**, rồi bấm **Lưu thay đổi**. Sau đó mở lại phòng P101 để kiểm tra.
+
+```text
+WEB — người dùng thao tác
+  P101: đổi giá thuê 3.000.000 → 3.500.000 → Lưu thay đổi
+  ↓ gửi yêu cầu cập nhật
+SUPABASE (PostgreSQL)
+  Bảng phongtro
+  Dòng có ma_phong = P101
+  Cột gia_thue = 3500000
+  ↓ đọc lại dữ liệu
+WEB
+  Hiển thị giá thuê mới: 3.500.000 đồng
+```
+
+> “Nhìn từ phía người dùng, em chỉ thao tác trên web và bấm Lưu thay đổi. Web gửi yêu cầu cập nhật tới Supabase; Supabase ghi giá mới vào đúng dòng phòng P101 trong bảng phongtro. Khi mở lại, web đọc dữ liệu từ Supabase và hiển thị giá thuê mới.”
 
 > “Thông tin phòng được lưu vào bảng `phongtro`. Hai tiện nghi được lưu vào bảng `tiennghiphong`, gắn với mã phòng P101. Khi cần, database kiểm tra khóa chính, khóa ngoại và các ràng buộc để dữ liệu giữa các bảng không bị sai lệch.”
 
