@@ -199,27 +199,23 @@ Express: cung cấp giao diện web cho trình duyệt.
 
 **Ghi chú kỹ thuật nếu thầy hỏi mã nguồn:** kết nối nằm ở `src/supabase.ts`; đọc và ghi dữ liệu nằm ở `src/services/supabaseRepository.ts`; luồng giao diện nằm ở `src/context/RentalContext.tsx`.
 
-**Cách giữ thời lượng 12–15 phút:** Bản đủ dùng khoảng 15 phút. Nếu nói 12 phút, bỏ phần report/view ở mục 7 và rút gọn các phần ER, ví dụ phòng trọ và ràng buộc; vẫn giữ hai chiều “lấy dữ liệu lên” và “gửi dữ liệu xuống” của web.
+**Cách giữ thời lượng 12–15 phút:** Bản đủ dùng khoảng 15 phút. Nếu nói 12 phút, chỉ nhắc một report trong mục 7 và rút gọn các phần ER, ví dụ phòng trọ và ràng buộc; vẫn giữ hai chiều “lấy dữ liệu lên” và “gửi dữ liệu xuống” của web.
 
-## 7. Report/view và kết luận (14–15 phút, phần mở rộng)
-
-**Chạy nếu view đã tồn tại:**
-
-```sql
-SELECT * FROM v_doanh_thu_theo_thang ORDER BY ky_thang;
-```
+## 7. Report khả dĩ trên SQL và kết luận (14–15 phút)
 
 **Lời nói chi tiết:**
 
-> “View `v_doanh_thu_theo_thang` là một report trên CSDL. Nó tổng hợp theo từng tháng các cột: số hóa đơn, doanh thu, số đã thu và số còn nợ. VIEW lưu câu truy vấn để dùng lại, không lưu dữ liệu riêng; mỗi lần truy vấn view, database sẽ thực thi câu SELECT tương ứng.”
+> “Phần report khả dĩ trên SQL là phần nhóm em chuẩn bị trong hồ sơ nộp. Từ dữ liệu phòng và hợp đồng có thể thống kê tỉ lệ lấp đầy phòng; từ hóa đơn và phiếu thu chi có thể thống kê doanh thu, thu chi và công nợ. Các báo cáo này được tính từ dữ liệu trong database, không phải nhập tay.”
 
-> “Ngoài report này, nhóm em còn có thể tạo report tỉ lệ lấp đầy phòng từ câu C1, thu chi theo loại phiếu và quỹ tiền cọc từ các câu C5, C6, hoặc sự cố bảo trì theo trạng thái từ câu C8. Đây là các report có thể dùng lại trên CSDL.”
+> “Trong buổi trình bày, chỉ cần nhắc một report. Không cần chạy lại báo cáo doanh thu đã có trên web.”
+
+**Ghi chú chuẩn bị, không đọc:** các câu SQL và VIEW mẫu vẫn nằm trong `truy_van.sql`; phần report khả dĩ vẫn được giữ trong hồ sơ nộp. Nếu thầy yêu cầu xem, chỉ chạy một câu đọc đã có trong file, không chạy toàn bộ file.
 
 **Kết luận:**
 
-> “Tóm lại, nhóm em đã đi từ dự án và lý do, qua sơ đồ ER, chuyển sang mô hình quan hệ, đặt khóa và ràng buộc, rồi dùng SQL và view để khai thác dữ liệu trên CSDL. Web sử dụng chính dữ liệu đó qua Supabase; đây là hướng đi từ phân tích bài toán đến cài đặt cơ sở dữ liệu và giao diện của nhóm em.”
+> “Tóm lại, nhóm em đã đi từ dự án và lý do, qua sơ đồ ER, chuyển sang các bảng, đặt khóa và ràng buộc, rồi dùng SQL để truy vấn và tạo report. Web sử dụng dữ liệu đó để hiển thị cho người dùng. Đây là hướng đi từ phân tích bài toán đến cơ sở dữ liệu và giao diện của nhóm em.”
 
-Nếu chỉ cần **12 phút**, bỏ phần report/view mở rộng, giữ hai luồng đọc và ghi của web rồi dùng câu kết luận ngay sau phần đó.
+Nếu chỉ cần **12 phút**, chỉ nhắc một report trong một câu rồi dùng câu kết luận ngay sau phần đó.
 
 ## 8. Hỏi đáp nếu buổi thi đủ 20 phút
 
