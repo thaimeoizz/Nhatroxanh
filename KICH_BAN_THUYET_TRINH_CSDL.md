@@ -203,19 +203,34 @@ Express: cung cấp giao diện web cho trình duyệt.
 
 ## 7. Report khả dĩ trên SQL và kết luận (14–15 phút)
 
-**Lời nói chi tiết:**
+**Lời nói giới thiệu:**
 
 > “Phần report khả dĩ trên SQL là phần nhóm em chuẩn bị trong hồ sơ nộp. Từ dữ liệu phòng và hợp đồng có thể thống kê tỉ lệ lấp đầy phòng; từ hóa đơn và phiếu thu chi có thể thống kê doanh thu, thu chi và công nợ. Các báo cáo này được tính từ dữ liệu trong database, không phải nhập tay.”
 
-> “Trong buổi trình bày, chỉ cần nhắc một report. Không cần chạy lại báo cáo doanh thu đã có trên web.”
+### Ví dụ cụ thể: danh sách hóa đơn cần kiểm tra vì không khớp hợp đồng
 
-**Ghi chú chuẩn bị, không đọc:** các câu SQL và VIEW mẫu vẫn nằm trong `truy_van.sql`; phần report khả dĩ vẫn được giữ trong hồ sơ nộp. Nếu thầy yêu cầu xem, chỉ chạy một câu đọc đã có trong file, không chạy toàn bộ file.
+**Chạy nếu muốn minh họa — chỉ một câu đọc:**
+
+```sql
+SELECT hd.ma_hoa_don, hd.so_hop_dong
+FROM hoadon hd
+LEFT JOIN hopdong h ON h.so_hop_dong = hd.so_hop_dong
+WHERE h.so_hop_dong IS NULL;
+```
+
+**Lời nói thuyết trình:**
+
+> “Ví dụ, nhóm em dùng câu này để tìm những hóa đơn không khớp với hợp đồng nào. Câu lệnh lấy mã hóa đơn và số hợp đồng từ bảng hóa đơn, rồi dùng `LEFT JOIN` để kiểm tra xem có hợp đồng tương ứng hay không.”
+
+> “Nếu kết quả trống, nghĩa là không có hóa đơn mồ côi; mọi hóa đơn đều gắn với một hợp đồng có thật. Nếu có dòng, đó là hóa đơn cần kiểm tra lại dữ liệu. Đây là một report kiểm tra dữ liệu trực tiếp trên SQL, giúp chứng minh khóa ngoại và toàn vẹn tham chiếu.”
+
+**Ghi chú chuẩn bị, không đọc:** các câu SQL và VIEW mẫu vẫn nằm trong `truy_van.sql`; phần report khả dĩ vẫn được giữ trong hồ sơ nộp. Không chạy toàn bộ file và không chạy các câu thay đổi database.
 
 **Kết luận:**
 
 > “Tóm lại, nhóm em đã đi từ dự án và lý do, qua sơ đồ ER, chuyển sang các bảng, đặt khóa và ràng buộc, rồi dùng SQL để truy vấn và tạo report. Web sử dụng dữ liệu đó để hiển thị cho người dùng. Đây là hướng đi từ phân tích bài toán đến cơ sở dữ liệu và giao diện của nhóm em.”
 
-Nếu chỉ cần **12 phút**, chỉ nhắc một report trong một câu rồi dùng câu kết luận ngay sau phần đó.
+Nếu chỉ cần **12 phút**, bỏ phần ví dụ chạy SQL, giữ câu giới thiệu report và câu kết luận.
 
 ## 8. Hỏi đáp nếu buổi thi đủ 20 phút
 
