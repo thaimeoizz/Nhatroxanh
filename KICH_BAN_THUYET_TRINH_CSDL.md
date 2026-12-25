@@ -188,7 +188,7 @@ ORDER BY k.ho_ten;
 
 **SLIDE 13 — Web: đăng nhập và đọc dữ liệu**
 
-**Cho xem:** giao diện web và sơ đồ đơn giản bên dưới. Không đọc mã nguồn; chỉ kể theo ví dụ.
+**Cho xem:** mở website thật khi tới slide 13 để mọi người theo dõi và thao tác; dùng sơ đồ bên dưới để giải thích luồng đọc dữ liệu. Không đọc mã nguồn.
 
 ```text
 Web trên trình duyệt
@@ -216,6 +216,8 @@ Express: cung cấp giao diện web cho trình duyệt.
 > “Một vài cài đặt nhỏ của giao diện có thể được lưu trên máy. Còn dữ liệu chính của nhà trọ vẫn nằm trong Supabase.”
 
 **SLIDE 14 — Web: sửa phòng và ghi dữ liệu**
+
+**Thao tác trực tiếp:** mở website thật và sửa phòng P101 theo ví dụ bên dưới để cả lớp cùng theo dõi.
 
 ### Khi sửa phòng: gửi dữ liệu từ màn hình xuống kho
 
