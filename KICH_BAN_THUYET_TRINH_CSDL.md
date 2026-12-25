@@ -1,8 +1,16 @@
 # KỊCH BẢN THUYẾT TRÌNH CHI TIẾT: NHÀ TRỌ XANH
 
+**SLIDE 01 — Bìa trình chiếu**
+
 **Thời lượng chính:** 12–15 phút. **Trọng tâm:** sơ đồ ER và cơ sở dữ liệu, kèm luồng web–Supabase.
 
+**Hướng dẫn slide:** Các nhãn `SLIDE 01–18` là chú thích, không đọc khi thuyết trình; mỗi nhãn tương ứng với một slide trong `Trinh_chieu_Nha_Tro_Xanh.pptx`.
+
+**Bản đồ slide:** 01 bìa · 02 mở đầu · 03–07 ER · 08–09 P101 · 10–11 khóa/ràng buộc · 12 SQL · 13–14 web · 15–17 report/kết luận · 18 hỏi đáp.
+
 ## 1. Mở đầu: dự án, lý do và giải pháp (0–2 phút)
+
+**SLIDE 02 — Dự án, lý do và giải pháp**
 
 **Lời nói chi tiết:**
 
@@ -20,7 +28,11 @@
 
 ## 2. Sơ đồ ER (2–6 phút)
 
+**SLIDE 03 — Sơ đồ ER tổng quan**
+
 ### 2–3 phút: quy ước trên sơ đồ ER
+
+**SLIDE 04 — Quy ước ER**
 
 **Cho xem:** `hinh/so_do_ER.jpg`.
 
@@ -38,6 +50,8 @@
 
 ### 3–4 phút: các thực thể
 
+**SLIDE 05 — Các thực thể**
+
 **Lời nói chi tiết:**
 
 > “Mô hình ER của nhóm em có 8 thực thể. `PhongTro` lưu thông tin phòng trọ; `KhachThue` lưu hồ sơ khách thuê; `HopDong` lưu hợp đồng thuê; `HoaDon` lưu hóa đơn; `DichVu` lưu danh mục dịch vụ; `PhieuThuChi` lưu phiếu thu chi; `SuCoBaoTri` lưu sự cố bảo trì; và `LichSuGia` lưu lịch sử thay đổi giá dịch vụ.”
@@ -47,6 +61,8 @@
 **Hướng dẫn:** Chỉ lần lượt vào các hình chữ nhật, không đọc hết tên thuộc tính.
 
 ### 4–5 phút: bản số và các mối liên kết
+
+**SLIDE 06 — Bản số và 7 mối liên kết**
 
 **Lời nói chi tiết về bản số:**
 
@@ -64,6 +80,8 @@
 
 ### 5–6 phút: thuộc tính đặc biệt và thuộc tính của mối liên kết
 
+**SLIDE 07 — Thuộc tính đặc biệt**
+
 **Lời nói chi tiết:**
 
 > “Ngoài các thuộc tính thông thường, sơ đồ có hai thuộc tính đặc biệt. `tien_nghi` là thuộc tính đa trị vì một phòng có nhiều tiện nghi, nên được vẽ bằng oval nét kép. `thoi_han_con_lai` là thuộc tính dẫn xuất vì giá trị của nó được tính từ ngày kết thúc hợp đồng và ngày hiện tại, không cần lưu riêng trong bảng.”
@@ -75,6 +93,8 @@
 > “Từ sơ đồ ER này, nhóm em sẽ chuyển các thực thể, mối liên kết và thuộc tính đặc biệt thành các bảng quan hệ.”
 
 ## 3. Một phòng trọ được lưu trong web và database như thế nào? (6–8 phút)
+
+**SLIDE 08 — Phòng P101: thông tin và tiện nghi**
 
 **Ví dụ minh họa:** giả sử chủ trọ thêm phòng `P101`, giá thuê 3.000.000 đồng, tầng 1, diện tích 25 m², trạng thái `Trống`, với tiện nghi `WiFi` và `Gửi xe`.
 
@@ -92,6 +112,8 @@
 
 > “Nhưng phòng này có hai tiện nghi là WiFi và Gửi xe. Vì một phòng có thể có nhiều tiện nghi, nhóm em không nhét tất cả vào một cột. Mỗi tiện nghi được lưu thành một dòng trong bảng `tiennghiphong`, kèm `ma_phong`. Khóa chính của bảng này là `(ma_phong, tien_nghi)`, còn `ma_phong` là khóa ngoại trỏ tới `phongtro`. Đây là cách thuộc tính đa trị trong ER được chuyển thành bảng quan hệ.”
 
+**SLIDE 09 — Phòng P101: hợp đồng và khóa ngoại**
+
 > “Khi tạo hợp đồng cho P101, bảng `hopdong` ghi `ma_phong = P101`. Nhờ khóa ngoại này, mỗi hợp đồng phải gắn với một phòng có thật; một phòng có thể có nhiều hợp đồng theo thời gian. Đây chính là quan hệ 1–N giữa PhongTro và HopDong.”
 
 > “Khi mở lại web, Supabase đọc các bảng, repository nhóm các tiện nghi theo `ma_phong` rồi đưa dữ liệu vào giao diện. Nhìn từ phía người dùng, em chỉ thấy một phòng P101 với đầy đủ thông tin; phía database, thông tin được chia thành các bảng để không bị trùng và giữ được quan hệ.”
@@ -106,11 +128,15 @@
 
 ## 4. Khóa và ràng buộc (8–10 phút)
 
+**SLIDE 10 — Khóa chính và khóa ngoại**
+
 **Lời nói chi tiết:**
 
 > “Khóa chính dùng để định danh duy nhất từng dòng trong một bảng. Khóa chính không được để trống và không được trùng. Ví dụ `ma_phong` là khóa chính của bảng `phongtro`, còn `ma_hoa_don` là khóa chính của bảng `hoadon`.”
 
 > “Khóa ngoại là cột ở bảng con trỏ tới khóa chính của bảng cha. Nhờ khóa ngoại, hóa đơn phải gắn với một hợp đồng có thật, dịch vụ đã dùng phải tồn tại trong bảng dịch vụ. Điều này giúp giữ toàn vẹn tham chiếu và tránh dữ liệu mồ côi.”
+
+**SLIDE 11 — UNIQUE, CHECK và xóa dữ liệu**
 
 > “`UNIQUE` dùng để ngăn dữ liệu trùng. Ví dụ `ten_phong`, `cccd` và `ten_dich_vu` không được trùng. `UNIQUE(so_hop_dong, ky_thang)` đảm bảo trong một hợp đồng, mỗi kỳ tháng chỉ có một hóa đơn.”
 
@@ -125,6 +151,8 @@
 > “Sau khi có cấu trúc bảng và ràng buộc, nhóm em sẽ demo một câu SQL để thấy các bảng được nối với nhau như thế nào.”
 
 ## 5. Demo SQL (10–12 phút)
+
+**SLIDE 12 — Demo SQL: JOIN**
 
 **Chuẩn bị:** Mở Supabase SQL Editor của dự án. Chỉ chạy một câu `SELECT`; không chạy nhóm thay đổi dữ liệu và không chạy toàn bộ `schema.sql` trên database thật.
 
@@ -158,6 +186,8 @@ ORDER BY k.ho_ten;
 
 ## 6. Web vận hành và kết nối với cơ sở dữ liệu (12–14 phút)
 
+**SLIDE 13 — Web: đăng nhập và đọc dữ liệu**
+
 **Cho xem:** giao diện web và sơ đồ đơn giản bên dưới. Không đọc mã nguồn; chỉ kể theo ví dụ.
 
 ```text
@@ -185,6 +215,8 @@ Express: cung cấp giao diện web cho trình duyệt.
 
 > “Một vài cài đặt nhỏ của giao diện có thể được lưu trên máy. Còn dữ liệu chính của nhà trọ vẫn nằm trong Supabase.”
 
+**SLIDE 14 — Web: sửa phòng và ghi dữ liệu**
+
 ### Khi sửa phòng: gửi dữ liệu từ màn hình xuống kho
 
 > “Ví dụ, bạn sửa phòng P101: đổi giá thuê hoặc thêm tiện nghi. Web cập nhật thông tin trên màn hình, rồi gửi yêu cầu lưu dữ liệu lên Supabase.”
@@ -202,6 +234,8 @@ Express: cung cấp giao diện web cho trình duyệt.
 **Cách giữ thời lượng 12–15 phút:** Bản đủ dùng khoảng 15 phút. Nếu nói 12 phút, chỉ nhắc một report trong mục 7 và rút gọn các phần ER, ví dụ phòng trọ và ràng buộc; vẫn giữ hai chiều “lấy dữ liệu lên” và “gửi dữ liệu xuống” của web.
 
 ## 7. Report khả dĩ trên SQL và kết luận (14–15 phút)
+
+**SLIDE 15 — Report C1: tỉ lệ lấp đầy phòng**
 
 **Lời nói giới thiệu:**
 
@@ -237,11 +271,15 @@ FROM phongtro;
 
 > “Đây là report thống kê trên SQL, khác với câu demo ở mục 5: mục 5 nối các bảng để xem khách – hợp đồng – phòng, còn mục 7 thống kê số phòng để trả lời câu hỏi kinh doanh.”
 
+**SLIDE 16 — Ý nghĩa report và các report khác**
+
 > “Từ cùng dữ liệu, nhóm em còn có thể tạo report doanh thu, thu chi, công nợ hoặc sự cố bảo trì. Điểm quan trọng là các báo cáo này được tính từ database, không phải nhập tay.”
 
 > “Khi chạy trên database thật, kết quả sẽ phụ thuộc dữ liệu hiện có; bảng trên chỉ dùng để minh họa cách đọc kết quả.”
 
 **Ghi chú chuẩn bị, không đọc:** ví dụ trên chỉ đọc bảng `phongtro`, không phụ thuộc VIEW và khác với câu demo `JOIN` ở mục 5. Các câu SQL và VIEW mẫu vẫn nằm trong `truy_van.sql`; phần report khả dĩ vẫn được giữ trong hồ sơ nộp. Không chạy toàn bộ file và không chạy các câu thay đổi database.
+
+**SLIDE 17 — Kết luận tổng quát**
 
 **Kết luận:**
 
@@ -256,6 +294,8 @@ FROM phongtro;
 Nếu chỉ cần **12 phút**, bỏ phần ví dụ chạy SQL và đoạn kết dài, giữ câu giới thiệu report cùng câu kết ngắn.
 
 ## 8. Hỏi đáp nếu buổi thi đủ 20 phút
+
+**SLIDE 18 — Hỏi đáp và phân công**
 
 Dành **8 phút hỏi đáp** nếu trình bày 12 phút, hoặc **5 phút** nếu trình bày 15 phút.
 
