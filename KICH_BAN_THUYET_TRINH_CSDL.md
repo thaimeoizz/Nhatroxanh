@@ -209,12 +209,17 @@ Express: cung cấp giao diện web cho trình duyệt.
 
 ### Ví dụ cụ thể: phòng kèm khách chính
 
-**Chạy nếu view đã tồn tại — chỉ một câu đọc:**
+**Chạy nếu các bảng đã được tạo — chỉ một câu đọc:**
 
 ```sql
-SELECT ma_phong, ten_phong, khach_chinh
-FROM v_phong_khach_chinh
-ORDER BY ma_phong;
+SELECT p.ma_phong, p.ten_phong, k.ho_ten AS khach_chinh
+FROM phongtro p
+LEFT JOIN hopdong h ON h.ma_phong = p.ma_phong
+LEFT JOIN thamgia tg
+  ON tg.so_hop_dong = h.so_hop_dong
+ AND tg.vai_tro = 'Khách chính'
+LEFT JOIN khachthue k ON k.ma_khach = tg.ma_khach
+ORDER BY p.ma_phong;
 ```
 
 **Cho xem bảng kết quả minh họa này (dữ liệu mẫu, không phải kết quả database thật):**
@@ -227,13 +232,15 @@ ORDER BY ma_phong;
 
 **Lời nói thuyết trình:**
 
-> “Ví dụ, nhóm em dùng view `v_phong_khach_chinh` để xem phòng nào có khách chính. Kết quả hiện ra từng dòng: phòng P101 có Nguyễn Văn A, phòng P102 có Trần Thị B, còn phòng P103 chưa có khách nên ô khách chính trống.”
+> “Ví dụ, nhóm em dùng câu SQL này để xem phòng nào có khách chính. Câu lệnh nối bảng phòng với hợp đồng, sau đó nối qua bảng tham gia để tìm khách có vai trò ‘Khách chính’.”
+
+> “Kết quả hiện ra từng dòng: phòng P101 có Nguyễn Văn A, phòng P102 có Trần Thị B, còn phòng P103 chưa có khách nên ô khách chính trống. Vì dùng `LEFT JOIN`, phòng chưa có hợp đồng hoặc khách vẫn xuất hiện.”
 
 > “Nhìn vào bảng này, mọi người dễ thấy ngay mối liên kết giữa phòng, hợp đồng và khách thuê. Đây là một report trên SQL, được tính từ dữ liệu trong database chứ không phải nhập tay.”
 
-> “Khi chạy trên database thật, kết quả sẽ phụ thuộc dữ liệu hiện có; bảng trên chỉ dùng để minh họa cách đọc kết quả.”
+> “Câu này đọc trực tiếp các bảng nên không cần tạo view. Khi chạy trên database thật, kết quả sẽ phụ thuộc dữ liệu hiện có; bảng trên chỉ dùng để minh họa cách đọc kết quả.”
 
-**Ghi chú chuẩn bị, không đọc:** các câu SQL và VIEW mẫu vẫn nằm trong `truy_van.sql`; phần report khả dĩ vẫn được giữ trong hồ sơ nộp. Không chạy toàn bộ file và không chạy các câu thay đổi database.
+**Ghi chú chuẩn bị, không đọc:** ví dụ trên đọc trực tiếp bốn bảng, không phụ thuộc VIEW. Các câu SQL và VIEW mẫu vẫn nằm trong `truy_van.sql`; phần report khả dĩ vẫn được giữ trong hồ sơ nộp. Không chạy toàn bộ file và không chạy các câu thay đổi database.
 
 **Kết luận:**
 
