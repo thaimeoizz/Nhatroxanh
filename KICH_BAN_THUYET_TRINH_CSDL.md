@@ -207,40 +207,37 @@ Express: cung cấp giao diện web cho trình duyệt.
 
 > “Phần report khả dĩ trên SQL là phần nhóm em chuẩn bị trong hồ sơ nộp. Từ dữ liệu phòng và hợp đồng có thể thống kê tỉ lệ lấp đầy phòng; từ hóa đơn và phiếu thu chi có thể thống kê doanh thu, thu chi và công nợ. Các báo cáo này được tính từ dữ liệu trong database, không phải nhập tay.”
 
-### Ví dụ cụ thể: phòng kèm khách chính
+### Ví dụ cụ thể: tỉ lệ lấp đầy phòng
 
-**Chạy nếu các bảng đã được tạo — chỉ một câu đọc:**
+**Chạy nếu bảng `phongtro` đã được tạo — chỉ một câu đọc:**
 
 ```sql
-SELECT p.ma_phong, p.ten_phong, k.ho_ten AS khach_chinh
-FROM phongtro p
-LEFT JOIN hopdong h ON h.ma_phong = p.ma_phong
-LEFT JOIN thamgia tg
-  ON tg.so_hop_dong = h.so_hop_dong
- AND tg.vai_tro = 'Khách chính'
-LEFT JOIN khachthue k ON k.ma_khach = tg.ma_khach
-ORDER BY p.ma_phong;
+SELECT COUNT(*) AS tong_phong,
+       COUNT(*) FILTER (WHERE trang_thai = 'Đang thuê') AS dang_thue,
+       COUNT(*) FILTER (WHERE trang_thai = 'Trống') AS trong,
+       COUNT(*) FILTER (WHERE trang_thai = 'Bảo trì') AS bao_tri,
+       ROUND(100.0 * COUNT(*) FILTER (WHERE trang_thai = 'Đang thuê')
+             / NULLIF(COUNT(*), 0), 2) AS ty_le_lap_day_pct
+FROM phongtro;
 ```
 
-**Cho xem bảng kết quả minh họa này (dữ liệu mẫu, không phải kết quả database thật):**
+**Cho xem bảng kết quả minh họa này (tính từ dữ liệu mẫu trong dự án, không phải kết quả database thật):**
 
-| ma_phong | ten_phong | khach_chinh |
-|---|---|---|
-| P101 | Phòng 101 | Nguyễn Văn A |
-| P102 | Phòng 102 | Trần Thị B |
-| P103 | Phòng 103 | — (chưa có khách) |
+| tong_phong | dang_thue | trong | bao_tri | ty_le_lap_day_pct |
+|---:|---:|---:|---:|---:|
+| 20 | 16 | 4 | 0 | 80.00 |
 
 **Lời nói thuyết trình:**
 
-> “Ví dụ, nhóm em dùng câu SQL này để xem phòng nào có khách chính. Câu lệnh nối bảng phòng với hợp đồng, sau đó nối qua bảng tham gia để tìm khách có vai trò ‘Khách chính’.”
+> “Ví dụ, nhóm em dùng câu C1 để tính tỉ lệ lấp đầy phòng. Câu này chỉ đọc bảng `phongtro`, đếm tổng số phòng, số phòng đang thuê, số phòng trống và số phòng bảo trì, rồi tính tỉ lệ.”
 
-> “Kết quả hiện ra từng dòng: phòng P101 có Nguyễn Văn A, phòng P102 có Trần Thị B, còn phòng P103 chưa có khách nên ô khách chính trống. Vì dùng `LEFT JOIN`, phòng chưa có hợp đồng hoặc khách vẫn xuất hiện.”
+> “Với dữ liệu mẫu, kết quả là 20 phòng, 16 phòng đang thuê, 4 phòng trống và không có phòng bảo trì; tỉ lệ lấp đầy là 80%. Nhìn một dòng kết quả, mọi người dễ thấy ngay tình trạng phòng.”
 
-> “Nhìn vào bảng này, mọi người dễ thấy ngay mối liên kết giữa phòng, hợp đồng và khách thuê. Đây là một report trên SQL, được tính từ dữ liệu trong database chứ không phải nhập tay.”
+> “Đây là report thống kê trên SQL, khác với câu demo ở mục 5: mục 5 nối các bảng để xem khách – hợp đồng – phòng, còn mục 7 thống kê số phòng.”
 
-> “Câu này đọc trực tiếp các bảng nên không cần tạo view. Khi chạy trên database thật, kết quả sẽ phụ thuộc dữ liệu hiện có; bảng trên chỉ dùng để minh họa cách đọc kết quả.”
+> “Khi chạy trên database thật, kết quả sẽ phụ thuộc dữ liệu hiện có; bảng trên chỉ dùng để minh họa cách đọc kết quả.”
 
-**Ghi chú chuẩn bị, không đọc:** ví dụ trên đọc trực tiếp bốn bảng, không phụ thuộc VIEW. Các câu SQL và VIEW mẫu vẫn nằm trong `truy_van.sql`; phần report khả dĩ vẫn được giữ trong hồ sơ nộp. Không chạy toàn bộ file và không chạy các câu thay đổi database.
+**Ghi chú chuẩn bị, không đọc:** ví dụ trên chỉ đọc bảng `phongtro`, không phụ thuộc VIEW và khác với câu demo `JOIN` ở mục 5. Các câu SQL và VIEW mẫu vẫn nằm trong `truy_van.sql`; phần report khả dĩ vẫn được giữ trong hồ sơ nộp. Không chạy toàn bộ file và không chạy các câu thay đổi database.
 
 **Kết luận:**
 
