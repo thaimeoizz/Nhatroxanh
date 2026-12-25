@@ -207,22 +207,31 @@ Express: cung cấp giao diện web cho trình duyệt.
 
 > “Phần report khả dĩ trên SQL là phần nhóm em chuẩn bị trong hồ sơ nộp. Từ dữ liệu phòng và hợp đồng có thể thống kê tỉ lệ lấp đầy phòng; từ hóa đơn và phiếu thu chi có thể thống kê doanh thu, thu chi và công nợ. Các báo cáo này được tính từ dữ liệu trong database, không phải nhập tay.”
 
-### Ví dụ cụ thể: danh sách hóa đơn cần kiểm tra vì không khớp hợp đồng
+### Ví dụ cụ thể: phòng kèm khách chính
 
-**Chạy nếu muốn minh họa — chỉ một câu đọc:**
+**Chạy nếu view đã tồn tại — chỉ một câu đọc:**
 
 ```sql
-SELECT hd.ma_hoa_don, hd.so_hop_dong
-FROM hoadon hd
-LEFT JOIN hopdong h ON h.so_hop_dong = hd.so_hop_dong
-WHERE h.so_hop_dong IS NULL;
+SELECT ma_phong, ten_phong, khach_chinh
+FROM v_phong_khach_chinh
+ORDER BY ma_phong;
 ```
+
+**Cho xem bảng kết quả minh họa này (dữ liệu mẫu, không phải kết quả database thật):**
+
+| ma_phong | ten_phong | khach_chinh |
+|---|---|---|
+| P101 | Phòng 101 | Nguyễn Văn A |
+| P102 | Phòng 102 | Trần Thị B |
+| P103 | Phòng 103 | — (chưa có khách) |
 
 **Lời nói thuyết trình:**
 
-> “Ví dụ, nhóm em dùng câu này để tìm những hóa đơn không khớp với hợp đồng nào. Câu lệnh lấy mã hóa đơn và số hợp đồng từ bảng hóa đơn, rồi dùng `LEFT JOIN` để kiểm tra xem có hợp đồng tương ứng hay không.”
+> “Ví dụ, nhóm em dùng view `v_phong_khach_chinh` để xem phòng nào có khách chính. Kết quả hiện ra từng dòng: phòng P101 có Nguyễn Văn A, phòng P102 có Trần Thị B, còn phòng P103 chưa có khách nên ô khách chính trống.”
 
-> “Nếu kết quả trống, nghĩa là không có hóa đơn mồ côi; mọi hóa đơn đều gắn với một hợp đồng có thật. Nếu có dòng, đó là hóa đơn cần kiểm tra lại dữ liệu. Đây là một report kiểm tra dữ liệu trực tiếp trên SQL, giúp chứng minh khóa ngoại và toàn vẹn tham chiếu.”
+> “Nhìn vào bảng này, mọi người dễ thấy ngay mối liên kết giữa phòng, hợp đồng và khách thuê. Đây là một report trên SQL, được tính từ dữ liệu trong database chứ không phải nhập tay.”
+
+> “Khi chạy trên database thật, kết quả sẽ phụ thuộc dữ liệu hiện có; bảng trên chỉ dùng để minh họa cách đọc kết quả.”
 
 **Ghi chú chuẩn bị, không đọc:** các câu SQL và VIEW mẫu vẫn nằm trong `truy_van.sql`; phần report khả dĩ vẫn được giữ trong hồ sơ nộp. Không chạy toàn bộ file và không chạy các câu thay đổi database.
 
