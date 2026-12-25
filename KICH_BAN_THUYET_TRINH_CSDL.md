@@ -229,11 +229,15 @@ FROM phongtro;
 
 **Lời nói thuyết trình:**
 
+> “Sau khi đã thấy cách nối dữ liệu bằng JOIN ở phần trước, nhóm em sẽ lấy một ví dụ report để thấy SQL không chỉ nối dữ liệu mà còn tổng hợp dữ liệu thành thông tin phục vụ quản lý.”
+
 > “Ví dụ, nhóm em dùng câu C1 để tính tỉ lệ lấp đầy phòng. Câu này chỉ đọc bảng `phongtro`, đếm tổng số phòng, số phòng đang thuê, số phòng trống và số phòng bảo trì, rồi tính tỉ lệ.”
 
-> “Với dữ liệu mẫu, kết quả là 20 phòng, 16 phòng đang thuê, 4 phòng trống và không có phòng bảo trì; tỉ lệ lấp đầy là 80%. Nhìn một dòng kết quả, mọi người dễ thấy ngay tình trạng phòng.”
+> “Với dữ liệu mẫu, kết quả là 20 phòng, 16 phòng đang thuê, 4 phòng trống và không có phòng bảo trì; tỉ lệ lấp đầy là 80%. Con số này giúp chủ trọ biết nhanh tình trạng phòng mà không phải đếm thủ công.”
 
-> “Đây là report thống kê trên SQL, khác với câu demo ở mục 5: mục 5 nối các bảng để xem khách – hợp đồng – phòng, còn mục 7 thống kê số phòng.”
+> “Đây là report thống kê trên SQL, khác với câu demo ở mục 5: mục 5 nối các bảng để xem khách – hợp đồng – phòng, còn mục 7 thống kê số phòng để trả lời câu hỏi kinh doanh.”
+
+> “Từ cùng dữ liệu, nhóm em còn có thể tạo report doanh thu, thu chi, công nợ hoặc sự cố bảo trì. Điểm quan trọng là các báo cáo này được tính từ database, không phải nhập tay.”
 
 > “Khi chạy trên database thật, kết quả sẽ phụ thuộc dữ liệu hiện có; bảng trên chỉ dùng để minh họa cách đọc kết quả.”
 
@@ -241,9 +245,15 @@ FROM phongtro;
 
 **Kết luận:**
 
-> “Tóm lại, nhóm em đã đi từ dự án và lý do, qua sơ đồ ER, chuyển sang các bảng, đặt khóa và ràng buộc, rồi dùng SQL để truy vấn và tạo report. Web sử dụng dữ liệu đó để hiển thị cho người dùng. Đây là hướng đi từ phân tích bài toán đến cơ sở dữ liệu và giao diện của nhóm em.”
+> “Tóm lại, nhóm em đã đi từ bài toán quản lý nhà trọ, qua mô hình ER, chuyển thành các bảng quan hệ, đặt khóa và ràng buộc, rồi dùng SQL để truy vấn và tạo report. Web sử dụng dữ liệu đó để hiển thị và hỗ trợ thao tác.”
 
-Nếu chỉ cần **12 phút**, bỏ phần ví dụ chạy SQL, giữ câu giới thiệu report và câu kết luận.
+> “Có thể nói, sơ đồ ER là nền tảng, cơ sở dữ liệu là nơi lưu trữ và bảo đảm dữ liệu; SQL giúp truy vấn và tạo report, còn web giúp hiển thị dữ liệu và hỗ trợ thao tác. Đây là hướng đi từ phân tích bài toán đến thiết kế cơ sở dữ liệu và xây dựng hệ thống: từ một sơ đồ ER, dữ liệu được tổ chức, được bảo vệ và có thể khai thác phục vụ quản lý.”
+
+**Câu kết ngắn nếu nói 12 phút:**
+
+> “Tóm lại, từ sơ đồ ER đến bảng quan hệ, ràng buộc và SQL, nhóm em đã xây dựng nền tảng dữ liệu để web hiển thị dữ liệu và tạo báo cáo.”
+
+Nếu chỉ cần **12 phút**, bỏ phần ví dụ chạy SQL và đoạn kết dài, giữ câu giới thiệu report cùng câu kết ngắn.
 
 ## 8. Hỏi đáp nếu buổi thi đủ 20 phút
 
