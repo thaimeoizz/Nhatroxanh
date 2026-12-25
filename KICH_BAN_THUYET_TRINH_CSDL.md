@@ -74,45 +74,35 @@
 
 > “Từ sơ đồ ER này, nhóm em sẽ chuyển các thực thể, mối liên kết và thuộc tính đặc biệt thành các bảng quan hệ.”
 
-## 3. Mô hình quan hệ sau khi chuyển từ ER (6–8 phút)
+## 3. Một phòng trọ được lưu trong web và database như thế nào? (6–8 phút)
 
-### Bảng tổng hợp mô hình quan hệ
+**Ví dụ minh họa:** giả sử chủ trọ thêm phòng `P101`, giá thuê 3.000.000 đồng, tầng 1, diện tích 25 m², trạng thái `Trống`, với tiện nghi `WiFi` và `Gửi xe`.
 
-| Bảng | Khóa chính | Khóa ngoại |
+**Cho xem:** form thêm phòng và hai bảng `phongtro`, `tiennghiphong`.
+
+| Thông tin trên web | Nơi lưu trong database | Ý nghĩa |
 |---|---|---|
-| `phongtro` | `ma_phong` | Không có |
-| `tiennghiphong` | `ma_phong` + `tien_nghi` | `ma_phong` → `phongtro.ma_phong` |
-| `khachthue` | `ma_khach` | Không có |
-| `hopdong` | `so_hop_dong` | `ma_phong` → `phongtro.ma_phong` |
-| `thamgia` | `so_hop_dong` + `ma_khach` | `so_hop_dong` → `hopdong.so_hop_dong`; `ma_khach` → `khachthue.ma_khach` |
-| `sucobaotri` | `ma_su_co` | `ma_phong` → `phongtro.ma_phong` |
-| `hoadon` | `ma_hoa_don` | `so_hop_dong` → `hopdong.so_hop_dong` |
-| `dichvu` | `ma_dich_vu` | Không có |
-| `sudung` | `ma_hoa_don` + `ma_dich_vu` | `ma_hoa_don` → `hoadon.ma_hoa_don`; `ma_dich_vu` → `dichvu.ma_dich_vu` |
-| `lichsugia` | `ma_lich_su` | `ma_dich_vu` → `dichvu.ma_dich_vu` |
-| `phieuthuchi` | `ma_phieu` | `ma_hoa_don` → `hoadon.ma_hoa_don` (cho phép NULL) |
-
-**Hướng dẫn:** Dùng bảng này để chỉ khi giải thích mô hình quan hệ; không cần đọc hết từng dòng trong buổi nói.
+| Thông tin phòng `P101` | Một dòng trong `phongtro` | Mỗi phòng là một bản ghi |
+| `WiFi`, `Gửi xe` | Hai dòng trong `tiennghiphong` | Một phòng có nhiều tiện nghi |
+| Hợp đồng của phòng | `hopdong.ma_phong` | Khóa ngoại trỏ tới phòng |
 
 **Lời nói chi tiết:**
 
-> “Khi chuyển sang mô hình quan hệ, 8 thực thể thành 8 bảng chính. Tuy nhiên, thuộc tính đa trị và hai quan hệ nhiều – nhiều cần được tách thành bảng riêng. Vì vậy, tổng cộng có 11 bảng, 54 cột và 10 khóa ngoại.”
+> “Giả sử nhóm em thêm một phòng P101 trên web. Khi bấm lưu, thông tin phòng sẽ trở thành một dòng trong bảng `phongtro`: `ma_phong` là `P101`, còn tên phòng, giá thuê, tầng, diện tích và trạng thái là các cột của dòng đó. `ma_phong` là khóa chính để định danh phòng.”
 
-> “Đầu tiên, `tien_nghi` là thuộc tính đa trị nên được tách thành bảng `tiennghiphong`. Bảng này có khóa chính ghép `(ma_phong, tien_nghi)` và khóa ngoại `ma_phong` trỏ tới bảng `phongtro`. Nhờ vậy, mỗi phòng có thể có nhiều tiện nghi, mỗi tiện nghi nằm trên một dòng.”
+> “Nhưng phòng này có hai tiện nghi là WiFi và Gửi xe. Vì một phòng có thể có nhiều tiện nghi, nhóm em không nhét tất cả vào một cột. Mỗi tiện nghi được lưu thành một dòng trong bảng `tiennghiphong`, kèm `ma_phong`. Khóa chính của bảng này là `(ma_phong, tien_nghi)`, còn `ma_phong` là khóa ngoại trỏ tới `phongtro`. Đây là cách thuộc tính đa trị trong ER được chuyển thành bảng quan hệ.”
 
-> “Thứ hai, quan hệ Tham gia giữa HopDong và KhachThue là N–M, nên được tách thành bảng `thamgia`. Khóa chính của bảng là `(so_hop_dong, ma_khach)`, kèm `vai_tro`. Bảng này có khóa ngoại tới `hopdong` và `khachthue`.”
+> “Khi tạo hợp đồng cho P101, bảng `hopdong` ghi `ma_phong = P101`. Nhờ khóa ngoại này, mỗi hợp đồng phải gắn với một phòng có thật; một phòng có thể có nhiều hợp đồng theo thời gian. Đây chính là quan hệ 1–N giữa PhongTro và HopDong.”
 
-> “Thứ ba, quan hệ Sử dụng giữa HoaDon và DichVu cũng là N–M, nên được tách thành bảng `sudung`. Khóa chính là `(ma_hoa_don, ma_dich_vu)`, kèm `don_gia_chot`. Nhờ lưu đơn giá chốt, hóa đơn cũ vẫn giữ đúng giá tại thời điểm lập hóa đơn dù bảng giá dịch vụ thay đổi.”
+> “Khi mở lại web, Supabase đọc các bảng, repository nhóm các tiện nghi theo `ma_phong` rồi đưa dữ liệu vào giao diện. Nhìn từ phía người dùng, em chỉ thấy một phòng P101 với đầy đủ thông tin; phía database, thông tin được chia thành các bảng để không bị trùng và giữ được quan hệ.”
 
-**Các quy tắc chuyển đổi cần nhấn mạnh:**
+**Nếu thầy hỏi tổng cấu trúc:**
 
-- Quan hệ 1–N được chuyển thành khóa ngoại ở bảng phía “nhiều”, ví dụ `hopdong.ma_phong` trỏ tới `phongtro.ma_phong`.
-- `thoi_han_con_lai` là thuộc tính dẫn xuất nên không cần lưu thành cột; khi cần sẽ tính bằng SQL.
-- Các bảng trung gian `thamgia` và `sudung` chính là cách cài quan hệ nhiều – nhiều trên mô hình quan hệ.
+> “8 thực thể chuyển thành 8 bảng chính. `tiennghiphong` là bảng tách thuộc tính đa trị; `thamgia` và `sudung` là hai bảng trung gian cho quan hệ nhiều – nhiều. Tổng cộng có 11 bảng. Các bảng còn lại được chuyển theo cùng nguyên tắc, không cần đọc hết trong phần trình bày.”
 
 **Câu chuyển ý:**
 
-> “Sau khi có các bảng, cần khóa và ràng buộc để dữ liệu giữa chúng luôn đúng.”
+> “Sau khi biết dữ liệu được lưu thành các bảng như thế nào, nhóm em sẽ nói rõ khóa và ràng buộc để dữ liệu giữa các bảng luôn đúng.”
 
 ## 4. Khóa và ràng buộc (8–10 phút)
 
