@@ -1,24 +1,24 @@
 # KỊCH BẢN THUYẾT TRÌNH CHI TIẾT: NHÀ TRỌ XANH
 
-**Bản đầy đủ — nói chậm, đủ ý, một ví dụ xuyên suốt: phòng P101**
+**Bản đầy đủ — nói chậm, đủ ý**
 
-**Thời lượng:** 0–2 phút mở đầu · 2–6 phút sơ đồ ER · 6–9 phút P101/HDT-101 · 9–10 phút chốt và chuyển demo · 10–15 phút SQL, web và báo cáo.
+**Thời lượng:** 0–2 phút mở đầu · 2–6 phút ký hiệu và sơ đồ ER · 6–9 phút ví dụ chuyển ER sang bảng và khóa · 9–10 phút chốt và chuyển demo · 10–15 phút SQL, web và báo cáo.
 
-**Câu hỏi dẫn cả bài:** Từ một sơ đồ ER, dữ liệu phòng P101 được tổ chức thành các bảng, truy vấn bằng SQL, thao tác trên web và đối chiếu với báo cáo như thế nào?
+**Câu hỏi dẫn cả bài:** Từ bài toán quản lý nhà trọ, dữ liệu được mô hình hóa bằng ER, chuyển thành bảng quan hệ, truy vấn bằng SQL và thao tác trên web như thế nào?
 
 **Thông điệp chốt:** ER cho biết dữ liệu cần gì; bảng quan hệ giúp lưu dữ liệu có trật tự; SQL giúp đọc và thống kê; web và Supabase giúp người dùng nhìn thấy và thao tác dữ liệu.
 
-**Bản đồ 18 slide:** 01 bìa · 02 bài toán · 03–07 sơ đồ ER · 08–11 P101, hợp đồng, khóa · 12 SQL · 13–14 web · 15–16 báo cáo · 17 kết luận · 18 hỏi đáp.
+**Bản đồ 18 slide:** 01 bìa · 02 bài toán · 03–07 ký hiệu và sơ đồ ER · 08–11 ví dụ phòng, hợp đồng và khóa · 12 SQL · 13–14 web · 15–16 báo cáo · 17 kết luận · 18 hỏi đáp.
 
 **Cách sử dụng kịch bản:** Các nhãn `SLIDE 01–18` là chú thích, không đọc khi thuyết trình. Phần lời nói trong dấu ngoặc kép là nội dung nói. Phần thao tác, ghi chú và danh sách chuẩn bị chỉ để người trình bày sử dụng. Sau mỗi đoạn, dừng khoảng 1–2 giây; câu chuyển ý được nói chậm và rõ ràng.
 
 ## Nguyên tắc để bài thuyết trình tốt nhất
 
-1. **Một ví dụ xuyên suốt:** dùng P101 và hợp đồng HDT-101 từ sơ đồ ER đến bảng, SQL, web và báo cáo; không chuyển sang nhiều ví dụ rời rạc.
+1. **Một ví dụ xuyên suốt:** sau khi đã giải thích ER, dùng một ví dụ phòng cụ thể từ bảng đến SQL, web và báo cáo; không chuyển sang nhiều ví dụ rời rạc.
 2. **Lý thuyết trước, demo sau:** trình bày hết phần ER và các bảng trước, rồi mới mở web thật. Trong lúc demo không quay lại giải thích lý thuyết.
 3. **Mỗi bước có ba phần:** nhìn thấy gì trên màn hình, giải thích ý nghĩa, đối chiếu với một chỗ tương ứng. Không chỉ đọc tên bảng hoặc câu SQL.
 4. **UQ chỉ nằm ở phần đọc sơ đồ ER:** giữ `(UQ)` trên ảnh ER và giải thích ký hiệu ở slide 04; phần sau tập trung vào ứng dụng, không đi sâu các ràng buộc kỹ thuật.
-5. **Không bịa bằng chứng:** giá đổi P101 là kịch bản minh họa. Chỉ nói dữ liệu đã được lưu hoặc hai nơi khớp nhau khi đã thực sự chạy và đọc lại. Nếu chưa chạy, dùng ảnh hoặc bảng minh họa được ghi rõ là mẫu.
+5. **Không bịa bằng chứng:** ví dụ đổi giá phòng là kịch bản minh họa. Chỉ nói dữ liệu đã được lưu hoặc hai nơi khớp nhau khi đã thực sự chạy và đọc lại. Nếu chưa chạy, dùng ảnh hoặc bảng minh họa được ghi rõ là mẫu.
 6. **Nói tự nhiên, không đọc slide:** mỗi slide có một ý chính nhưng lời nói được viết thành đoạn đủ ý; sau câu chuyển ý mới chuyển slide và mở đúng màn hình cần xem.
 
 ---
@@ -35,9 +35,9 @@ Trình bày liên tục các slide 02–11. Không mở giao diện thật trong
 
 > “Kính thưa thầy, nhóm em trình bày đề tài Nhà Trọ Xanh trong môn Hệ quản trị cơ sở dữ liệu. Hệ thống được xây dựng để quản lý một khu nhà trọ, gồm phòng, khách thuê, hợp đồng, hóa đơn, dịch vụ, thu chi và sự cố bảo trì.”
 
-> “Cả bài em sẽ đi theo một câu hỏi cụ thể: từ sơ đồ ER, dữ liệu phòng P101 được tổ chức thành bảng, truy vấn bằng SQL, thao tác trên web và đối chiếu báo cáo như thế nào? Em chọn P101 và hợp đồng HDT-101 để mọi người dễ theo dõi.”
+> “Cả bài em sẽ đi theo một câu hỏi: từ bài toán quản lý nhà trọ, dữ liệu được mô hình hóa bằng ER, chuyển thành bảng quan hệ, truy vấn bằng SQL và thao tác trên web như thế nào? Em sẽ đi theo bốn bước để mọi người dễ theo dõi.”
 
-> “Em sẽ đi theo bốn bước: đọc sơ đồ ER và các mối liên hệ; chuyển P101 thành bảng và khóa; demo SQL và web; sau đó đối chiếu report C1.”
+> “Em sẽ đọc sơ đồ ER và các ký hiệu trước; sau đó chuyển các thực thể và mối liên hệ thành bảng; tiếp theo demo SQL và web; cuối cùng đối chiếu report C1.”
 
 **Câu chuyển ý:**
 
@@ -53,21 +53,21 @@ Trình bày liên tục các slide 02–11. Không mở giao diện thật trong
 
 **Câu chuyển ý:**
 
-> “Sau khi hiểu bài toán và giải pháp, em sẽ đi vào sơ đồ ER để xem các đối tượng và mối liên hệ được tổ chức ra sao trước khi mở web.”
+> “Sau khi hiểu bài toán và giải pháp, em sẽ bắt đầu với sơ đồ ER và các ký hiệu trước khi đi vào chi tiết.”
 
-## 2. Đọc sơ đồ ER, lấy P101 làm trọng tâm (2–6 phút)
+## 2. Giải thích ký hiệu ER rồi đi vào chi tiết sơ đồ (2–6 phút)
 
 **SLIDE 03 — Sơ đồ ER tổng quan**
 
 **Lời nói chi tiết:**
 
-> “Sơ đồ ER của nhóm em có tám thực thể và bảy mối liên kết. Các thực thể bao gồm phòng, khách thuê, hợp đồng, hóa đơn, dịch vụ, thu chi, bảo trì và lịch sử giá; mỗi thực thể đại diện cho một đối tượng cần lưu trữ trong hệ thống.”
+> “Trước khi đi vào chi tiết, em sẽ đọc các ký hiệu trên sơ đồ ER. Hình chữ nhật là thực thể, oval là thuộc tính và hình thoi là mối liên kết; đây là ba ký hiệu cơ bản để người nghe hình dung sơ đồ.”
 
-> “Em tập trung vào PhongTro và HopDong vì chúng gắn với P101 và HDT-101.”
+> “Sau khi nắm ba ký hiệu này, em sẽ xem toàn bộ sơ đồ gồm tám thực thể và bảy mối liên kết, rồi đi vào từng phần.”
 
 **Câu chuyển ý:**
 
-> “Để đọc sơ đồ nhanh, em chỉ cần nhớ vài ký hiệu.”
+> “Em sẽ giải thích kỹ hơn các ký hiệu này trước khi trình bày chi tiết các thực thể và mối liên hệ.”
 
 **SLIDE 04 — Quy ước trên sơ đồ ER**
 
@@ -75,27 +75,25 @@ Trình bày liên tục các slide 02–11. Không mở giao diện thật trong
 
 **Lời nói chi tiết:**
 
-> “Trên sơ đồ, hình chữ nhật là thực thể, oval là thuộc tính và hình thoi là mối liên kết. Thuộc tính gạch chân dùng để định danh bản ghi, còn oval nét kép thể hiện thuộc tính có nhiều giá trị.”
+> “Thuộc tính được gạch chân dùng để định danh bản ghi; oval nét kép thể hiện thuộc tính có nhiều giá trị. Ký hiệu `(UQ)` trên sơ đồ nghĩa là giá trị không được trùng, ví dụ tên phòng hoặc số căn cước; nó không nhất thiết là khóa chính.”
 
-> “Ký hiệu `(UQ)` trên sơ đồ nghĩa là giá trị không được trùng, ví dụ tên phòng hoặc số căn cước; nó không nhất thiết là khóa chính. Em chỉ nhắc để đọc đúng sơ đồ, còn phần sau tập trung vào cách dữ liệu được sử dụng.”
-
-> “Một, N và M là bản số: một–nhiều hoặc nhiều–nhiều.”
+> “Các chữ một, N và M là bản số của mối liên kết, cho biết một–nhiều hoặc nhiều–nhiều. Em sẽ dùng các ký hiệu này để đọc sơ đồ trước khi xem chi tiết từng thực thể.”
 
 **Câu chuyển ý:**
 
-> “Sau ký hiệu, em chốt các mối liên hệ quan trọng.”
+> “Bây giờ, sau khi đã nắm ký hiệu, em sẽ xem chi tiết các thực thể của hệ thống.”
 
 **SLIDE 05 — Các thực thể của hệ thống**
 
 **Lời nói chi tiết:**
 
-> “Mỗi thực thể có những thông tin riêng, và khi chuyển sang mô hình quan hệ, các thông tin đó trở thành các cột trong bảng. Vì vậy, sơ đồ ER đang mô tả bài toán ở mức khái niệm, còn bảng quan hệ là cách tổ chức dữ liệu để lưu trữ và truy xuất.”
+> “Tám thực thể bao gồm phòng, khách thuê, hợp đồng, hóa đơn, dịch vụ, thu chi, bảo trì và lịch sử giá. Mỗi thực thể có những thông tin riêng; khi chuyển sang mô hình quan hệ, các thông tin đó trở thành các cột trong bảng.”
 
-> “Ví dụ PhongTro có mã phòng, giá thuê, trạng thái; HopDong có số hợp đồng và ngày bắt đầu.”
+> “Ví dụ PhongTro có mã phòng, giá thuê, trạng thái; HopDong có số hợp đồng và ngày bắt đầu. Sơ đồ ER đang mô tả bài toán ở mức khái niệm, còn bảng quan hệ là cách tổ chức dữ liệu để lưu trữ và truy xuất.”
 
 **Câu chuyển ý:**
 
-> “Tiếp theo, em xem các thực thể được nối ra sao.”
+> “Tiếp theo, em xem các thực thể được nối với nhau như thế nào.”
 
 **SLIDE 06 — Bản số và các mối liên kết**
 
@@ -103,7 +101,7 @@ Trình bày liên tục các slide 02–11. Không mở giao diện thật trong
 
 > “Một–nhiều là một bản ghi liên kết với nhiều bản ghi; nhiều–nhiều là nhiều bản ghi ở cả hai phía liên kết với nhau.”
 
-> “Với P101, một phòng có thể có nhiều hợp đồng theo thời gian. Với HDT-101, hợp đồng có thể có nhiều khách tham gia. Sơ đồ còn có các quan hệ về hóa đơn, dịch vụ, thu chi, bảo trì và lịch sử giá; trong phần chính, em sẽ không đọc hết mà tập trung vào hai ví dụ này.”
+> “Ví dụ, một phòng có thể có nhiều hợp đồng theo thời gian, còn một hợp đồng có thể có nhiều khách tham gia. Sơ đồ còn có các quan hệ về hóa đơn, dịch vụ, thu chi, bảo trì và lịch sử giá; em sẽ không đọc hết mà tập trung vào các quan hệ này để chuẩn bị cho ví dụ cụ thể sau.”
 
 **Câu chuyển ý:**
 
@@ -119,7 +117,7 @@ Trình bày liên tục các slide 02–11. Không mở giao diện thật trong
 
 **Câu chuyển ý:**
 
-> “Bây giờ em dùng P101 để xem ER thành dữ liệu trong các bảng.”
+> “Bây giờ, sau khi đã hiểu ký hiệu, thực thể và mối liên hệ, em sẽ lấy một ví dụ cụ thể là phòng P101 để xem ER biến thành dữ liệu trong các bảng.”
 
 ## 3. Từ ER đến P101, HDT-101 và khóa (6–9 phút)
 
