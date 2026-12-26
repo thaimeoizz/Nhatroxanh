@@ -40,7 +40,7 @@ Trình bày liên tục các slide 02–11. Không chuyển sang giao diện th�
 
 **SLIDE 04 — Quy ước ER**
 
-**Cho xem:** `hinh/so_do_ER.jpg`.
+**Cho xem:** sơ đồ ER trong slide 03.
 
 **Lời nói chi tiết:**
 
@@ -48,7 +48,7 @@ Trình bày liên tục các slide 02–11. Không chuyển sang giao diện th�
 
 > “Hình thoi đại diện cho mối liên kết giữa các thực thể, ví dụ mối liên kết Thuê giữa PhongTro và HopDong. Các đường nối thể hiện sự liên hệ giữa thực thể, mối liên kết và thuộc tính.”
 
-> “Trong sơ đồ này, thuộc tính được gạch chân là thuộc tính khóa, dùng để định danh từng bản ghi. Ký hiệu `(UQ)` nghĩa là ràng buộc duy nhất, tức giá trị không được trùng; ví dụ `ten_phong (UQ)` và `cccd (UQ)`. `(UQ)` không nhất thiết là khóa chính.”
+> “Trong sơ đồ này, thuộc tính được gạch chân là thuộc tính khóa, dùng để định danh từng bản ghi. Ví dụ `ma_phong` dùng để định danh phòng P101.”
 
 > “Oval nét kép là thuộc tính đa trị, tức một thực thể có thể có nhiều giá trị cùng lúc. Trong sơ đồ này, `tien_nghi` là ví dụ: một phòng có thể có nhiều tiện nghi.”
 
@@ -144,17 +144,11 @@ Trình bày liên tục các slide 02–11. Không chuyển sang giao diện th�
 
 > “Khóa ngoại là cột ở bảng con trỏ tới khóa chính của bảng cha. Ví dụ `hopdong.ma_phong = P101` cho biết hợp đồng HDT-101 thuộc phòng P101 có thật; tương tự, hóa đơn phải gắn với một hợp đồng có thật và dịch vụ đã dùng phải tồn tại trong bảng dịch vụ. Nhờ vậy, dữ liệu giữa các bảng không bị mồ côi.”
 
-**SLIDE 11 — UNIQUE, CHECK và xóa dữ liệu**
+**SLIDE 11 — Ràng buộc dữ liệu**
 
-> “Ràng buộc là quy tắc bắt buộc để dữ liệu đúng; `UNIQUE` ngăn dữ liệu trùng, còn `CHECK` giới hạn các giá trị hợp lệ.”
+> “Ràng buộc là quy tắc bắt buộc để dữ liệu đúng. Nhóm em chỉ nêu một ví dụ: khi tạo hợp đồng cho P101, phòng phải tồn tại; khi nhập giá thuê, giá trị không được âm.”
 
-> “`UNIQUE` dùng để ngăn dữ liệu trùng. Ví dụ hai phòng không thể cùng dùng một `ten_phong`; `cccd` của khách thuê cũng không được trùng. `UNIQUE(so_hop_dong, ky_thang)` đảm bảo trong hợp đồng HDT-101, mỗi kỳ tháng chỉ có một hóa đơn.”
-
-> “`CHECK` dùng để giới hạn giá trị. Ví dụ khi sửa phòng P101, giá thuê không được âm; ngày kết thúc của hợp đồng phải sau ngày bắt đầu; trạng thái phải thuộc danh sách cho phép. Nếu nhập giá thuê âm cho P101, ràng buộc sẽ chặn dữ liệu đó. Tuy nhiên, không phải mọi quy tắc nghiệp vụ đều được `CHECK` kiểm tra.”
-
-**Nếu thầy hỏi về xóa dữ liệu:**
-
-> “`CASCADE` xóa bản ghi con theo bản ghi cha; `RESTRICT` không cho xóa nếu còn bản ghi con; `SET NULL` đưa khóa ngoại của bản ghi con về NULL.”
+> “Ví dụ, nếu phòng P101 chưa tồn tại hoặc giá thuê là số âm, dữ liệu sẽ không được chấp nhận. Các quy tắc này giúp dữ liệu hợp lệ trước khi lưu.”
 
 **Câu chuyển ý:**
 
@@ -351,18 +345,6 @@ Dành **8 phút hỏi đáp** nếu trình bày 12 phút, hoặc **5 phút** n�
 **Khóa chính và khóa ngoại khác nhau thế nào?**
 
 > “Khóa chính định danh một dòng trong bảng của nó. Khóa ngoại là cột ở bảng con trỏ tới khóa chính của bảng cha để thể hiện quan hệ và giữ toàn vẹn tham chiếu.”
-
-**`(UQ)` và khóa chính khác nhau thế nào?**
-
-> “Khóa chính dùng để định danh duy nhất từng dòng và không được NULL. `(UQ)` chỉ yêu cầu giá trị không trùng; một cột có thể có `(UQ)` mà không phải khóa chính.”
-
-**Vì sao `phieuthuchi.ma_hoa_don` không đặt UNIQUE?**
-
-> “Một hóa đơn có thể được thu nhiều lần, mỗi lần thu là một phiếu riêng. Nếu đặt UNIQUE thì phiếu thu thứ hai của cùng hóa đơn sẽ bị database chặn. File `schema.sql` hiện tại để cột này là khóa ngoại cho phép NULL và không có UNIQUE.”
-
-**`CHECK` và `FOREIGN KEY` khác nhau thế nào?**
-
-> “`CHECK` giới hạn giá trị theo một điều kiện được định nghĩa. `FOREIGN KEY` bắt cột phải trỏ tới một bản ghi có thật ở bảng khác.”
 
 **`JOIN` và `LEFT JOIN` khác nhau thế nào?**
 
