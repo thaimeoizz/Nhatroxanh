@@ -33,25 +33,27 @@ Trình bày liên tục các slide 02–11. Không mở giao diện thật trong
 
 **Lời nói chi tiết:**
 
-> “Kính thưa thầy, nhóm em trình bày Nhà Trọ Xanh. Cả bài em sẽ theo một câu hỏi: dữ liệu phòng P101 được tổ chức, truy vấn và thao tác trên web như thế nào?”
+> “Kính thưa thầy, nhóm em trình bày đề tài Nhà Trọ Xanh trong môn Hệ quản trị cơ sở dữ liệu. Hệ thống được xây dựng để quản lý một khu nhà trọ, gồm phòng, khách thuê, hợp đồng, hóa đơn, dịch vụ, thu chi và sự cố bảo trì.”
 
-> “Em chọn một phòng cụ thể để người nghe dễ theo dõi toàn bộ quá trình. Khi đi qua từng bước, em sẽ luôn quay về P101 để xem dữ liệu đang nằm ở đâu và được sử dụng như thế nào.”
+> “Cả bài em sẽ đi theo một câu hỏi cụ thể: từ sơ đồ ER, dữ liệu phòng P101 được tổ chức thành bảng, truy vấn bằng SQL, thao tác trên web và đối chiếu báo cáo như thế nào? Em chọn P101 và hợp đồng HDT-101 để mọi người dễ theo dõi.”
+
+> “Em sẽ đi theo bốn bước: đọc sơ đồ ER và các mối liên hệ; chuyển P101 thành bảng và khóa; demo SQL và web; sau đó đối chiếu report C1.”
 
 **Câu chuyển ý:**
 
-> “Trước hết, em nói rõ vấn đề quản lý và giải pháp nhóm em chọn.”
+> “Trước hết, em nói rõ bài toán và giải pháp nhóm em chọn để người nghe hiểu mục đích của hệ thống.”
 
 **SLIDE 02 — Dự án, lý do và giải pháp**
 
 **Lời nói chi tiết:**
 
-> “Nhà Trọ Xanh quản lý phòng, khách thuê, hợp đồng, hóa đơn, dịch vụ, thu chi và bảo trì. Khi quản lý bằng sổ sách, thông tin dễ phân tán, khó tra cứu và dễ sai sót; đến khi cần tổng hợp doanh thu, công nợ hoặc tỉ lệ lấp đầy phòng, chủ trọ lại phải đối chiếu nhiều nguồn.”
+> “Vấn đề cụ thể là khi quản lý bằng sổ sách, thông tin phòng, khách và hợp đồng nằm ở nhiều nơi; chủ trọ khó tra cứu nhanh và khó đối chiếu doanh thu, công nợ hoặc tỉ lệ lấp đầy phòng.”
 
-> “Nhóm em dùng PostgreSQL và Supabase để lưu dữ liệu quan hệ, đồng thời có một giao diện web để hiển thị và thao tác. Mục tiêu là dữ liệu được lưu nhất quán, tra cứu nhanh và có thể khai thác phục vụ quản lý.”
+> “Giải pháp của nhóm em là lưu dữ liệu quan hệ trên PostgreSQL và Supabase, đồng thời dùng giao diện web để hiển thị và thao tác. Mục tiêu là dữ liệu được lưu nhất quán, tra cứu nhanh và khai thác được phục vụ quản lý.”
 
 **Câu chuyển ý:**
 
-> “Trước khi mở web, em cần nhìn bức tranh tổng quát: các đối tượng và mối liên hệ của chúng.”
+> “Sau khi hiểu bài toán và giải pháp, em sẽ đi vào sơ đồ ER để xem các đối tượng và mối liên hệ được tổ chức ra sao trước khi mở web.”
 
 ## 2. Đọc sơ đồ ER, lấy P101 làm trọng tâm (2–6 phút)
 
