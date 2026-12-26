@@ -37,13 +37,13 @@ Trình bày liên tục các slide 02–16. Không mở giao diện web hoặc S
 
 > “Kính thưa thầy, nhóm em trình bày đề tài Nhà Trọ Xanh trong môn Hệ quản trị cơ sở dữ liệu. Hệ thống quản lý phòng, khách thuê, hợp đồng, hóa đơn, dịch vụ, thu chi và bảo trì.”
 
-> “Cả bài chúng ta sẽ cùng trả lời câu hỏi: từ bài toán nhà trọ, dữ liệu được mô hình hóa bằng ER, chuyển thành bảng quan hệ, truy vấn bằng SQL và thao tác trên web như thế nào? Chúng ta sẽ đi theo bốn bước.”
+> “Để cả lớp dễ theo dõi, em sẽ đi theo một câu hỏi: từ bài toán nhà trọ, dữ liệu được mô hình hóa bằng ER, chuyển thành bảng quan hệ, truy vấn bằng SQL và thao tác trên web như thế nào? Em sẽ đi qua bốn bước để mọi người dễ theo dõi.”
 
-> “Chúng ta sẽ đọc sơ đồ ER và các ký hiệu trước; sau đó chuyển sang bảng; tiếp theo xem SQL, web và cuối cùng đối chiếu báo cáo.”
+> “Em bắt đầu từ sơ đồ ER và các ký hiệu; sau đó chuyển sang bảng, rồi xem SQL, web và cuối cùng đối chiếu báo cáo.”
 
 **Câu chuyển ý:**
 
-> “Trước hết, chúng ta sẽ cùng xem bài toán và giải pháp nhóm em chọn để hiểu mục đích của hệ thống.”
+> “Trước hết, em nói rõ bài toán và giải pháp mà nhóm em chọn để mọi người hiểu mục đích của hệ thống.”
 
 **SLIDE 02 — Dự án, lý do và giải pháp**
 
@@ -55,7 +55,7 @@ Trình bày liên tục các slide 02–16. Không mở giao diện web hoặc S
 
 **Câu chuyển ý:**
 
-> “Sau khi hiểu bài toán và giải pháp, chúng ta sẽ cùng xem sơ đồ ER và các ký hiệu trước khi đi vào chi tiết.”
+> “Sau khi hiểu bài toán và giải pháp, em bắt đầu từ sơ đồ ER và các ký hiệu trước khi đi vào chi tiết.”
 
 ## 2. Giải thích ký hiệu ER rồi đi vào chi tiết sơ đồ (2–6 phút)
 
@@ -63,13 +63,13 @@ Trình bày liên tục các slide 02–16. Không mở giao diện web hoặc S
 
 **Lời nói chi tiết:**
 
-> “Trước khi đi vào chi tiết, chúng ta sẽ xem các ký hiệu trước: hình chữ nhật là thực thể, oval là thuộc tính và hình thoi là mối liên kết.”
+> “Trước khi đi vào chi tiết, chúng ta hãy cùng nhìn ba ký hiệu cơ bản: hình chữ nhật là thực thể, oval là thuộc tính và hình thoi là mối liên kết.”
 
-> “Sơ đồ có tám thực thể và bảy mối liên kết. Chúng ta sẽ xem tổng quan trước, rồi giải thích từng ký hiệu.”
+> “Sơ đồ có tám thực thể và bảy mối liên kết. Em xem tổng quan trước, sau đó giải thích từng ký hiệu.”
 
 **Câu chuyển ý:**
 
-> “Chúng ta sẽ giải thích kỹ hơn các ký hiệu này trước khi đi vào chi tiết các thực thể và mối liên hệ.”
+> “Sau phần tổng quan, em giải thích kỹ hơn các ký hiệu trước khi đi vào chi tiết các thực thể và mối liên hệ.”
 
 **SLIDE 04 — Quy ước trên sơ đồ ER**
 
@@ -83,7 +83,7 @@ Trình bày liên tục các slide 02–16. Không mở giao diện web hoặc S
 
 **Câu chuyển ý:**
 
-> “Bây giờ, sau khi đã nắm các ký hiệu, chúng ta sẽ xem chi tiết các thực thể của hệ thống.”
+> “Bây giờ, sau khi đã nắm các ký hiệu, em xem chi tiết các thực thể của hệ thống.”
 
 **SLIDE 05 — Các thực thể của hệ thống**
 
@@ -95,7 +95,7 @@ Trình bày liên tục các slide 02–16. Không mở giao diện web hoặc S
 
 **Câu chuyển ý:**
 
-> “Tiếp theo, chúng ta sẽ xem các thực thể được nối với nhau như thế nào.”
+> “Bên cạnh các thực thể, em xem các mối liên kết giữa chúng.”
 
 **SLIDE 06 — Bản số và các mối liên kết**
 
@@ -107,7 +107,7 @@ Trình bày liên tục các slide 02–16. Không mở giao diện web hoặc S
 
 **Câu chuyển ý:**
 
-> “Từ đây, chúng ta sẽ xem hai thuộc tính đặc biệt cần chuyển đổi.”
+> “Từ đây, em xem hai thuộc tính đặc biệt cần chuyển đổi.”
 
 **SLIDE 07 — Thuộc tính đặc biệt và thuộc tính mối liên kết**
 
@@ -119,7 +119,7 @@ Trình bày liên tục các slide 02–16. Không mở giao diện web hoặc S
 
 **Câu chuyển ý:**
 
-> “Bây giờ, sau khi đã hiểu ký hiệu, thực thể, mối liên hệ và thuộc tính đặc biệt, chúng ta sẽ cùng lấy phòng P101 làm ví dụ để xem ER biến thành dữ liệu trong các bảng.”
+> “Bây giờ, em đã hiểu ký hiệu, thực thể, mối liên hệ và thuộc tính đặc biệt. Em lấy phòng P101 làm ví dụ để xem ER biến thành dữ liệu trong các bảng.”
 
 ## 3. Ví dụ P101: từ ER đến bảng và khóa (6–9 phút)
 
@@ -137,7 +137,7 @@ Trình bày liên tục các slide 02–16. Không mở giao diện web hoặc S
 
 **Câu chuyển ý:**
 
-> “Tiếp theo, chúng ta sẽ xem hợp đồng HDT-101 được nối với phòng P101 bằng khóa ngoại.”
+> “Tiếp theo, em xem hợp đồng HDT-101 được nối với phòng P101 bằng khóa ngoại.”
 
 **SLIDE 09 — Phòng P101: hợp đồng và khóa ngoại**
 
@@ -153,7 +153,7 @@ Trình bày liên tục các slide 02–16. Không mở giao diện web hoặc S
 
 **Câu chuyển ý:**
 
-> “Hai ví dụ này giúp chúng ta phân biệt khóa chính và khóa ngoại.”
+> “Hai ví dụ này giúp em phân biệt khóa chính và khóa ngoại.”
 
 **SLIDE 10 — Khóa chính và khóa ngoại**
 
@@ -175,11 +175,11 @@ Trình bày liên tục các slide 02–16. Không mở giao diện web hoặc S
 
 > “Nếu hợp đồng không có phòng thật, liên kết sẽ mất ý nghĩa. Khóa ngoại giữ HDT-101 trỏ tới P101 có thật, giúp dữ liệu giữa các bảng có điểm tham chiếu đúng.”
 
-> “Đến đây, chúng ta đã đi qua ER, bảng và khóa. Tiếp theo, chúng ta sẽ xem SQL, sơ đồ web và báo cáo trước khi demo.”
+> “Đến đây, em đã đi qua ER, bảng và khóa. Tiếp theo, em xem SQL, sơ đồ web và báo cáo trước khi demo.”
 
 **Câu chuyển ý:**
 
-> “Chúng ta sẽ trình bày liên tục các sơ đồ này, rồi mới mở phần thao tác thật.”
+> “Em trình bày liên tục các sơ đồ này, rồi mới mở phần thao tác thật.”
 
 ## 4. Sơ đồ SQL, web và báo cáo (10–11 phút)
 
@@ -205,7 +205,7 @@ ORDER BY k.ho_ten;
 
 **Câu chuyển ý:**
 
-> “Sau SQL, chúng ta sẽ xem luồng dữ liệu trên web và Supabase.”
+> “Sau SQL, em xem luồng dữ liệu trên web và Supabase.”
 
 **SLIDE 13 — Web: đăng nhập và đọc dữ liệu**
 
@@ -213,7 +213,7 @@ ORDER BY k.ho_ten;
 
 > “Đây là sơ đồ ứng dụng: người dùng đăng nhập, web đọc dữ liệu từ Supabase và PostgreSQL rồi hiển thị. Web là nơi thao tác; Supabase là nơi lưu dữ liệu.”
 
-> “Chúng ta chưa mở web ở phần này. Khi demo, chúng ta sẽ đọc dữ liệu, thao tác nếu được phép và đọc lại kết quả.”
+> “Em chưa mở web ở phần này. Khi demo, em đọc dữ liệu, thao tác nếu được phép và đọc lại kết quả.”
 
 **Câu chuyển ý:**
 
@@ -225,11 +225,11 @@ ORDER BY k.ho_ten;
 
 > “Đây là sơ đồ dự kiến khi sửa phòng: giao diện gửi yêu cầu, Supabase lưu vào `phongtro`, rồi dữ liệu được đọc lại.”
 
-> “Ảnh P101 đã cung cấp cho thấy giá đang hiển thị là 3.000.000 đồng. Nếu thao tác tương tác đổi sang 3.500.000 đồng, chúng ta chỉ nói đã cập nhật sau khi lưu và đọc lại thành công.”
+> “Ảnh P101 đã cung cấp cho thấy giá đang hiển thị là 3.000.000 đồng. Nếu thao tác tương tác đổi sang 3.500.000 đồng, em chỉ nói đã cập nhật sau khi lưu và đọc lại thành công.”
 
 **Câu chuyển ý:**
 
-> “Cuối phần sơ đồ, chúng ta sẽ xem SQL có thể tạo ra thông tin quản lý nào.”
+> “Cuối phần sơ đồ, em xem SQL có thể tạo ra thông tin quản lý nào.”
 
 **SLIDE 15 — Report C1: tỉ lệ lấp đầy phòng**
 
@@ -251,11 +251,11 @@ FROM phongtro;
 
 > “Câu C1 đếm tổng phòng và từng trạng thái, rồi tính tỉ lệ lấp đầy. Theo ảnh kết quả đã cung cấp: 6 phòng, 3 đang thuê, 3 trống, 0 bảo trì; tỉ lệ 50%.”
 
-> “Đây là kết quả trên ảnh SQL Editor. Nếu chúng ta chạy lại, chúng ta sẽ đọc đúng kết quả mới và nói rõ nguồn dữ liệu.”
+> “Đây là kết quả trên ảnh SQL Editor. Nếu em chạy lại, em đọc đúng kết quả mới và nói rõ nguồn dữ liệu.”
 
 **Câu chuyển ý:**
 
-> “Từ cùng dữ liệu, chúng ta còn có thể tạo các báo cáo khác để phục vụ quản lý.”
+> “Từ cùng dữ liệu, em còn có thể tạo các báo cáo khác để phục vụ quản lý.”
 
 **SLIDE 16 — Ý nghĩa report và các report khác**
 
@@ -263,11 +263,11 @@ FROM phongtro;
 
 > “Từ dữ liệu, báo cáo có thể cho doanh thu, thu chi, công nợ hoặc bảo trì. Các báo cáo phải được tính từ dữ liệu, không nhập số tay.”
 
-> “Chúng ta dùng C1 để đối chiếu sau khi xem web và Supabase. Nếu cùng nguồn dữ liệu, chúng ta mới nói hai nơi khớp; ảnh SQL Editor chưa chứng minh phần web khớp.”
+> “Em dùng C1 để đối chiếu sau khi xem web và Supabase. Nếu cùng nguồn dữ liệu, em mới nói hai nơi khớp; ảnh SQL Editor chưa chứng minh phần web khớp.”
 
 **Câu chuyển ý:**
 
-> “Đến đây, chúng ta đã xem hết lý thuyết và sơ đồ. Bây giờ, chúng ta sẽ chuyển sang phần demo theo đúng một luồng: SQL đọc dữ liệu, web–Supabase, rồi đối chiếu báo cáo.”
+> “Đến đây, em đã xem hết lý thuyết và sơ đồ. Bây giờ, em chuyển sang demo theo đúng một luồng: SQL đọc dữ liệu, web–Supabase, rồi đối chiếu báo cáo.”
 
 ---
 
@@ -291,17 +291,17 @@ Mở đúng một luồng: **SQL đọc dữ liệu → web/Supabase → báo c�
 
 **Lời nói trước khi chạy:**
 
-> “Chúng ta sẽ mở SQL Editor, chạy đúng câu đọc B3 và chỉ đọc dữ liệu, không thay đổi dữ liệu.”
+> “Em mở SQL Editor và chạy đúng câu đọc B3; em chỉ đọc dữ liệu, không thay đổi dữ liệu.”
 
 **Lời nói khi đọc kết quả:**
 
-> “Chúng ta sẽ đối chiếu họ tên, hợp đồng, phòng và vai trò trên đúng dòng kết quả. Nếu rỗng, chúng ta sẽ nói rõ dữ liệu chưa có dòng phù hợp.”
+> “Sau khi chạy, em đối chiếu họ tên, hợp đồng, phòng và vai trò trên đúng dòng kết quả. Nếu rỗng, em nói rõ dữ liệu chưa có dòng phù hợp.”
 
 **Nếu dùng ảnh thay vì chạy lại:** nói rõ “đây là ảnh kết quả đã cung cấp”, không nói mình vừa chạy truy vấn.
 
 **Câu chuyển ý:**
 
-> “Sau SQL, chúng ta sẽ mở giao diện để xem dữ liệu được hiển thị như thế nào.”
+> “Sau SQL, em mở giao diện để xem dữ liệu được hiển thị như thế nào.”
 
 ## 6. Web và Supabase: xem phòng rồi thử thao tác (12–13 phút)
 
@@ -316,23 +316,23 @@ Mở đúng một luồng: **SQL đọc dữ liệu → web/Supabase → báo c�
 
 **Lời nói khi mở form:**
 
-> “Chúng ta sẽ mở P101 để xem thông tin phòng và tiện nghi. Theo hai ảnh đã cung cấp, giá đang hiển thị là 3.000.000 đồng; các tiện nghi được chọn gồm Máy lạnh, Bình nóng lạnh và Wifi.”
+> “Em mở P101 để xem thông tin phòng và tiện nghi. Theo hai ảnh đã cung cấp, giá đang hiển thị là 3.000.000 đồng; các tiện nghi được chọn gồm Máy lạnh, Bình nóng lạnh và Wifi.”
 
 **Lời nói trước khi sửa giá:**
 
-> “Chúng ta sẽ thử đổi giá từ 3.000.000 lên 3.500.000 đồng nếu môi trường demo được phép. Chúng ta sẽ đọc lại sau khi lưu.”
+> “Nếu môi trường demo được phép, em thử đổi giá từ 3.000.000 lên 3.500.000 đồng, rồi đọc lại sau khi lưu.”
 
 **Lời nói sau khi đọc lại thành công:**
 
-> “Sau khi lưu và đọc lại, chúng ta sẽ thấy giá mới hiển thị đúng; lúc đó chúng ta mới nói dữ liệu đã được cập nhật.”
+> “Sau khi lưu và đọc lại, nếu thấy giá mới hiển thị đúng, em mới nói dữ liệu đã được cập nhật.”
 
 **Lời nói nếu chưa chạy hoặc có lỗi:**
 
-> “Hiện chúng ta chỉ xác nhận giá 3.000.000 đồng trên ảnh đã cung cấp. Chúng ta chưa khẳng định đã cập nhật Supabase vì chưa có kết quả đọc lại.”
+> “Hiện em chỉ xác nhận giá 3.000.000 đồng trên ảnh đã cung cấp. Vì chưa có kết quả đọc lại, em chưa khẳng định đã cập nhật Supabase.”
 
 **Câu chuyển ý:**
 
-> “Web là nơi thao tác, Supabase là nơi lưu dữ liệu. Tiếp theo, chúng ta sẽ đối chiếu báo cáo.”
+> “Web là nơi thao tác, Supabase là nơi lưu dữ liệu. Tiếp theo, em đối chiếu báo cáo.”
 
 ## 7. Báo cáo C1 và đối chiếu (13–14 phút)
 
@@ -343,7 +343,7 @@ Mở đúng một luồng: **SQL đọc dữ liệu → web/Supabase → báo c�
 
 **Lời nói trước khi chạy:**
 
-> “Chúng ta sẽ chạy câu C1 để tính tỉ lệ lấp đầy từ dữ liệu phòng.”
+> “Em chạy câu C1 để tính tỉ lệ lấp đầy từ dữ liệu phòng.”
 
 **Lời nói khi đọc kết quả theo ảnh:**
 
@@ -351,15 +351,15 @@ Mở đúng một luồng: **SQL đọc dữ liệu → web/Supabase → báo c�
 
 **Lời nói nếu chạy lại:**
 
-> “Nếu kết quả chạy lại khác, chúng ta sẽ đọc đúng kết quả mới và nói rõ nguồn dữ liệu.”
+> “Nếu kết quả chạy lại khác, em đọc đúng kết quả mới và nói rõ nguồn dữ liệu.”
 
 **Lời nói khi đối chiếu web:**
 
-> “Nếu web và SQL cùng nguồn, chúng ta sẽ đối chiếu trang Tổng quan; nếu chưa đối chiếu, chúng ta không khẳng định hai nơi khớp.”
+> “Nếu web và SQL cùng nguồn, em đối chiếu trang Tổng quan; nếu chưa đối chiếu, em không khẳng định hai nơi khớp.”
 
 **Câu chuyển ý:**
 
-> “SQL giúp đọc và thống kê; web và Supabase giúp nhìn thấy và thao tác dữ liệu. Chúng ta sẽ chốt lại cả mạch.”
+> “SQL giúp đọc và thống kê; web và Supabase giúp nhìn thấy và thao tác dữ liệu. Em chốt lại cả mạch.”
 
 ---
 
@@ -405,7 +405,7 @@ Dành khoảng năm phút hỏi đáp để tổng thời lượng khoảng hai 
 
 **Kết quả C1 lấy từ đâu?**
 
-> “Theo ảnh SQL Editor đã cung cấp: 6 phòng, 3 đang thuê, 3 trống, 0 bảo trì và tỉ lệ 50%. Nếu chạy lại, chúng ta sẽ đọc đúng kết quả mới.”
+> “Theo ảnh SQL Editor đã cung cấp: 6 phòng, 3 đang thuê, 3 trống, 0 bảo trì và tỉ lệ 50%. Nếu chạy lại, em đọc đúng kết quả mới.”
 
 **Web kết nối với cơ sở dữ liệu bằng cách nào?**
 
@@ -417,7 +417,7 @@ Dành khoảng năm phút hỏi đáp để tổng thời lượng khoảng hai 
 
 **Nếu thầy hỏi về việc đổi giá P101:**
 
-> “Ảnh P101 hiện cho thấy giá 3.000.000 đồng. Nếu chưa có ảnh đọc lại sau khi sửa, chúng ta chỉ nói giá đang hiển thị, chưa khẳng định đã cập nhật Supabase.”
+> “Ảnh P101 hiện cho thấy giá 3.000.000 đồng. Nếu chưa có ảnh đọc lại sau khi sửa, em chỉ nói giá đang hiển thị, chưa khẳng định đã cập nhật Supabase.”
 
 **Nếu cần nêu phân công:**
 
