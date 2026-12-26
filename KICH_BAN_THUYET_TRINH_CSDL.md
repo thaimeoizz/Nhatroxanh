@@ -20,7 +20,7 @@
 2. **Trình chiếu sơ đồ trước, demo sau:** trình bày liên tục các slide 02–16. Sau khi hết sơ đồ và câu lệnh minh họa, mới chuyển sang phần demo; trong lúc demo không xen kẽ các slide này với thao tác thật.
 3. **Mỗi bước có ba phần:** nhìn thấy gì trên màn hình, giải thích ý nghĩa và đối chiếu với một chỗ tương ứng. Không chỉ đọc tên bảng hoặc câu SQL.
 4. **UQ chỉ nằm ở phần đọc sơ đồ ER:** giữ `(UQ)` trên ảnh ER và giải thích ký hiệu ở slide 04; phần sau tập trung vào ứng dụng, không đi sâu các ràng buộc kỹ thuật.
-5. **Không bịa bằng chứng:** giá đổi phòng là kịch bản minh họa. Chỉ nói dữ liệu đã được lưu hoặc hai nơi khớp nhau khi đã thực sự chạy và đọc lại. Nếu chưa chạy, dùng ảnh hoặc số liệu được ghi rõ là mẫu.
+5. **Không bịa bằng chứng:** dùng đúng dữ liệu trong ảnh đã cung cấp và ghi rõ nguồn. Chỉ nói dữ liệu đã được lưu hoặc hai nơi khớp nhau khi đã thực sự chạy và đọc lại; nếu chưa có bằng chứng đọc lại, chỉ nêu giá đang hiển thị trong ảnh.
 6. **Nói tự nhiên, không đọc slide:** mỗi slide có một ý chính nhưng lời nói được viết thành đoạn đủ ý; sau câu chuyển ý mới chuyển slide hoặc mở đúng màn hình cần xem.
 
 ---
@@ -127,13 +127,13 @@ Trình bày liên tục các slide 02–16. Không mở giao diện web hoặc S
 
 **SLIDE 08 — Phòng P101: thông tin và tiện nghi**
 
-**Dữ liệu mẫu trong mã nguồn, không phải kết quả truy vấn Supabase:** P101 / Phòng 101; giá 3.000.000 đồng/tháng; tầng 1; diện tích 25 m²; trạng thái Đang thuê. Tiện nghi trong dữ liệu mẫu gồm Máy lạnh, Tủ lạnh, Gác lửng, Bình nóng lạnh và Wifi.
+**Dữ liệu theo ảnh P101 đã cung cấp:** P101 / Phòng 101; giá đang hiển thị 3.000.000 đồng/tháng; tầng 1; diện tích 25 m²; trạng thái Đang thuê. Các tiện nghi được chọn trong ảnh: Máy lạnh, Bình nóng lạnh và Wifi. Ảnh là bằng chứng giao diện tại thời điểm chụp; mình chưa tự chạy lại Supabase.
 
 **Lời nói chi tiết:**
 
-> “Em lấy phòng P101 làm ví dụ. Thông tin phòng được gom về một dòng trong `phongtro`: mã P101, tên Phòng 101, giá thuê, tầng, diện tích và trạng thái. `ma_phong = P101` là khóa chính.”
+> “Theo ảnh P101 đã cung cấp, phòng có giá 3.000.000 đồng/tháng, tầng 1, diện tích 25 m² và đang được thuê. Thông tin phòng được gom về một dòng trong `phongtro`; `ma_phong = P101` là khóa chính.”
 
-> “Tiện nghi được tách thành các dòng riêng trong `tiennghiphong`, cùng `ma_phong` để biết thuộc phòng nào. Một phòng có nhiều tiện nghi nên không nhét tất cả vào một cột.”
+> “Ảnh cho thấy các tiện nghi được chọn gồm Máy lạnh, Bình nóng lạnh và Wifi. Khi chuyển thành bảng, mỗi tiện nghi được lưu thành một dòng riêng trong `tiennghiphong`, cùng `ma_phong` để biết thuộc phòng nào.”
 
 **Câu chuyển ý:**
 
@@ -225,7 +225,7 @@ ORDER BY k.ho_ten;
 
 > “Đây là sơ đồ dự kiến khi sửa phòng: giao diện gửi yêu cầu, Supabase lưu vào `phongtro`, rồi dữ liệu được đọc lại.”
 
-> “Với P101, giá mẫu 3.000.000 đồng và giá dự kiến 3.500.000 đồng chỉ là minh họa; sơ đồ này chưa chứng minh đã cập nhật Supabase.”
+> “Ảnh P101 đã cung cấp cho thấy giá đang hiển thị là 3.000.000 đồng. Nếu thao tác tương tác đổi sang 3.500.000 đồng, em chỉ nói đã cập nhật sau khi lưu và đọc lại thành công.”
 
 **Câu chuyển ý:**
 
@@ -245,13 +245,13 @@ SELECT COUNT(*) AS tong_phong,
 FROM phongtro;
 ```
 
-**Dữ liệu mẫu trong dự án, không phải kết quả Supabase thật:** `tong_phong = 20`, `dang_thue = 16`, `trong = 4`, `bao_tri = 0`, `ty_le_lap_day_pct = 80.00`.
+**Kết quả trong ảnh report.png do bạn cung cấp:** `tong_phong = 6`, `dang_thue = 3`, `trong = 3`, `bao_tri = 0`, `ty_le_lap_day_pct = 50.00`. Đây là kết quả trên ảnh SQL Editor; mình chưa tự chạy lại truy vấn.
 
 **Lời nói chi tiết:**
 
-> “Câu C1 đếm tổng phòng và từng trạng thái, rồi tính tỉ lệ lấp đầy. Với dữ liệu mẫu: 20 phòng, 16 đang thuê, 4 trống, 0 bảo trì; tỉ lệ 80%.”
+> “Câu C1 đếm tổng phòng và từng trạng thái, rồi tính tỉ lệ lấp đầy. Theo ảnh kết quả đã cung cấp: 6 phòng, 3 đang thuê, 3 trống, 0 bảo trì; tỉ lệ 50%.”
 
-> “Đây là dữ liệu mẫu. Khi chạy dữ liệu thật, em đọc đúng kết quả và nói rõ dữ liệu nào.”
+> “Đây là kết quả trên ảnh SQL Editor. Nếu em chạy lại, em đọc đúng kết quả mới và nói rõ nguồn dữ liệu.”
 
 **Câu chuyển ý:**
 
@@ -263,7 +263,7 @@ FROM phongtro;
 
 > “Từ dữ liệu, báo cáo có thể cho doanh thu, thu chi, công nợ hoặc bảo trì. Các báo cáo phải được tính từ dữ liệu, không nhập số tay.”
 
-> “Em dùng C1 để đối chiếu sau khi xem web và Supabase. Nếu cùng nguồn dữ liệu, em mới nói hai nơi khớp; nếu dùng dữ liệu mẫu, em nói rõ là minh họa.”
+> “Em dùng C1 để đối chiếu sau khi xem web và Supabase. Nếu cùng nguồn dữ liệu, em mới nói hai nơi khớp; ảnh SQL Editor chưa chứng minh phần web khớp.”
 
 **Câu chuyển ý:**
 
@@ -278,22 +278,26 @@ Mở đúng một luồng: **SQL đọc dữ liệu → web/Supabase → báo c�
 **Chuẩn bị trước khi demo:**
 
 - Chỉ chạy câu `SELECT` nếu được phép và đã chạy thử; không chạy câu thay đổi dữ liệu và không chạy toàn bộ file cấu trúc database.
-- Xác định nguồn dữ liệu: dữ liệu thật trên Supabase hoặc dữ liệu mẫu. Nếu dùng dữ liệu mẫu hoặc ảnh dự phòng, phải nói rõ là minh họa.
+- Ưu tiên dữ liệu thật theo ảnh đã cung cấp. Nếu chạy lại và kết quả khác, đọc đúng kết quả mới; nếu dùng ảnh dự phòng, ghi rõ nguồn và không khẳng định đã chạy.
 - Nếu môi trường chưa sẵn sàng hoặc thao tác không ổn định, chuyển sang ảnh minh họa trong vòng 30 giây và tiếp tục theo mạch, không quay lại lý thuyết.
 
 ## 5. SQL đọc dữ liệu (11–12 phút)
 
-**Thao tác:** mở đúng câu B3 đã giới thiệu ở slide 12 nếu được phép. Nếu dữ liệu demo có P101 và HDT-101, chọn đúng dòng đó; nếu không, chọn một dòng có sẵn và nói rõ đang đối chiếu dữ liệu nào.
+**Thao tác tương tác — chỉ thực hiện nếu được phép:**
+1. Mở Supabase SQL Editor và chọn đúng câu B3 đã giới thiệu ở slide 12.
+2. Bấm Run một lần; chỉ chạy câu đọc, không thay đổi dữ liệu.
+3. Đọc kết quả và chọn dòng P101/HDT-101 nếu có; nếu không, chọn một dòng có sẵn và nói rõ đang đối chiếu dữ liệu nào.
+4. Nếu cần đối chiếu web, mở màn hình Khách thuê chỉ khi web và SQL cùng nguồn dữ liệu.
 
 **Lời nói trước khi chạy:**
 
-> “Em chạy một câu đọc để xem dữ liệu được nối như thế nào. Em chỉ đọc, không thay đổi dữ liệu.”
+> “Em mở SQL Editor, chạy đúng câu đọc B3 và chỉ đọc dữ liệu, không thay đổi dữ liệu.”
 
-**Lời nói sau khi chạy:**
+**Lời nói khi đọc kết quả:**
 
 > “Em đối chiếu họ tên, hợp đồng, phòng và vai trò trên đúng dòng kết quả. Nếu rỗng, em nói rõ dữ liệu chưa có dòng phù hợp.”
 
-**Nếu dùng dữ liệu mẫu:** nói rõ “đây là dữ liệu minh họa”, không nói kết quả này đã được chạy trên Supabase.
+**Nếu dùng ảnh thay vì chạy lại:** nói rõ “đây là ảnh kết quả đã cung cấp”, không nói mình vừa chạy truy vấn.
 
 **Câu chuyển ý:**
 
@@ -303,21 +307,28 @@ Mở đúng một luồng: **SQL đọc dữ liệu → web/Supabase → báo c�
 
 **SLIDE 13–14 đã được trình chiếu trước phần demo; không mở lại hai slide này khi thao tác.**
 
-**Thao tác nếu môi trường thật đã sẵn sàng:** mở màn hình Phòng trọ, tìm P101 và đọc đúng giá đang hiển thị. Chỉ thử sửa giá khi được phép và đã chuẩn bị môi trường demo.
+**Thao tác tương tác — chỉ thực hiện nếu được phép:**
+1. Mở màn hình Phòng trọ, tìm P101 và mở form chỉnh sửa.
+2. Đọc giá đang hiển thị và ghi lại giá trước khi sửa; theo ảnh P101 đã cung cấp là 3.000.000 đồng.
+3. Nếu được phép đổi giá, nhập 3.500.000 đồng, bấm lưu và chờ thông báo hoàn tất.
+4. Mở lại P101 hoặc tải lại trang để đọc lại giá. Chỉ khẳng định cập nhật khi thấy giá mới.
+5. Nếu có lỗi hoặc chưa có ảnh đọc lại, dừng ở giá đang hiển thị và dùng ảnh đã cung cấp; không khẳng định đã lưu.
 
-**Lời nói khi xem dữ liệu:**
+**Lời nói khi mở form:**
 
-> “Trên giao diện, em tìm P101. Dữ liệu mẫu có giá 3.000.000 đồng; nếu màn hình thật khác, em đọc đúng giá đang thấy. Web là nơi thao tác, Supabase là nơi lưu dữ liệu.”
+> “Em mở P101 để xem thông tin phòng và tiện nghi. Theo hai ảnh đã cung cấp, giá đang hiển thị là 3.000.000 đồng; các tiện nghi được chọn gồm Máy lạnh, Bình nóng lạnh và Wifi.”
 
-**Kịch bản sửa giá chỉ dùng khi đã được phép:** ghi lại giá ban đầu, đổi từ 3.000.000 lên 3.500.000 đồng, lưu rồi mở lại để đọc lại. Giá 3.000.000 → 3.500.000 chỉ là minh họa, chưa được chạy trên Supabase thật trong lượt này.
+**Lời nói trước khi sửa giá:**
+
+> “Em sẽ thử đổi giá từ 3.000.000 lên 3.500.000 đồng nếu môi trường demo được phép. Em sẽ đọc lại sau khi lưu.”
+
+**Lời nói sau khi đọc lại thành công:**
+
+> “Sau khi lưu và đọc lại, em thấy giá mới hiển thị đúng; lúc đó em mới nói dữ liệu đã được cập nhật.”
 
 **Lời nói nếu chưa chạy hoặc có lỗi:**
 
-> “Đây chỉ là kịch bản minh họa từ web đến Supabase. Vì chưa chạy và đọc lại, em chưa khẳng định dữ liệu đã được cập nhật.”
-
-**Lời nói chỉ sau khi đã chạy thành công và đọc lại:**
-
-> “Sau khi lưu và đọc lại, em thấy giá mới hiển thị đúng; lúc đó em mới nói dữ liệu đã được cập nhật.”
+> “Hiện em chỉ xác nhận giá 3.000.000 đồng trên ảnh đã cung cấp. Em chưa khẳng định đã cập nhật Supabase vì chưa có kết quả đọc lại.”
 
 **Câu chuyển ý:**
 
@@ -325,15 +336,26 @@ Mở đúng một luồng: **SQL đọc dữ liệu → web/Supabase → báo c�
 
 ## 7. Báo cáo C1 và đối chiếu (13–14 phút)
 
-**Thao tác:** chỉ chạy câu C1 nếu được phép. Nếu web và SQL cùng nguồn dữ liệu, mở trang Tổng quan để so sánh tổng phòng, số đang thuê và tỉ lệ lấp đầy.
+**Thao tác tương tác — chỉ thực hiện nếu được phép:**
+1. Mở SQL Editor, chọn câu C1 đã giới thiệu ở slide 15 và bấm Run.
+2. Đọc kết quả; theo ảnh report.png đã cung cấp là 6 tổng phòng, 3 đang thuê, 3 trống, 0 bảo trì và tỉ lệ 50.00%.
+3. Nếu web và SQL cùng nguồn dữ liệu, mở trang Tổng quan để đối chiếu; nếu không, chỉ nêu kết quả SQL trên ảnh.
 
-**Lời nói khi dùng dữ liệu mẫu:**
+**Lời nói trước khi chạy:**
 
-> “Với dữ liệu mẫu, C1 cho 20 phòng, 16 đang thuê, 4 trống, 0 bảo trì và tỉ lệ 80%. Đây không phải kết quả Supabase thật.”
+> “Em chạy câu C1 để tính tỉ lệ lấp đầy từ dữ liệu phòng.”
 
-**Lời nói khi chạy dữ liệu thật:**
+**Lời nói khi đọc kết quả theo ảnh:**
 
-> “Nếu chạy dữ liệu thật, em đọc đúng kết quả và đối chiếu Tổng quan khi hai nơi cùng nguồn. Nếu chưa đọc lại, em không khẳng định hai nơi khớp.”
+> “Theo ảnh kết quả đã cung cấp, C1 cho 6 phòng, 3 đang thuê, 3 trống, 0 bảo trì và tỉ lệ 50%.”
+
+**Lời nói nếu chạy lại:**
+
+> “Nếu kết quả chạy lại khác, em đọc đúng kết quả mới và nói rõ nguồn dữ liệu.”
+
+**Lời nói khi đối chiếu web:**
+
+> “Nếu web và SQL cùng nguồn, em đối chiếu trang Tổng quan; nếu chưa đối chiếu, em không khẳng định hai nơi khớp.”
 
 **Câu chuyển ý:**
 
@@ -381,6 +403,10 @@ Dành khoảng năm phút hỏi đáp để tổng thời lượng khoảng hai 
 
 > “VIEW lưu một câu truy vấn để dùng lại. Report là kết quả có ý nghĩa nghiệp vụ, ví dụ doanh thu theo tháng, tỉ lệ lấp đầy phòng hoặc thu chi theo loại phiếu.”
 
+**Kết quả C1 lấy từ đâu?**
+
+> “Theo ảnh SQL Editor đã cung cấp: 6 phòng, 3 đang thuê, 3 trống, 0 bảo trì và tỉ lệ 50%. Nếu chạy lại, em đọc đúng kết quả mới.”
+
 **Web kết nối với cơ sở dữ liệu bằng cách nào?**
 
 > “Web dùng thư viện kết nối Supabase để đọc và gửi dữ liệu; PostgreSQL trên Supabase là nơi lưu dữ liệu nghiệp vụ. Giao diện chỉ hiển thị và gửi thao tác của người dùng.”
@@ -391,7 +417,7 @@ Dành khoảng năm phút hỏi đáp để tổng thời lượng khoảng hai 
 
 **Nếu thầy hỏi về việc đổi giá P101:**
 
-> “Đó là kịch bản minh họa để giải thích luồng thao tác. Nếu nhóm em chưa chạy trên Supabase thật, em sẽ dùng ảnh hoặc số liệu minh họa và nói rõ chưa xác nhận kết quả thật.”
+> “Ảnh P101 hiện cho thấy giá 3.000.000 đồng. Nếu chưa có ảnh đọc lại sau khi sửa, em chỉ nói giá đang hiển thị, chưa khẳng định đã cập nhật Supabase.”
 
 **Nếu cần nêu phân công:**
 
@@ -403,8 +429,9 @@ Dành khoảng năm phút hỏi đáp để tổng thời lượng khoảng hai 
 
 - [ ] Chạy thử toàn bộ kịch bản một lần, đúng thứ tự slide 01–18; ghi lại thời gian từng phần.
 - [ ] Giữ phần trình chiếu sơ đồ trước phần demo; khi demo không quay lại slide 12–16 hoặc xen kẽ thao tác thật với slide.
+- [ ] Mỗi bước SQL, web và báo cáo đều có chú thích “Thao tác tương tác” kèm lời nói trước, khi đọc kết quả và sau thao tác.
 - [ ] Mở web và Supabase trước khi thuyết trình chỉ nếu được phép; kiểm tra đăng nhập, mạng và màn hình phòng; không ghi tài khoản hoặc khóa vào kịch bản.
-- [ ] Chuẩn bị ảnh màn hình Phòng trọ P101, ảnh trước/sau nếu có thao tác thật, ảnh kết quả SQL C1 và ảnh Tổng quan. Ghi nhãn “ảnh minh họa” hoặc “dữ liệu mẫu” nếu chưa xác nhận dữ liệu thật.
+- [ ] Chuẩn bị ảnh màn hình Phòng trọ P101, ảnh trước/sau nếu có thao tác thật, ảnh kết quả SQL C1 và ảnh Tổng quan. Che thông tin cá nhân trong ảnh P101 trước khi trình chiếu hoặc chia sẻ; ghi rõ nguồn từng ảnh.
 - [ ] Nếu demo thật không ổn định, chuyển sang ảnh hoặc số liệu minh họa trong vòng 30 giây và tiếp tục theo mạch, không quay lại lý thuyết.
 - [ ] Chỉ nói “đã lưu”, “đã khớp” hoặc “đã cập nhật” sau khi đã thực sự chạy và đọc lại kết quả.
-- [ ] Giữ báo cáo C1 ở dạng dữ liệu mẫu với các giá trị đã nêu; không trình bày như kết quả database thật khi chưa chạy.
+- [ ] Ghi rõ nguồn kết quả C1 theo ảnh report.png; nếu chạy lại, cập nhật theo kết quả mới và không khẳng định web khớp khi chưa đối chiếu.
