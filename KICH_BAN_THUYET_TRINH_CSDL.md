@@ -111,17 +111,17 @@ Nếu trễ giờ: rút chi tiết thuộc tính ở slide 05, bỏ đoạn ràn
 
 ## SLIDE 05 — Các thực thể của hệ thống
 
-**Neo ý:** phòng · khách–hợp đồng · tiền · vận hành
+**Neo ý:** giao dịch thuê · tài chính · vận hành
 
 **Lời nói gợi ý:**
 
-> “Tám thực thể được xác định từ quy trình thuê phòng và gồm bốn nhóm nghiệp vụ.”
+> “Tám thực thể được chia thành ba nhóm nghiệp vụ.”
 >
-> “`PhongTro` gồm mã, tên, giá, tầng, diện tích và trạng thái. `KhachThue` lưu họ tên, số điện thoại, CCCD; `HopDong` lưu số hợp đồng, thời hạn và tiền cọc. Hợp đồng là thỏa thuận xác lập việc sử dụng phòng của khách thuê.”
+> “Nhóm thứ nhất là đối tượng của giao dịch thuê: `PhongTro` là phòng được cho thuê, với giá thuê và trạng thái sử dụng; `KhachThue` là người thuê; `HopDong` ghi thời hạn thuê và tiền cọc.”
 >
-> “`HoaDon` ghi chỉ số điện nước, kỳ tháng, tổng tiền và trạng thái thu. `DichVu` là danh mục dịch vụ với đơn giá và cách tính; `PhieuThuChi` ghi các khoản thu, chi và cọc đã phát sinh.”
+> “Nhóm thứ hai là tài chính: `HoaDon` ghi tiền phòng, điện nước theo kỳ; `DichVu` là các dịch vụ kèm theo; `PhieuThuChi` ghi nhận số tiền đã thu hoặc đã chi.”
 >
-> “`SuCoBaoTri` lưu sự cố và chi phí; `LichSuGia` lưu lịch sử thay đổi giá. Trên sơ đồ viết `PhongTro`, `KhachThue`…; trong PostgreSQL thường viết thường là `phongtro`, `khachthue`…”
+> “Nhóm thứ ba là vận hành: `SuCoBaoTri` ghi sự cố phát sinh tại phòng và chi phí xử lý; `LichSuGia` lưu lại mỗi lần đơn giá dịch vụ thay đổi.”
 
 **Lời chuyển sang slide 06:**
 
@@ -464,7 +464,7 @@ Không cần thuộc nguyên văn. Chọn ví dụ gần nhất với câu hỏi
 | 02 | ba câu hỏi cuối tháng · sổ sách rời rạc · ER trước |
 | 03 | 8 thực thể · 7 liên kết · dòng nghiệp vụ |
 | 04 | thực thể/thuộc tính/liên kết · bản số · UQ |
-| 05 | phòng · khách–hợp đồng · tiền · vận hành |
+| 05 | giao dịch thuê · tài chính · vận hành |
 | 06 | 1–N · N–M · thu từng phần |
 | 07 | đa trị · dẫn xuất · thuộc tính liên kết |
 | 08 | một dòng phòng · nhiều dòng tiện nghi · khóa ghép |
