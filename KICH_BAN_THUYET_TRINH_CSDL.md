@@ -6,7 +6,7 @@
 
 **Hướng dẫn slide:** Các nhãn `SLIDE 01–18` là chú thích, không đọc khi thuyết trình; mỗi nhãn tương ứng với một slide trong `Trinh_chieu_Nha_Tro_Xanh.pptx`.
 
-**Bản đồ slide:** 01 bìa · 02 mở đầu · 03–07 ER · 08–09 P101 · 10–11 khóa/ràng buộc · 12 SQL · 13–14 web · 15–17 report/kết luận · 18 hỏi đáp.
+**Bản đồ slide:** 01 bìa · 02 mở đầu · 03–11 ER, P101, khóa và ràng buộc · 12 SQL · 13–14 web · 15–17 report/kết luận · 18 hỏi đáp.
 
 **Cách trình bày:** Trình bày hết **Phần A — lý thuyết và sơ đồ** trước. Sau đó mới sang **Phần B — thao tác trực tiếp với SQL, giao diện web và báo cáo**. Không quay lại phần lý thuyết khi đang demo; lời thoại ở từng phần được giữ đủ chi tiết để nói.
 
@@ -32,7 +32,7 @@ Trình bày liên tục các slide 02–11. Không chuyển sang giao diện th�
 
 **Hướng dẫn:** Nói chậm phần dự án và lý do; không đi vào chi tiết giao diện hoặc đọc lại yêu cầu đề bài.
 
-## 2. Sơ đồ ER (2–6 phút)
+## 2. Sơ đồ ER, khóa và ràng buộc (2–10 phút)
 
 **SLIDE 03 — Sơ đồ ER tổng quan**
 
@@ -98,7 +98,7 @@ Trình bày liên tục các slide 02–11. Không chuyển sang giao diện th�
 
 > “Từ sơ đồ ER này, nhóm em sẽ chuyển các thực thể, mối liên kết và thuộc tính đặc biệt thành các bảng quan hệ.”
 
-## 3. Chuyển phòng P101 từ sơ đồ ER sang các bảng (6–8 phút)
+### Chuyển phòng P101 từ sơ đồ ER sang các bảng (6–8 phút)
 
 **SLIDE 08 — Phòng P101: thông tin và tiện nghi**
 
@@ -132,21 +132,25 @@ Trình bày liên tục các slide 02–11. Không chuyển sang giao diện th�
 
 > “Sau khi biết dữ liệu được lưu thành các bảng như thế nào, nhóm em sẽ nói rõ khóa và ràng buộc để dữ liệu giữa các bảng luôn đúng.”
 
-## 4. Khóa và ràng buộc (8–10 phút)
+### Khóa và ràng buộc trong sơ đồ ER (8–10 phút)
+
+> “Ngay trong phần sơ đồ ER, khóa chính dùng để định danh một dòng, khóa ngoại dùng để nối dòng con với dòng cha, còn ràng buộc là quy tắc bắt buộc để dữ liệu đúng và không mâu thuẫn.”
 
 **SLIDE 10 — Khóa chính và khóa ngoại**
 
 **Lời nói chi tiết:**
 
-> “Khóa chính dùng để định danh duy nhất từng dòng trong một bảng. Khóa chính không được để trống và không được trùng. Ví dụ `ma_phong` là khóa chính của bảng `phongtro`, còn `ma_hoa_don` là khóa chính của bảng `hoadon`.”
+> “Khóa chính dùng để định danh duy nhất từng dòng trong một bảng; nó không được để trống và không được trùng. Ví dụ `ma_phong` là khóa chính của bảng `phongtro`: phòng P101 có mã `P101`, còn hợp đồng `HDT-101` phải gắn với đúng phòng này.”
 
-> “Khóa ngoại là cột ở bảng con trỏ tới khóa chính của bảng cha. Nhờ khóa ngoại, hóa đơn phải gắn với một hợp đồng có thật, dịch vụ đã dùng phải tồn tại trong bảng dịch vụ. Điều này giúp giữ toàn vẹn tham chiếu và tránh dữ liệu mồ côi.”
+> “Khóa ngoại là cột ở bảng con trỏ tới khóa chính của bảng cha. Ví dụ `hopdong.ma_phong = P101` cho biết hợp đồng HDT-101 thuộc phòng P101 có thật; tương tự, hóa đơn phải gắn với một hợp đồng có thật và dịch vụ đã dùng phải tồn tại trong bảng dịch vụ. Nhờ vậy, dữ liệu giữa các bảng không bị mồ côi.”
 
 **SLIDE 11 — UNIQUE, CHECK và xóa dữ liệu**
 
-> “`UNIQUE` dùng để ngăn dữ liệu trùng. Ví dụ `ten_phong`, `cccd` và `ten_dich_vu` không được trùng. `UNIQUE(so_hop_dong, ky_thang)` đảm bảo trong một hợp đồng, mỗi kỳ tháng chỉ có một hóa đơn.”
+> “Ràng buộc là quy tắc bắt buộc để dữ liệu đúng; `UNIQUE` ngăn dữ liệu trùng, còn `CHECK` giới hạn các giá trị hợp lệ.”
 
-> “`CHECK` dùng để giới hạn giá trị. Ví dụ giá thuê, tiền cọc và chi phí không được âm; ngày kết thúc phải sau ngày bắt đầu; trạng thái phải thuộc danh sách cho phép. Tuy nhiên, không phải mọi quy tắc nghiệp vụ đều được `CHECK` kiểm tra, nên cần đối chiếu thêm khi cài đặt.”
+> “`UNIQUE` dùng để ngăn dữ liệu trùng. Ví dụ hai phòng không thể cùng dùng một `ten_phong`; `cccd` của khách thuê cũng không được trùng. `UNIQUE(so_hop_dong, ky_thang)` đảm bảo trong hợp đồng HDT-101, mỗi kỳ tháng chỉ có một hóa đơn.”
+
+> “`CHECK` dùng để giới hạn giá trị. Ví dụ khi sửa phòng P101, giá thuê không được âm; ngày kết thúc của hợp đồng phải sau ngày bắt đầu; trạng thái phải thuộc danh sách cho phép. Nếu nhập giá thuê âm cho P101, ràng buộc sẽ chặn dữ liệu đó. Tuy nhiên, không phải mọi quy tắc nghiệp vụ đều được `CHECK` kiểm tra.”
 
 **Nếu thầy hỏi về xóa dữ liệu:**
 
@@ -160,7 +164,7 @@ Trình bày liên tục các slide 02–11. Không chuyển sang giao diện th�
 
 Sau khi đã trình bày hết phần lý thuyết, nhóm em mở SQL Editor, giao diện web và trang Tổng quan để thầy xem. Các bước trong phần này đi theo một mạch, không quay lại Phần A.
 
-## 5. Thao tác trực tiếp với SQL (10–12 phút)
+## 3. Thao tác trực tiếp với SQL (10–12 phút)
 
 **SLIDE 12 — Demo SQL: JOIN**
 
@@ -198,7 +202,7 @@ ORDER BY k.ho_ten;
 
 > “Khi mở màn hình Khách thuê trên giao diện, em sẽ đối chiếu một dòng kết quả với thông tin đang hiển thị: họ tên, số hợp đồng, tên phòng và vai trò phải khớp nhau. Đây là cách kiểm tra dữ liệu bằng một ví dụ cụ thể, không chỉ đọc lý thuyết.”
 
-## 6. Thao tác trực tiếp trên giao diện và Supabase (12–14 phút)
+## 4. Thao tác trực tiếp trên giao diện và Supabase (12–14 phút)
 
 **Trình tự thực hành:** mở trang quản lý → xem danh sách phòng → sửa P101 → bấm Lưu thay đổi → mở lại P101 để kiểm tra. Không quay lại các slide lý thuyết trong khi demo.
 
@@ -264,9 +268,9 @@ GIAO DIỆN QUẢN LÝ
 
 **Ghi chú kỹ thuật nếu thầy hỏi mã nguồn (không đọc):** kết nối nằm ở `src/supabase.ts`; đọc và ghi dữ liệu nằm ở `src/services/supabaseRepository.ts`; luồng giao diện nằm ở `src/context/RentalContext.tsx`.
 
-**Cách giữ thời lượng 12–15 phút:** Bản đủ dùng khoảng 15 phút. Nếu nói 12 phút, chỉ nhắc một báo cáo trong mục 7 và rút gọn các phần mô hình dữ liệu, ví dụ phòng trọ và ràng buộc; vẫn giữ hai chiều “lấy dữ liệu lên” và “gửi dữ liệu xuống” của giao diện.
+**Cách giữ thời lượng 12–15 phút:** Bản đủ dùng khoảng 15 phút. Nếu nói 12 phút, chỉ nhắc một báo cáo trong mục 5 và rút gọn các phần mô hình dữ liệu, ví dụ phòng trọ và ràng buộc; vẫn giữ hai chiều “lấy dữ liệu lên” và “gửi dữ liệu xuống” của giao diện.
 
-## 7. Đối chiếu báo cáo với màn hình Tổng quan và kết luận (14–15 phút)
+## 5. Đối chiếu báo cáo với màn hình Tổng quan và kết luận (14–15 phút)
 
 **SLIDE 15 — Report C1: tỉ lệ lấp đầy phòng**
 
@@ -302,7 +306,7 @@ FROM phongtro;
 
 > “Với dữ liệu mẫu, kết quả là 20 phòng, 16 phòng đang thuê, 4 phòng trống và không có phòng bảo trì; tỉ lệ lấp đầy là 80%. Con số này giúp chủ trọ biết nhanh tình trạng phòng mà không phải đếm thủ công.”
 
-> “Đây là report thống kê trên SQL, khác với câu demo ở mục 5: mục 5 nối các bảng để xem khách – hợp đồng – phòng, còn mục 7 thống kê số phòng để trả lời câu hỏi kinh doanh.”
+> “Đây là report thống kê trên SQL, khác với câu demo ở mục 3: mục 3 nối các bảng để xem khách – hợp đồng – phòng, còn mục 5 thống kê số phòng để trả lời câu hỏi kinh doanh.”
 
 **Thao tác đối chiếu:** mở trang Tổng quan trên giao diện thật và so sánh số phòng, số phòng đang thuê và tỉ lệ lấp đầy với kết quả C1.
 
@@ -314,7 +318,7 @@ FROM phongtro;
 
 > “Khi chạy trên database thật, kết quả sẽ phụ thuộc dữ liệu hiện có; bảng trên chỉ dùng để minh họa cách đọc kết quả.”
 
-**Ghi chú chuẩn bị, không đọc:** ví dụ trên chỉ đọc bảng `phongtro`, không phụ thuộc VIEW và khác với câu demo `JOIN` ở mục 5. Các câu SQL và VIEW mẫu vẫn nằm trong `truy_van.sql`; phần report khả dĩ vẫn được giữ trong hồ sơ nộp. Không chạy toàn bộ file và không chạy các câu thay đổi database.
+**Ghi chú chuẩn bị, không đọc:** ví dụ trên chỉ đọc bảng `phongtro`, không phụ thuộc VIEW và khác với câu demo `JOIN` ở mục 3. Các câu SQL và VIEW mẫu vẫn nằm trong `truy_van.sql`; phần report khả dĩ vẫn được giữ trong hồ sơ nộp. Không chạy toàn bộ file và không chạy các câu thay đổi database.
 
 **SLIDE 17 — Kết luận tổng quát**
 
@@ -332,7 +336,7 @@ Nếu chỉ cần **12 phút**, bỏ phần ví dụ chạy SQL và đoạn kế
 
 **PHẦN C — HỎI ĐÁP**
 
-## 8. Hỏi đáp nếu buổi thi đủ 20 phút
+## 6. Hỏi đáp nếu buổi thi đủ 20 phút
 
 **SLIDE 18 — Hỏi đáp và phân công**
 
