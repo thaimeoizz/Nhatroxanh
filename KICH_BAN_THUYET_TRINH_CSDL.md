@@ -1,6 +1,6 @@
 # KỊCH BẢN THUYẾT TRÌNH CHI TIẾT: NHÀ TRỌ XANH
 
-**Phiên bản 15 phút — một ví dụ xuyên suốt: phòng P101**
+**Bản đầy đủ — nói chậm, đủ ý, một ví dụ xuyên suốt: phòng P101**
 
 **Thời lượng:** 0–2 phút mở đầu · 2–6 phút sơ đồ ER · 6–9 phút P101/HDT-101 · 9–10 phút chốt và chuyển demo · 10–15 phút SQL, web và báo cáo.
 
@@ -10,7 +10,7 @@
 
 **Bản đồ 18 slide:** 01 bìa · 02 bài toán · 03–07 sơ đồ ER · 08–11 P101, hợp đồng, khóa · 12 SQL · 13–14 web · 15–16 báo cáo · 17 kết luận · 18 hỏi đáp.
 
-**Cách sử dụng kịch bản:** Các nhãn `SLIDE 01–18` là chú thích, không đọc khi thuyết trình. Phần lời nói trong dấu ngoặc kép là nội dung nói. Phần thao tác, ghi chú và danh sách chuẩn bị chỉ để người trình bày sử dụng.
+**Cách sử dụng kịch bản:** Các nhãn `SLIDE 01–18` là chú thích, không đọc khi thuyết trình. Phần lời nói trong dấu ngoặc kép là nội dung nói. Phần thao tác, ghi chú và danh sách chuẩn bị chỉ để người trình bày sử dụng. Sau mỗi đoạn, dừng khoảng 1–2 giây; câu chuyển ý được nói chậm và rõ ràng.
 
 ## Nguyên tắc để bài thuyết trình tốt nhất
 
@@ -19,7 +19,7 @@
 3. **Mỗi bước có ba phần:** nhìn thấy gì trên màn hình, giải thích ý nghĩa, đối chiếu với một chỗ tương ứng. Không chỉ đọc tên bảng hoặc câu SQL.
 4. **UQ chỉ nằm ở phần đọc sơ đồ ER:** giữ `(UQ)` trên ảnh ER và giải thích ký hiệu ở slide 04; phần sau tập trung vào ứng dụng, không đi sâu các ràng buộc kỹ thuật.
 5. **Không bịa bằng chứng:** giá đổi P101 là kịch bản minh họa. Chỉ nói dữ liệu đã được lưu hoặc hai nơi khớp nhau khi đã thực sự chạy và đọc lại. Nếu chưa chạy, dùng ảnh hoặc bảng minh họa được ghi rõ là mẫu.
-6. **Nói tự nhiên, không đọc slide:** mỗi slide chỉ nói một ý; sau câu chuyển ý thì chuyển slide và mở đúng màn hình cần xem.
+6. **Nói tự nhiên, không đọc slide:** mỗi slide có một ý chính nhưng lời nói được viết thành đoạn đủ ý; sau câu chuyển ý mới chuyển slide và mở đúng màn hình cần xem.
 
 ---
 
@@ -35,7 +35,7 @@ Trình bày liên tục các slide 02–11. Không mở giao diện thật trong
 
 > “Kính thưa thầy, nhóm em trình bày Nhà Trọ Xanh. Cả bài em sẽ theo một câu hỏi: dữ liệu phòng P101 được tổ chức, truy vấn và thao tác trên web như thế nào?”
 
-> “Em dùng một phòng cụ thể để người nghe dễ theo dõi hơn.”
+> “Em chọn một phòng cụ thể để người nghe dễ theo dõi toàn bộ quá trình. Khi đi qua từng bước, em sẽ luôn quay về P101 để xem dữ liệu đang nằm ở đâu và được sử dụng như thế nào.”
 
 **Câu chuyển ý:**
 
@@ -45,9 +45,9 @@ Trình bày liên tục các slide 02–11. Không mở giao diện thật trong
 
 **Lời nói chi tiết:**
 
-> “Nhà Trọ Xanh quản lý phòng, khách, hợp đồng, hóa đơn, dịch vụ, thu chi và bảo trì. Sổ sách dễ phân tán dữ liệu, khó tra cứu và khó tổng hợp báo cáo.”
+> “Nhà Trọ Xanh quản lý phòng, khách thuê, hợp đồng, hóa đơn, dịch vụ, thu chi và bảo trì. Khi quản lý bằng sổ sách, thông tin dễ phân tán, khó tra cứu và dễ sai sót; đến khi cần tổng hợp doanh thu, công nợ hoặc tỉ lệ lấp đầy phòng, chủ trọ lại phải đối chiếu nhiều nguồn.”
 
-> “Nhóm em dùng PostgreSQL và Supabase để lưu dữ liệu quan hệ, cùng một giao diện web để hiển thị và thao tác. Mục tiêu là dữ liệu nhất quán và khai thác được.”
+> “Nhóm em dùng PostgreSQL và Supabase để lưu dữ liệu quan hệ, đồng thời có một giao diện web để hiển thị và thao tác. Mục tiêu là dữ liệu được lưu nhất quán, tra cứu nhanh và có thể khai thác phục vụ quản lý.”
 
 **Câu chuyển ý:**
 
@@ -59,7 +59,7 @@ Trình bày liên tục các slide 02–11. Không mở giao diện thật trong
 
 **Lời nói chi tiết:**
 
-> “Sơ đồ ER có tám thực thể: phòng, khách, hợp đồng, hóa đơn, dịch vụ, thu chi, bảo trì và lịch sử giá; cùng bảy mối liên kết.”
+> “Sơ đồ ER của nhóm em có tám thực thể và bảy mối liên kết. Các thực thể bao gồm phòng, khách thuê, hợp đồng, hóa đơn, dịch vụ, thu chi, bảo trì và lịch sử giá; mỗi thực thể đại diện cho một đối tượng cần lưu trữ trong hệ thống.”
 
 > “Em tập trung vào PhongTro và HopDong vì chúng gắn với P101 và HDT-101.”
 
@@ -73,9 +73,9 @@ Trình bày liên tục các slide 02–11. Không mở giao diện thật trong
 
 **Lời nói chi tiết:**
 
-> “Hình chữ nhật là thực thể, oval là thuộc tính, hình thoi là mối liên kết; thuộc tính gạch chân dùng để định danh.”
+> “Trên sơ đồ, hình chữ nhật là thực thể, oval là thuộc tính và hình thoi là mối liên kết. Thuộc tính gạch chân dùng để định danh bản ghi, còn oval nét kép thể hiện thuộc tính có nhiều giá trị.”
 
-> “`(UQ)` nghĩa là giá trị không được trùng, ví dụ tên phòng hoặc CCCD; nó không nhất thiết là khóa chính. Em chỉ nhắc để đọc đúng sơ đồ.”
+> “Ký hiệu `(UQ)` trên sơ đồ nghĩa là giá trị không được trùng, ví dụ tên phòng hoặc số căn cước; nó không nhất thiết là khóa chính. Em chỉ nhắc để đọc đúng sơ đồ, còn phần sau tập trung vào cách dữ liệu được sử dụng.”
 
 > “Một, N và M là bản số: một–nhiều hoặc nhiều–nhiều.”
 
@@ -87,7 +87,7 @@ Trình bày liên tục các slide 02–11. Không mở giao diện thật trong
 
 **Lời nói chi tiết:**
 
-> “Mỗi thực thể có thông tin riêng; khi chuyển sang bảng quan hệ, các thông tin đó trở thành cột.”
+> “Mỗi thực thể có những thông tin riêng, và khi chuyển sang mô hình quan hệ, các thông tin đó trở thành các cột trong bảng. Vì vậy, sơ đồ ER đang mô tả bài toán ở mức khái niệm, còn bảng quan hệ là cách tổ chức dữ liệu để lưu trữ và truy xuất.”
 
 > “Ví dụ PhongTro có mã phòng, giá thuê, trạng thái; HopDong có số hợp đồng và ngày bắt đầu.”
 
@@ -101,7 +101,7 @@ Trình bày liên tục các slide 02–11. Không mở giao diện thật trong
 
 > “Một–nhiều là một bản ghi liên kết với nhiều bản ghi; nhiều–nhiều là nhiều bản ghi ở cả hai phía liên kết với nhau.”
 
-> “P101 có thể có nhiều hợp đồng; HDT-101 có thể có nhiều khách. Các quan hệ khác về hóa đơn, dịch vụ, thu chi và bảo trì em sẽ không đọc hết.”
+> “Với P101, một phòng có thể có nhiều hợp đồng theo thời gian. Với HDT-101, hợp đồng có thể có nhiều khách tham gia. Sơ đồ còn có các quan hệ về hóa đơn, dịch vụ, thu chi, bảo trì và lịch sử giá; trong phần chính, em sẽ không đọc hết mà tập trung vào hai ví dụ này.”
 
 **Câu chuyển ý:**
 
@@ -111,7 +111,7 @@ Trình bày liên tục các slide 02–11. Không mở giao diện thật trong
 
 **Lời nói chi tiết:**
 
-> “`tien_nghi` là thuộc tính đa trị nên cần bảng riêng; `thoi_han_con_lai` có thể tính từ ngày kết thúc nên không cần lưu.”
+> “Một phòng có nhiều tiện nghi nên `tien_nghi` là thuộc tính đa trị; khi chuyển sang bảng, em cần tách thành bảng riêng để mỗi tiện nghi có thể được lưu và truy vấn riêng. Ngược lại, `thoi_han_con_lai` có thể tính từ ngày kết thúc hợp đồng và ngày hiện tại, nên không cần lưu riêng thành cột.”
 
 > “`vai_tro` ghi vai trò khách trong hợp đồng; `don_gia_chot` ghi đơn giá lúc lập hóa đơn.”
 
@@ -134,9 +134,9 @@ Trình bày liên tục các slide 02–11. Không mở giao diện thật trong
 
 **Lời nói chi tiết:**
 
-> “Dữ liệu mẫu có P101, giá 3.000.000 đồng, tầng một, diện tích 25 mét vuông và đang cho thuê. Thông tin phòng nằm trong một dòng `phongtro`; `ma_phong = P101` là khóa chính.”
+> “Dữ liệu mẫu có phòng P101 với giá 3.000.000 đồng một tháng, tầng một, diện tích 25 mét vuông và đang được cho thuê. Khi chuyển sang bảng quan hệ, thông tin phòng nằm trong một dòng `phongtro`; `ma_phong = P101` là khóa chính để định danh phòng.”
 
-> “Mỗi tiện nghi của phòng được lưu một dòng trong `tiennghiphong`, cùng `ma_phong` để biết thuộc phòng nào.”
+> “Một phòng có nhiều tiện nghi nên mỗi tiện nghi được lưu thành một dòng trong bảng `tiennghiphong`, cùng với `ma_phong` để biết thuộc phòng nào. Nhờ cách tổ chức này, một phòng có nhiều tiện nghi mà không phải nhồi tất cả vào một cột.”
 
 **Câu chuyển ý:**
 
@@ -146,9 +146,9 @@ Trình bày liên tục các slide 02–11. Không mở giao diện thật trong
 
 **Lời nói chi tiết:**
 
-> “HDT-101 thuộc P101. `hopdong.ma_phong = P101` là khóa ngoại trỏ tới khóa chính `phongtro.ma_phong`.”
+> “Hợp đồng HDT-101 thuộc phòng P101. Trong bảng `hopdong`, cột `ma_phong` nhận giá trị P101 và là khóa ngoại trỏ tới khóa chính `ma_phong` của bảng `phongtro`.”
 
-> “Một phòng có thể có nhiều hợp đồng theo thời gian, nhưng mỗi hợp đồng thuộc một phòng. Web ghép dữ liệu để thấy một phòng đầy đủ.”
+> “Một phòng có thể có nhiều hợp đồng theo thời gian, nhưng mỗi hợp đồng phải thuộc một phòng. Khi hiển thị trên web, dữ liệu được ghép lại để người dùng thấy một phòng đầy đủ, thay vì phải nhìn từng bảng riêng.”
 
 **Nếu thầy hỏi tổng cấu trúc:**
 
@@ -162,9 +162,9 @@ Trình bày liên tục các slide 02–11. Không mở giao diện thật trong
 
 **Lời nói chi tiết:**
 
-> “Khóa chính định danh một dòng; `ma_phong` là khóa chính của `phongtro`, nên P101 là mã định danh phòng.”
+> “Khóa chính dùng để định danh một dòng trong bảng. Ví dụ, `ma_phong` là khóa chính của `phongtro`, nên P101 là mã định danh phòng; mỗi phòng có một mã riêng để không bị nhầm với phòng khác.”
 
-> “Khóa ngoại là cột ở bảng con trỏ tới bảng cha; `hopdong.ma_phong = P101` cho biết HDT-101 thuộc phòng P101 có thật.”
+> “Khóa ngoại là cột ở bảng con trỏ tới khóa chính của bảng cha. Ví dụ, `hopdong.ma_phong = P101` cho biết hợp đồng HDT-101 thuộc phòng P101 có thật. Nhờ vậy, dữ liệu giữa các bảng không bị mồ côi và quan hệ giữa phòng với hợp đồng được giữ đúng.”
 
 **Câu chuyển ý:**
 
@@ -176,7 +176,7 @@ Trình bày liên tục các slide 02–11. Không mở giao diện thật trong
 
 **Lời nói chi tiết:**
 
-> “Nếu hợp đồng không có phòng thật, việc nối dữ liệu sẽ mất ý nghĩa. Khóa ngoại giữ quan hệ giữa P101 và HDT-101.”
+> “Đây là điểm em muốn chốt trước khi demo: nếu hợp đồng không có phòng thật, việc nối dữ liệu sẽ không còn ý nghĩa. Vì vậy, nhóm em dùng khóa ngoại để giữ quan hệ giữa P101 và HDT-101, giúp dữ liệu giữa các bảng luôn có một điểm tham chiếu đúng.”
 
 > “Khi demo web, em chỉ cần nhớ luồng: lưu dữ liệu, đọc dữ liệu và hiển thị cho người dùng.”
 
@@ -210,17 +210,17 @@ ORDER BY k.ho_ten;
 
 **Lời nói trước khi chạy:**
 
-> “Trước khi mở web, em chạy một câu đọc để xem phòng và hợp đồng được nối thế nào. Nếu có P101 và HDT-101, em chọn đúng dòng đó.”
+> “Trước khi mở web, em dùng một câu đọc để xem phòng và hợp đồng được nối thế nào. Nếu dữ liệu demo có P101 và HDT-101, em sẽ chọn đúng dòng đó để cả lớp theo dõi.”
 
 **Lời nói giải thích từng phần:**
 
-> “`thamgia` nối khách với hợp đồng; sau đó nối hợp đồng với phòng. Một dòng kết quả cho biết khách, hợp đồng, phòng và vai trò.”
+> “Bảng khách thuê được nối với bảng trung gian `thamgia` theo mã khách; sau đó nối hợp đồng theo số hợp đồng và phòng theo mã phòng. Một dòng kết quả cho biết khách, hợp đồng, phòng và vai trò của khách.”
 
 > “Nếu có nhiều dòng, em chọn P101/HDT-101 nếu dữ liệu demo có; nếu không, chọn một dòng có sẵn.”
 
 **Lời nói sau khi chạy:**
 
-> “Em đối chiếu họ tên, phòng và vai trò với màn hình Khách thuê. Nếu kết quả rỗng, em nói đúng dữ liệu hiện có, không bịa kết quả.”
+> “Em đối chiếu họ tên, phòng và vai trò với màn hình Khách thuê trên web thật. Nếu kết quả rỗng, em nói đúng dữ liệu hiện có, không bịa kết quả.”
 
 **Bảng minh họa, không phải bằng chứng database thật:**
 
@@ -242,7 +242,7 @@ ORDER BY k.ho_ten;
 
 **Lời nói chi tiết:**
 
-> “Đây là giao diện quản lý. Sau khi đăng nhập, giao diện lấy dữ liệu từ Supabase và hiển thị danh sách phòng; em tìm P101 để xem giá hiện tại.”
+> “Đây là giao diện quản lý. Sau khi đăng nhập, giao diện lấy dữ liệu từ Supabase và hiển thị danh sách phòng. Em sẽ tìm phòng P101 để xem giá thuê hiện tại và thông tin phòng đang được hiển thị như thế nào.”
 
 > “Nếu đây là dữ liệu mẫu, giá là 3.000.000 đồng; nếu dữ liệu thật khác, em đọc đúng giá đang thấy.”
 
@@ -273,9 +273,9 @@ WEB: hiển thị giá mới nếu đồng bộ thành công
 
 **Lời nói chi tiết:**
 
-> “Khi bấm lưu, giao diện cập nhật màn hình và gửi yêu cầu đồng bộ tới Supabase. Thông tin phòng thuộc `phongtro`; tiện nghi gắn theo mã P101.”
+> “Khi bấm lưu, giao diện cập nhật màn hình và gửi yêu cầu đồng bộ tới Supabase. Thông tin phòng thuộc bảng `phongtro`; tiện nghi vẫn được gắn theo mã phòng P101.”
 
-> “Sau khi đồng bộ thành công, mở lại P101 sẽ thấy 3.500.000 đồng nếu giá ban đầu là 3.000.000. Đây là kịch bản minh họa, chưa phải bằng chứng đã lưu.”
+> “Sau khi đồng bộ thành công, mở lại P101 sẽ thấy giá 3.500.000 đồng nếu giá ban đầu là 3.000.000. Đây là kịch bản minh họa; nếu chưa chạy, em không nói rằng dữ liệu đã được lưu.”
 
 > “Nếu có lỗi, em nói rõ lỗi và chuyển sang ảnh minh họa, không khẳng định đã cập nhật Supabase.”
 
@@ -315,13 +315,13 @@ FROM phongtro;
 
 **Lời nói chi tiết:**
 
-> “C1 đếm tổng phòng, phòng đang thuê, trống và bảo trì rồi tính tỉ lệ lấp đầy. Với dữ liệu mẫu: 20 phòng, 16 đang thuê, 4 trống, 0 bảo trì; tỉ lệ 80%.”
+> “Sau khi thấy cách nối dữ liệu bằng JOIN, em lấy report C1 để thấy SQL không chỉ nối dữ liệu mà còn tổng hợp thành thông tin quản lý. Câu này đếm tổng phòng, phòng đang thuê, trống và bảo trì rồi tính tỉ lệ lấp đầy. Với dữ liệu mẫu: 20 phòng, 16 đang thuê, 4 trống, 0 bảo trì; tỉ lệ 80%.”
 
 > “Bảng này chỉ minh họa; khi chạy dữ liệu thật, em đọc đúng kết quả và nói rõ dữ liệu nào.”
 
 **Thao tác đối chiếu:** nếu web và SQL cùng nguồn dữ liệu, mở trang Tổng quan và so sánh tổng phòng, số đang thuê và tỉ lệ lấp đầy.
 
-> “Nếu web và SQL cùng nguồn dữ liệu, em mở Tổng quan để đối chiếu. Nếu web dùng dữ liệu mẫu hoặc cục bộ, em không khẳng định hai nơi khớp.”
+> “Nếu web và SQL cùng nguồn dữ liệu, em mở Tổng quan để đối chiếu tổng phòng, số đang thuê và tỉ lệ. Nếu web dùng dữ liệu mẫu hoặc cục bộ, em không khẳng định hai nơi khớp.”
 
 **Câu chuyển ý:**
 
@@ -331,7 +331,7 @@ FROM phongtro;
 
 **Lời nói chi tiết:**
 
-> “Phần report khả dĩ còn có doanh thu, thu chi, công nợ và bảo trì. Báo cáo phải xuất phát từ dữ liệu, không nhập số tay.”
+> “Từ cùng dữ liệu, phần report khả dĩ còn có thể cho doanh thu, thu chi, công nợ hoặc tình trạng bảo trì. Điểm quan trọng là các báo cáo này phải xuất phát từ dữ liệu, không phải nhập số tay.”
 
 > “Với P101, thay đổi giá có thể ảnh hưởng báo cáo liên quan; Tổng quan cho biết nhanh tình trạng phòng.”
 
@@ -345,7 +345,7 @@ FROM phongtro;
 
 **Lời nói chi tiết:**
 
-> “Tóm lại: ER cho biết đối tượng và quan hệ; bảng lưu dữ liệu; khóa giữ quan hệ; SQL truy vấn và thống kê; web cùng Supabase đưa dữ liệu đến người dùng.”
+> “Tóm lại, ER cho biết các đối tượng và quan hệ; bảng quan hệ lưu dữ liệu có trật tự; khóa giúp giữ quan hệ; SQL giúp truy vấn và thống kê; web cùng Supabase giúp người dùng nhìn thấy và thao tác dữ liệu.”
 
 > “P101 tóm được cả mạch: từ ER, dòng `phongtro`, HDT-101, câu truy vấn, màn hình web và báo cáo.”
 
@@ -413,3 +413,4 @@ Dành khoảng năm phút hỏi đáp nếu trình bày đủ 15 phút, hoặc t
 - [ ] Chuẩn bị bảng kết quả SQL mẫu với nhãn “dữ liệu mẫu”, không trình bày như kết quả Supabase thật.
 - [ ] Nếu demo thật không ổn định, dùng phương án dự phòng trong vòng 30 giây và tiếp tục theo đúng mạch, không quay lại lý thuyết.
 - [ ] Chỉ nói “đã lưu”, “đã khớp” hoặc “đã cập nhật” sau khi đã đọc lại và nhìn thấy kết quả thật.
+- [ ] **Nếu cần rút gọn xuống 15 phút:** giữ nguyên mạch P101 và phần demo; chỉ bỏ các câu giải thích phụ ở slide 05–07 và câu kể các báo cáo khác ở slide 16, không bỏ phần đối chiếu.
