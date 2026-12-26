@@ -1,191 +1,216 @@
-# KỊCH BẢN THUYẾT TRÌNH CHI TIẾT: NHÀ TRỌ XANH
+# KỊCH BẢN THUYẾT TRÌNH: NHÀ TRỌ XANH
 
-**Bản hoàn chỉnh — nói chậm, đủ ý, tự nhiên**
+- **Môn:** Hệ quản trị cơ sở dữ liệu
+- **Nhóm:** Nguyễn Quang Thái · Nguyễn Thị Mỹ Linh
+- **Thời lượng:** khoảng **15 phút trình bày + 5 phút hỏi đáp = 20 phút**
+- **Luồng truyện của cả bài:** bài toán của chủ nhà trọ → sơ đồ ER → bảng quan hệ → khóa và ràng buộc → SQL → web/Supabase → report. Phòng **P101** là ví dụ xuyên suốt để người nghe dễ đối chiếu.
 
-**Thời lượng:** khoảng 15 phút trình bày và 5 phút hỏi đáp, tổng cộng 20 phút.
+> **Câu hỏi dẫn cả bài:** Từ bài toán quản lý nhà trọ, dữ liệu được mô hình hóa bằng ER, chuyển thành bảng quan hệ, truy vấn bằng SQL và thao tác trên web như thế nào?
 
-**Trọng tâm:** từ bài toán quản lý nhà trọ đến mô hình ER, bảng quan hệ, khóa, SQL và cách dữ liệu được hiển thị qua web–Supabase, sau đó đối chiếu báo cáo.
-
-**Câu hỏi dẫn cả bài:** Từ bài toán quản lý nhà trọ, dữ liệu được mô hình hóa bằng ER, chuyển thành bảng quan hệ, truy vấn bằng SQL và thao tác trên web như thế nào?
-
-**Thông điệp chốt:** ER cho biết dữ liệu cần gì; bảng quan hệ giúp lưu dữ liệu có trật tự; khóa giữ quan hệ giữa các bảng; SQL giúp đọc và thống kê; web và Supabase giúp người dùng nhìn thấy và thao tác dữ liệu.
-
-**Bản đồ 18 slide:** 01 bìa · 02 bài toán · 03–07 ký hiệu và sơ đồ ER · 08–11 ví dụ phòng, hợp đồng và khóa · 12 SQL · 13–14 web · 15–16 báo cáo · 17 kết luận · 18 hỏi đáp.
-
-**Cách sử dụng kịch bản:** Các nhãn `SLIDE 01–18` là chú thích, không đọc khi thuyết trình. Phần lời nói trong dấu ngoặc kép là nội dung nói. Phần thao tác, ghi chú và danh sách chuẩn bị chỉ để người trình bày sử dụng. Sau mỗi đoạn, dừng khoảng 1–2 giây; câu chuyển ý được nói chậm và rõ ràng.
-
-## Nguyên tắc để bài thuyết trình tốt nhất
-
-1. **Một ví dụ xuyên suốt:** ví dụ phòng được giới thiệu sau phần ER tổng quát, rồi được dùng từ bảng, khóa đến SQL, web và báo cáo.
-2. **Trình chiếu sơ đồ trước, demo sau:** trình bày liên tục các slide 02–16. Sau khi hết sơ đồ và câu lệnh minh họa, mới chuyển sang phần demo; trong lúc demo không xen kẽ các slide này với thao tác thật.
-3. **Mỗi bước có ba phần:** nhìn thấy gì trên màn hình, giải thích ý nghĩa và đối chiếu với một chỗ tương ứng. Không chỉ đọc tên bảng hoặc câu SQL.
-4. **UQ chỉ nằm ở phần đọc sơ đồ ER:** giữ `(UQ)` trên ảnh ER và giải thích ký hiệu ở slide 04; phần sau tập trung vào ứng dụng, không đi sâu các ràng buộc kỹ thuật.
-5. **Không bịa bằng chứng:** dùng đúng dữ liệu trong ảnh đã cung cấp và ghi rõ nguồn. Chỉ nói dữ liệu đã được lưu hoặc hai nơi khớp nhau khi đã thực sự chạy và đọc lại; nếu chưa có bằng chứng đọc lại, chỉ nêu giá đang hiển thị trong ảnh.
-6. **Nói tự nhiên, không đọc slide:** mỗi slide có một ý chính nhưng lời nói được viết thành đoạn đủ ý; sau câu chuyển ý mới chuyển slide hoặc mở đúng màn hình cần xem.
+> **Thông điệp chốt:** ER cho biết dữ liệu gồm những đối tượng nào và liên hệ ra sao; bảng quan hệ tổ chức dữ liệu để lưu trữ; khóa và ràng buộc giữ dữ liệu đúng, nhất quán; SQL tra cứu và tạo report; web/Supabase giúp người dùng nhìn thấy, thao tác trên dữ liệu đó.
 
 ---
 
-# PHẦN A — TRÌNH CHIẾU LÝ THUYẾT VÀ SƠ ĐỒ (0–11 phút)
+## Cách dùng bản kịch bản này để nói tự nhiên, không học thuộc từng chữ
 
-Trình bày liên tục các slide 02–16. Không mở giao diện web hoặc Supabase trong phần này. Slide 12–16 là sơ đồ và câu lệnh minh họa; chưa thực hiện thao tác thật trong phần trình chiếu này.
+Phần trong dấu ngoặc kép là **lời gợi ý**, không cần đọc nguyên văn. Mỗi slide chỉ cần nhớ **ý chính ở dòng “Neo ý”**, nhìn vào hình và chỉ đúng vị trí đang nói. Câu cuối mỗi đoạn là cầu nối sang slide tiếp theo. Khi demo có chỗ ghi `[đọc số đang hiển thị]` hay `[đọc kết quả vừa chạy]`: hãy chèn số thật vừa nhìn thấy vào câu nói, không thuộc sẵn một con số.
 
-## 1. Mở đầu: trả lời câu hỏi của cả bài (0–2 phút)
+Ba nguyên tắc nhỏ:
 
-**SLIDE 01 — Bìa trình chiếu**
+1. **Đừng đọc lại chữ trên slide.** Phần nói dùng để giải thích *vì sao* và *để làm gì*.
+2. **Dừng 1–2 giây sau câu cầu nối** rồi mới chuyển slide/click chuột.
+3. **Không khẳng định “đã lưu/đã cập nhật/đã khớp” khi chưa đọc lại.** Câu dự phòng cho trường hợp này chỉ đặt ở slide 14, không lặp lại khắp bài.
 
-**Lời nói chi tiết:**
+### Chốt số liệu trước khi trình bày — đặc biệt ở slide 15
 
-> “Kính thưa thầy, nhóm em trình bày đề tài Nhà Trọ Xanh trong môn Hệ quản trị cơ sở dữ liệu. Hệ thống quản lý phòng, khách thuê, hợp đồng, hóa đơn, dịch vụ, thu chi và bảo trì.”
+Slide 15 hiện ghi **dữ liệu mẫu**: 20 phòng, 16 đang thuê, 4 trống, 0 bảo trì, tỉ lệ lấp đầy 80%. Vì vậy khi đứng trên slide đó, hãy nói đây là số mẫu minh họa cách tính. Nếu chạy C1 trên dữ liệu thật ở phần demo, hãy đọc kết quả thật vừa chạy được. **Đừng vừa chiếu slide ghi 80% vừa đọc một kết quả khác mà không giải thích.** Nếu muốn dùng ảnh kết quả thật cố định, hãy thay số trên slide bằng đúng số trong ảnh trước buổi trình bày.
 
-> “Để cả lớp dễ theo dõi, em sẽ đi theo một câu hỏi: từ bài toán nhà trọ, dữ liệu được mô hình hóa bằng ER, chuyển thành bảng quan hệ, truy vấn bằng SQL và thao tác trên web như thế nào? Em sẽ đi qua bốn bước để mọi người dễ theo dõi.”
+### Mốc thời gian để tự điều tiết
 
-> “Em bắt đầu từ sơ đồ ER và các ký hiệu; sau đó chuyển sang bảng, rồi xem SQL, web và cuối cùng đối chiếu báo cáo.”
+| Thời điểm | Nên đang ở slide |
+|---|---|
+| 0:00–2:00 | 01–02: mở đầu và bài toán |
+| 2:00–6:00 | 03–07: ER, ký hiệu, thực thể, liên kết, thuộc tính đặc biệt |
+| 6:00–9:30 | 08–11: P101, bảng, khóa, ràng buộc |
+| 9:30–11:00 | 12: SQL JOIN |
+| 11:00–13:00 | 13–14: web/Supabase |
+| 13:00–14:30 | 15–16: report |
+| 14:30–15:00 | 17: kết luận |
+| 15:00–20:00 | 18: hỏi đáp |
 
-**Câu chuyển ý:**
+Nếu trễ giờ: rút chi tiết thuộc tính ở slide 05, bỏ đoạn ràng buộc mở rộng ở slide 10, slide 16 chỉ nêu C1 + một report tiền, web chỉ đọc P101 mà không sửa giá. Nếu dư giờ: thêm câu E5 ở slide 07 và phần view ở slide 16.
 
-> “Trước hết, em nói rõ bài toán và giải pháp mà nhóm em chọn để mọi người hiểu mục đích của hệ thống.”
+---
 
-**SLIDE 02 — Dự án, lý do và giải pháp**
+# PHẦN A — TỪ BÀI TOÁN ĐẾN SƠ ĐỒ ER (0–6 phút)
 
-**Lời nói chi tiết:**
+## SLIDE 01 — Bìa: giới thiệu đề tài
 
-> “Khi quản lý bằng sổ sách, thông tin phòng, khách và hợp đồng nằm ở nhiều nơi; chủ trọ khó tra cứu và khó đối chiếu doanh thu, công nợ hoặc tỉ lệ lấp đầy.”
+**Neo ý:** Nhà Trọ Xanh · hành trình của dữ liệu · P101 xuyên suốt
 
-> “Giải pháp của nhóm em là lưu dữ liệu quan hệ trên PostgreSQL và Supabase, dùng web để hiển thị và thao tác. Mục tiêu là dữ liệu nhất quán, tra cứu nhanh và báo cáo chính xác.”
+**Lời nói gợi ý:**
 
-**Câu chuyển ý:**
+> “Kính thưa thầy, em chào thầy và cả lớp. Nhóm em gồm Nguyễn Quang Thái và Nguyễn Thị Mỹ Linh, xin trình bày đề tài **Nhà Trọ Xanh** trong môn Hệ quản trị cơ sở dữ liệu.”
+>
+> “Thay vì đi qua từng kỹ thuật rời rạc, nhóm em xin kể lại hành trình của dữ liệu: từ bài toán quản lý nhà trọ, chúng em mô hình hóa bằng ER, chuyển thành bảng quan hệ trên PostgreSQL, rồi dùng SQL và web để tra cứu, thống kê. Một phòng cụ thể là **P101** sẽ xuất hiện gần như xuyên suốt để thầy và các bạn dễ đối chiếu.”
 
-> “Sau khi hiểu bài toán và giải pháp, em bắt đầu từ sơ đồ ER và các ký hiệu trước khi đi vào chi tiết.”
+## SLIDE 02 — Dự án, lý do và giải pháp
 
-## 2. Giải thích ký hiệu ER rồi đi vào chi tiết sơ đồ (2–6 phút)
+**Neo ý:** ba câu hỏi cuối tháng · sổ sách rời rạc · ER trước, bảng sau
 
-**SLIDE 03 — Sơ đồ ER tổng quan**
+**Lời nói gợi ý:**
 
-**Lời nói chi tiết:**
+> “Trước khi nói về bảng hay câu lệnh, em xin đặt mình vào vị trí của chủ nhà trọ vào cuối tháng: phòng nào trống hay đang bảo trì? Khách nào còn nợ? Tháng này tổng thu – chi và doanh thu là bao nhiêu?”
+>
+> “Nếu phòng, hợp đồng và điện nước nằm ở sổ giấy hay các file Excel riêng, sửa một chỗ mà quên chỗ kia là dữ liệu lệch nhau; tra cứu chậm và tổng hợp báo cáo dễ sai.”
+>
+> “Vì vậy nhóm em mô tả đối tượng, liên hệ bằng ER trước, rồi mới cài đặt trên PostgreSQL qua Supabase với 11 bảng, khóa và ràng buộc. Web là nơi thao tác; SQL giúp tra cứu và tạo report từ chính dữ liệu đã lưu.”
+>
+> “Mục tiêu là tra cứu nhanh, hạn chế sai sót và có báo cáo đáng tin cậy — và để làm được điều đó, trước hết ta cần một bản đồ của bài toán: sơ đồ ER.”
 
-> “Trước khi đi vào chi tiết, chúng ta hãy cùng nhìn ba ký hiệu cơ bản: hình chữ nhật là thực thể, oval là thuộc tính và hình thoi là mối liên kết.”
+## SLIDE 03 — Sơ đồ ER tổng quan
 
-> “Sơ đồ có tám thực thể và bảy mối liên kết. Em xem tổng quan trước, sau đó giải thích từng ký hiệu.”
+**Neo ý:** 8 thực thể · 7 mối liên kết · đọc theo dòng nghiệp vụ
 
-**Câu chuyển ý:**
+**Cho xem:** `hinh/so_do_ER.jpg`. Chỉ vào tổng thể, chưa đọc từng thuộc tính.
 
-> “Sau phần tổng quan, em giải thích kỹ hơn các ký hiệu trước khi đi vào chi tiết các thực thể và mối liên hệ.”
+**Lời nói gợi ý:**
 
-**SLIDE 04 — Quy ước trên sơ đồ ER**
+> “Đây là sơ đồ ER tổng thể. Thoạt nhìn khá dày, nhưng nếu đọc theo dòng nghiệp vụ sẽ dễ hơn: phòng và khách, hợp đồng nối hai bên; hóa đơn, dịch vụ và phiếu thu chi ghi nhận tiền; sự cố và lịch sử giá phục vụ vận hành.”
+>
+> “Sơ đồ có **8 thực thể** và **7 mối liên kết**. Em không đọc hết mọi chữ trên hình, chỉ đi qua thực thể chính, liên kết quan trọng và hai thuộc tính đặc biệt — vì đó là phần quyết định cách chuyển sang bảng.”
+>
+> “Trước hết, cả lớp cùng em thống nhất cách đọc ký hiệu.”
 
-**Cho xem:** sơ đồ ER trên slide, giữ nguyên ký hiệu `(UQ)` và ảnh nguồn `hinh/so_do_ER.jpg`.
+## SLIDE 04 — Quy ước trên sơ đồ ER
 
-**Lời nói chi tiết:**
+**Neo ý:** chữ nhật/oval/hình thoi · gạch chân · nét kép · bản số · (UQ)
 
-> “Thuộc tính gạch chân dùng để định danh bản ghi; oval nét kép thể hiện thuộc tính có nhiều giá trị, như tiện nghi của một phòng.”
+**Lời nói gợi ý:**
 
-> “`(UQ)` nghĩa là giá trị không trùng, ví dụ tên phòng hoặc căn cước, và không nhất thiết là khóa chính. Một, N, M là bản số: một–nhiều hoặc nhiều–nhiều.”
+> “Cách đọc là: bắt đầu từ thực thể, đi ra thuộc tính, rồi theo mối liên kết sang thực thể bên kia. Hình chữ nhật là **thực thể** như `PhongTro`, `HopDong`; oval là **thuộc tính** như `ten_phong`, `gia_thue`; hình thoi là **mối liên kết** giữa hai thực thể.”
+>
+> “Thuộc tính gạch chân là thuộc tính khóa dùng để định danh. Oval nét kép là thuộc tính đa trị, một thực thể có nhiều giá trị, điển hình là `tien_nghi`. Các chữ 1, N, M là **bản số**: 1–N là một–nhiều, N–M là nhiều–nhiều.”
+>
+> “`(UQ)` nghĩa là giá trị không được trùng như `ten_phong`, `cccd`; lưu ý `UNIQUE` không nhất thiết là khóa chính.”
+>
+> “Khi đã đọc được ký hiệu, bây giờ em đi vào từng thực thể.”
 
-**Câu chuyển ý:**
+## SLIDE 05 — Các thực thể của hệ thống
 
-> “Bây giờ, sau khi đã nắm các ký hiệu, em xem chi tiết các thực thể của hệ thống.”
+**Neo ý:** phòng · khách – hợp đồng · tiền · vận hành
 
-**SLIDE 05 — Các thực thể của hệ thống**
+**Lời nói gợi ý:**
 
-**Lời nói chi tiết:**
+> “Tám thực thể này kể đúng một câu chuyện quản lý nhà trọ.”
+>
+> “Ở trung tâm là `PhongTro` gồm mã, tên, giá, tầng, diện tích, trạng thái. `KhachThue` lưu họ tên, số điện thoại, CCCD…; `HopDong` lưu số hợp đồng, ngày bắt đầu – kết thúc và tiền cọc.”
+>
+> “Thứ ba là dòng tiền: `HoaDon` ghi chỉ số điện nước, kỳ tháng, tổng tiền, trạng thái thu; `DichVu` là danh mục dịch vụ với đơn giá và cách tính; `PhieuThuChi` ghi thu, chi, thu/hoàn cọc.”
+>
+> “Cuối cùng, `SuCoBaoTri` lưu sự cố, chi phí, trạng thái xử lý; `LichSuGia` lưu mỗi lần đơn giá thay đổi. Trên sơ đồ viết `PhongTro`, trong SQL thường viết thường là `phongtro`.”
+>
+> “Nhưng thực thể không tồn tại độc lập. Cách chúng liên kết với nhau nằm ở bảy mối liên kết sau.”
 
-> “Tám thực thể gồm phòng, khách thuê, hợp đồng, hóa đơn, dịch vụ, thu chi, bảo trì và lịch sử giá. Khi chuyển sang mô hình quan hệ, các thông tin này trở thành cột trong bảng.”
+## SLIDE 06 — Bản số và bảy mối liên kết
 
-> “Ví dụ PhongTro có mã phòng, giá thuê, trạng thái; HopDong có số hợp đồng và ngày bắt đầu. ER mô tả bài toán ở mức khái niệm, còn bảng quan hệ dùng để lưu và truy xuất dữ liệu.”
+**Neo ý:** 5 quan hệ 1–N · 2 quan hệ N–M · quy tắc nghiệp vụ
 
-**Câu chuyển ý:**
+**Lời nói gợi ý:**
 
-> “Bên cạnh các thực thể, em xem các mối liên kết giữa chúng.”
+> “Bảy mối liên kết gồm năm quan hệ một–nhiều và hai quan hệ nhiều–nhiều.”
+>
+> “Một phòng có nhiều hợp đồng, nhiều sự cố; một hợp đồng có nhiều hóa đơn; một dịch vụ có nhiều lần đổi giá. `Ghi sổ` cũng là một–nhiều: một hóa đơn thu nhiều lần từng phần, còn phiếu chi/cọc có thể không gắn hóa đơn nên `ma_hoa_don` được để trống, không đặt `UNIQUE`.”
+>
+> “Hai quan hệ nhiều–nhiều là `Tham gia` giữa hợp đồng và khách thuê — một hợp đồng nhiều người ở chung, một khách có thể tham gia nhiều hợp đồng; và `Sử dụng` giữa hóa đơn và dịch vụ — một hóa đơn dùng nhiều dịch vụ, một dịch vụ xuất hiện trong nhiều hóa đơn.”
+>
+> “Chính hai quan hệ này, cộng thuộc tính đa trị của phòng, sẽ khiến tám thực thể không dừng ở tám bảng.”
 
-**SLIDE 06 — Bản số và các mối liên kết**
+## SLIDE 07 — Thuộc tính đặc biệt và thuộc tính của mối liên kết
 
-**Lời nói chi tiết:**
+**Neo ý:** `tien_nghi` đa trị · `thoi_han_con_lai` dẫn xuất · `vai_tro` · `don_gia_chot`
 
-> “Một–nhiều là một bản ghi liên kết với nhiều bản ghi; nhiều–nhiều là nhiều bản ghi ở cả hai phía.”
+**Lời nói gợi ý:**
 
-> “Thuê giữa phòng và hợp đồng là một–nhiều; tham gia giữa hợp đồng và khách thuê, sử dụng giữa hóa đơn và dịch vụ là nhiều–nhiều. Các quan hệ còn lại được thể hiện trên sơ đồ.”
+> “Có bốn thuộc tính cần dừng lại vì mỗi thuộc tính xử lý một cách khác.”
+>
+> “`tien_nghi` là thuộc tính **đa trị**: một phòng có máy lạnh, wifi, bình nóng lạnh cùng lúc. Nếu nhét chung một ô ‘Máy lạnh, Wifi…’, máy tính rất khó tìm ‘phòng nào có wifi’, nên phải tách thành bảng riêng, mỗi tiện nghi một dòng.”
+>
+> “`thoi_han_con_lai` là thuộc tính **dẫn xuất**, không cần lưu cột vì tính được từ ngày kết thúc và ngày hiện tại. Câu E5 tính bằng `ngay_ket_thuc - CURRENT_DATE`, đồng thời cảnh báo sắp hết hạn khi còn ≤30 ngày.”
+>
+> “Hai thuộc tính còn lại thuộc về mối liên kết: `vai_tro` là khách chính/người ở cùng *trong một hợp đồng*; `don_gia_chot` là giá tại thời điểm lập hóa đơn, để hóa đơn cũ giữ giá đã chốt khi giá tăng về sau.”
+>
+> “Bây giờ em lấy phòng P101 để xem các quyết định này biến thành bảng như thế nào.”
 
-**Câu chuyển ý:**
+---
 
-> “Từ đây, em xem hai thuộc tính đặc biệt cần chuyển đổi.”
+# PHẦN B — TỪ ER ĐẾN BẢNG, KHÓA VÀ RÀNG BUỘC (6–9:30 phút)
 
-**SLIDE 07 — Thuộc tính đặc biệt và thuộc tính mối liên kết**
+## SLIDE 08 — Phòng P101: thông tin và tiện nghi
 
-**Lời nói chi tiết:**
+**Neo ý:** một dòng phòng · nhiều dòng tiện nghi · khóa ghép
 
-> “`tien_nghi` là thuộc tính đa trị nên cần bảng riêng để lưu từng tiện nghi. `thoi_han_con_lai` có thể tính từ ngày kết thúc hợp đồng và ngày hiện tại, nên không cần lưu riêng.”
+**Lời nói gợi ý:**
 
-> “`vai_tro` ghi vai trò khách trong hợp đồng; `don_gia_chot` ghi đơn giá lúc lập hóa đơn. Hai thuộc tính này thuộc về mối liên kết.”
+> “Với P101 trên slide, thông tin cơ bản — giá 3.000.000 đồng/tháng, tầng 1, 25 m², đang thuê — được gom thành **một dòng** trong `phongtro`, với `ma_phong = P101` là khóa chính.”
+>
+> “Các tiện nghi như Máy lạnh, Bình nóng lạnh, Wifi lại thành từng dòng riêng trong `tiennghiphong`, kèm `ma_phong` để biết thuộc phòng nào. Khóa chính là cặp `(ma_phong, tien_nghi)`, vừa định danh, vừa ngăn lưu trùng một tiện nghi.”
+>
+> “Nhờ tách ra, ta truy vấn được ‘phòng nào có wifi’ thay vì đọc một chuỗi chữ. Khi hiển thị trên web, các dòng này được nhóm lại thành danh sách dễ nhìn.”
+>
+> “Tiếp theo, phòng P101 cần được nối với hợp đồng thuê nó.”
 
-**Câu chuyển ý:**
+## SLIDE 09 — Phòng P101: hợp đồng và khóa ngoại
 
-> “Bây giờ, em đã hiểu ký hiệu, thực thể, mối liên hệ và thuộc tính đặc biệt. Em lấy phòng P101 làm ví dụ để xem ER biến thành dữ liệu trong các bảng.”
+**Neo ý:** `hopdong.ma_phong → phongtro.ma_phong` · 1–N theo thời gian
 
-## 3. Ví dụ P101: từ ER đến bảng và khóa (6–9 phút)
+**Lời nói gợi ý:**
 
-**Ghi chú cho người trình bày:** slide 08–11 dùng các khối thông tin và mũi tên sẵn có trên slide. Khi nói “bảng”, em đang nói bảng dữ liệu trong CSDL; không cần mở một bảng Markdown nào khi trình bày.
+> “Hợp đồng ví dụ HDT-101 trên slide có `ma_phong = P101`. Đây là **khóa ngoại** trong `hopdong`, trỏ tới khóa chính của `phongtro`.”
+>
+> “Quan hệ là một–nhiều theo thời gian: một phòng có thể có nhiều hợp đồng nối tiếp, nhưng mỗi hợp đồng luôn thuộc một phòng cụ thể. Nhờ khóa ngoại, ta không cần sao chép toàn bộ thông tin phòng vào bảng hợp đồng.”
+>
+> “Khi xem trên web, các bảng được ghép lại thành hồ sơ P101 đầy đủ; ở tầng lưu trữ, phòng, tiện nghi và hợp đồng vẫn giữ riêng.”
+>
+> “Vậy khóa nào định danh, khóa nào dùng để nối bảng?”
 
-**SLIDE 08 — Phòng P101: thông tin và tiện nghi**
+## SLIDE 10 — Khóa chính, khóa ngoại và ràng buộc
 
-**Dữ liệu theo ảnh P101 đã cung cấp:** P101 / Phòng 101; giá đang hiển thị 3.000.000 đồng/tháng; tầng 1; diện tích 25 m²; trạng thái Đang thuê. Các tiện nghi được chọn trong ảnh: Máy lạnh, Bình nóng lạnh và Wifi. Ảnh là bằng chứng giao diện tại thời điểm chụp; mình chưa tự chạy lại Supabase.
+**Neo ý:** “là ai” · “thuộc về đâu” · khóa ghép · UNIQUE/CHECK
 
-**Lời nói chi tiết:**
+**Lời nói gợi ý:**
 
-> “Theo ảnh P101 đã cung cấp, phòng có giá 3.000.000 đồng/tháng, tầng 1, diện tích 25 m² và đang được thuê. Thông tin phòng được gom về một dòng trong `phongtro`; `ma_phong = P101` là khóa chính.”
+> “Khóa chính trả lời ‘dòng này là ai’: xác định duy nhất một dòng, không trống, không trùng, ví dụ `ma_phong`, `ma_hoa_don`. Khóa ngoại trả lời ‘dòng này thuộc về đâu’: `hopdong.ma_phong` trỏ tới `phongtro.ma_phong`, bảo đảm hợp đồng gắn với phòng có thật.”
+>
+> “`tiennghiphong`, `thamgia`, `sudung` dùng khóa chính ghép hai cột để định danh cặp liên kết và chống trùng cặp.”
+>
+> “**[Nhấn mạnh thêm nếu còn thời gian]** Ngoài khóa, `UNIQUE` chống trùng `ten_phong`, `cccd`, `ten_dich_vu` và cặp `(so_hop_dong, ky_thang)` — mỗi hợp đồng một hóa đơn mỗi tháng. `CHECK` chặn giá/tiền âm, ngày kết thúc phải sau ngày bắt đầu, trạng thái phải thuộc danh sách cho phép.”
+>
+> “Như vậy quan hệ giữa phòng và hợp đồng không chỉ vẽ trên sơ đồ mà được cơ sở dữ liệu kiểm soát.”
 
-> “Ảnh cho thấy các tiện nghi được chọn gồm Máy lạnh, Bình nóng lạnh và Wifi. Khi chuyển thành bảng, mỗi tiện nghi được lưu thành một dòng riêng trong `tiennghiphong`, cùng `ma_phong` để biết thuộc phòng nào.”
+## SLIDE 11 — Vì sao dữ liệu không bị “mồ côi”
 
-**Câu chuyển ý:**
+**Neo ý:** khóa ngoại là người gác cổng · 8 + 1 + 2 = 11 bảng
 
-> “Tiếp theo, em xem hợp đồng HDT-101 được nối với phòng P101 bằng khóa ngoại.”
+**Lời nói gợi ý:**
 
-**SLIDE 09 — Phòng P101: hợp đồng và khóa ngoại**
+> “Nếu nối bằng mã tự gõ mà không có khóa ngoại, ta có thể tạo hợp đồng trỏ tới phòng không tồn tại — đó là dữ liệu ‘mồ côi’. Khóa ngoại như người gác cổng: khi thêm dòng ở bảng con, PostgreSQL kiểm tra mã đó có tồn tại ở bảng cha không.”
+>
+> “Khi xóa, có quan hệ xóa kèm con, chặn xóa cha còn liên kết, hoặc đặt khóa ngoại về trống như phiếu thu chi.”
+>
+> “Chốt phép chuyển đổi: 8 thực thể thành 8 bảng; thuộc tính đa trị thêm `tiennghiphong`; hai quan hệ nhiều–nhiều thêm `thamgia` và `sudung`. Tổng là **11 bảng**.”
+>
+> “Khi dữ liệu đã có cấu trúc, bước tiếp theo là khai thác: câu hỏi ‘khách này ở phòng nào’ không nằm trong một bảng mà phải ghép bằng SQL.”
 
-**Lời nói chi tiết:**
+---
 
-> “Trên mũi tên `hopdong.ma_phong → phongtro.ma_phong`, HDT-101 có `ma_phong = P101`. Đây là khóa ngoại trỏ tới khóa chính của phòng. Một phòng có thể có nhiều hợp đồng, nhưng mỗi hợp đồng thuộc một phòng.”
+# PHẦN C — SQL, WEB VÀ REPORT (9:30–14:30 phút)
 
-> “Khi web hiển thị, dữ liệu từ các bảng được ghép lại để thấy một phòng đầy đủ; phía lưu trữ vẫn giữ riêng phòng, tiện nghi và hợp đồng.”
+## SLIDE 12 — SQL: JOIN và quan hệ nhiều–nhiều
 
-**Nếu thầy hỏi tổng cấu trúc:**
+**Neo ý:** khách → `thamgia` → hợp đồng → phòng · JOIN ghép tạm thời
 
-> “Tám thực thể chuyển thành tám bảng chính. Thuộc tính đa trị tiện nghi tạo thêm bảng `tiennghiphong`; hai quan hệ nhiều–nhiều tạo thêm `thamgia` và `sudung`. Tổng cộng là mười một bảng.”
-
-**Câu chuyển ý:**
-
-> “Hai ví dụ này giúp em phân biệt khóa chính và khóa ngoại.”
-
-**SLIDE 10 — Khóa chính và khóa ngoại**
-
-**Lời nói chi tiết:**
-
-> “Khóa chính định danh một dòng, không để trống và không trùng. `ma_phong` là khóa chính của `phongtro`, nên P101 là mã định danh phòng.”
-
-> “Khóa ngoại là cột ở bảng con trỏ tới khóa chính bảng cha. `hopdong.ma_phong` trỏ tới `phongtro.ma_phong`, cho biết HDT-101 thuộc phòng P101 có thật. Khóa chính trả lời ‘dòng này là ai’; khóa ngoại trả lời ‘dòng này thuộc về đâu’.”
-
-**Câu chuyển ý:**
-
-> “Nhờ hai loại khóa này, quan hệ giữa phòng và hợp đồng được giữ đúng.”
-
-### Chốt luồng trước khi sang phần sơ đồ ứng dụng (9–10 phút)
-
-**SLIDE 11 — Vì sao dữ liệu không bị mồ côi**
-
-**Lời nói chi tiết:**
-
-> “Nếu hợp đồng không có phòng thật, liên kết sẽ mất ý nghĩa. Khóa ngoại giữ HDT-101 trỏ tới P101 có thật, giúp dữ liệu giữa các bảng có điểm tham chiếu đúng.”
-
-> “Đến đây, em đã đi qua ER, bảng và khóa. Tiếp theo, em xem SQL, sơ đồ web và báo cáo trước khi demo.”
-
-**Câu chuyển ý:**
-
-> “Em trình bày liên tục các sơ đồ này, rồi mới mở phần thao tác thật.”
-
-## 4. Sơ đồ SQL, web và báo cáo (10–11 phút)
-
-**SLIDE 12 — Demo SQL: JOIN**
-
-**Câu B3 trong `truy_van.sql` — đọc khách, hợp đồng và phòng:**
+**Câu B3 trong `truy_van.sql`:**
 
 ```sql
 SELECT k.ma_khach, k.ho_ten, k.so_dien_thoai,
@@ -197,43 +222,55 @@ JOIN phongtro p ON p.ma_phong = h.ma_phong
 ORDER BY k.ho_ten;
 ```
 
-**Lời nói chi tiết:**
+**Demo nếu sẵn sàng:** chạy đúng câu B3 này, đọc một dòng kết quả **[họ tên – số hợp đồng – tên phòng – vai trò]**.
 
-> “Trên slide, câu SQL nối khách thuê, hợp đồng và phòng. `thamgia` nối khách với hợp đồng; sau đó hợp đồng nối với phòng qua mã phòng.”
+**Lời nói gợi ý:**
 
-> “Mỗi dòng kết quả cho biết họ tên khách, số hợp đồng, tên phòng và vai trò. SQL ghép dữ liệu để trả lời câu hỏi nghiệp vụ.”
+> “Câu B3 trả lời: khách này tham gia hợp đồng nào, ở phòng nào, vai trò gì? Đọc từ trái sang phải: bắt đầu từ khách thuê `k`, qua bảng trung gian `thamgia` để tìm hợp đồng khách tham gia, rồi nối sang hợp đồng `h` và phòng `p`. Mỗi điều kiện `ON` chính là quan hệ khóa ngoại – khóa chính.”
+>
+> “`JOIN` không tạo dữ liệu mới, chỉ ghép tạm thời các dòng khớp mã liên kết. Cách đi qua `thamgia` cũng cho thấy vì sao quan hệ nhiều–nhiều phải có bảng riêng.”
+>
+> “**[Đọc kết quả vừa chạy]** Đây là một dòng kết quả thật: **[đọc bốn thông tin trên]**.”
+>
+> “Người quản trị có thể dùng SQL Editor như vậy, nhưng người dùng cuối ít khi gõ SQL — họ thao tác trên web.”
 
-**Câu chuyển ý:**
+## SLIDE 13 — Web: đăng nhập và đọc dữ liệu
 
-> “Sau SQL, em xem luồng dữ liệu trên web và Supabase.”
+**Neo ý:** Firebase đăng nhập · React giao diện · Supabase/PostgreSQL lưu dữ liệu
 
-**SLIDE 13 — Web: đăng nhập và đọc dữ liệu**
+**Demo:** đăng nhập, mở Phòng trọ, tìm P101, đọc giá/trạng thái/tiện nghi **[đọc số đang hiển thị]**.
 
-**Lời nói chi tiết:**
+**Lời nói gợi ý:**
 
-> “Đây là sơ đồ ứng dụng: người dùng đăng nhập, web đọc dữ liệu từ Supabase và PostgreSQL rồi hiển thị. Web là nơi thao tác; Supabase là nơi lưu dữ liệu.”
+> “Ba thành phần trên slide cần phân biệt: **Firebase Authentication** quản lý đăng nhập Google; **React** là giao diện người dùng nhìn và thao tác; **Supabase/PostgreSQL** lưu 11 bảng nghiệp vụ.”
+>
+> “Khi mở màn hình Phòng trọ, web đọc dữ liệu từ Supabase rồi nhóm/ghép ở tầng ứng dụng: thông tin phòng, tiện nghi, khách trong hợp đồng — ý tưởng giống JOIN nhưng người dùng không cần viết SQL.”
+>
+> “Em mở P101 **[đọc giá, trạng thái, tiện nghi đang hiện]**. Cùng dữ liệu từng nằm ở nhiều bảng giờ hiện thành một hồ sơ phòng hoàn chỉnh.”
+>
+> “Tiếp theo là chiều ngược lại: sửa dữ liệu trên web thì dữ liệu đi xuống cơ sở dữ liệu thế nào.”
 
-> “Em chưa mở web ở phần này. Khi demo, em đọc dữ liệu, thao tác nếu được phép và đọc lại kết quả.”
+## SLIDE 14 — Web: sửa P101 và đọc lại kết quả
 
-**Câu chuyển ý:**
+**Neo ý:** sửa trên giao diện · lưu vào `phongtro` · đọc lại mới khẳng định
 
-> “Tiếp theo là sơ đồ khi dữ liệu được thay đổi.”
+**Demo chỉ khi được phép và đã chuẩn bị:** ghi giá cũ, sửa thử 3.000.000 → 3.500.000, Lưu, mở lại/tải lại để đọc giá mới. Lỗi hoặc chưa được phép → dùng ảnh, không sửa thật.
 
-**SLIDE 14 — Web: sửa P101 và đọc lại kết quả**
+**Lời nói gợi ý:**
 
-**Lời nói chi tiết:**
+> “Khi sửa giá P101 trên giao diện, web gửi yêu cầu xuống Supabase và dòng `ma_phong = P101` trong `phongtro` được cập nhật; nếu sửa tiện nghi thì ghi vào `tiennghiphong`.”
+>
+> “**[Nếu sửa thật thành công]** Em lưu xong và đọc lại P101, giá hiện là **[giá mới vừa đọc]**, nên có thể khẳng định đã cập nhật.”
+>
+> “**[Dự phòng nếu không sửa/đọc lại được]** Ở đây em chỉ minh họa luồng và giá đang hiển thị hiện tại; vì chưa đọc lại sau khi lưu nên em chưa khẳng định giá mới đã ghi vào Supabase.”
+>
+> “Web là lớp thao tác và trình bày, PostgreSQL trên Supabase vẫn là nơi giữ dữ liệu gốc.”
 
-> “Đây là sơ đồ dự kiến khi sửa phòng: giao diện gửi yêu cầu, Supabase lưu vào `phongtro`, rồi dữ liệu được đọc lại.”
+## SLIDE 15 — Report C1: tỉ lệ lấp đầy phòng
 
-> “Ảnh P101 đã cung cấp cho thấy giá đang hiển thị là 3.000.000 đồng. Nếu thao tác tương tác đổi sang 3.500.000 đồng, em chỉ nói đã cập nhật sau khi lưu và đọc lại thành công.”
+**Neo ý:** đếm theo trạng thái · `FILTER` · `NULLIF` · số mẫu trên slide
 
-**Câu chuyển ý:**
-
-> “Cuối phần sơ đồ, em xem SQL có thể tạo ra thông tin quản lý nào.”
-
-**SLIDE 15 — Report C1: tỉ lệ lấp đầy phòng**
-
-**Câu C1 trong `truy_van.sql` — chỉ đọc:**
+**Câu C1 trong `truy_van.sql`:**
 
 ```sql
 SELECT COUNT(*) AS tong_phong,
@@ -245,193 +282,161 @@ SELECT COUNT(*) AS tong_phong,
 FROM phongtro;
 ```
 
-**Kết quả trong ảnh report.png do bạn cung cấp:** `tong_phong = 6`, `dang_thue = 3`, `trong = 3`, `bao_tri = 0`, `ty_le_lap_day_pct = 50.00`. Đây là kết quả trên ảnh SQL Editor; mình chưa tự chạy lại truy vấn.
+**Demo nếu chạy thật:** đọc năm giá trị vừa chạy **[tổng – đang thuê – trống – bảo trì – tỉ lệ]**.
 
-**Lời nói chi tiết:**
+**Lời nói gợi ý:**
 
-> “Câu C1 đếm tổng phòng và từng trạng thái, rồi tính tỉ lệ lấp đầy. Theo ảnh kết quả đã cung cấp: 6 phòng, 3 đang thuê, 3 trống, 0 bảo trì; tỉ lệ 50%.”
+> “C1 tổng hợp thay vì hiển thị chi tiết: có bao nhiêu phòng đang thuê, trống, bảo trì, từ đó tính tỉ lệ lấp đầy. `COUNT(*)` đếm tổng; `COUNT(*) FILTER (WHERE ...)` đếm có điều kiện theo trạng thái. Tỉ lệ là phòng đang thuê chia tổng phòng nhân 100, làm tròn hai chữ số; `NULLIF` tránh chia cho 0 khi chưa có phòng.”
+>
+> “Số **80% trên slide là dữ liệu mẫu**: 20 phòng, 16 đang thuê, 4 trống, 0 bảo trì — ghi rõ trên slide để minh họa cách tính.”
+>
+> “**[Nếu chạy thật]** Chạy lại trên dữ liệu hiện tại em được **[đọc kết quả vừa chạy]**; cách đọc vẫn vậy, giá trị khác vì dữ liệu thật thay đổi theo thời điểm.”
+>
+> “Tỉ lệ lấp đầy giúp chủ trọ quyết định nên tìm khách, giảm giá hay sửa phòng. Và cùng kho dữ liệu đó còn trả lời nhiều câu hỏi quản lý khác.”
 
-> “Đây là kết quả trên ảnh SQL Editor. Nếu em chạy lại, em đọc đúng kết quả mới và nói rõ nguồn dữ liệu.”
+## SLIDE 16 — Ý nghĩa report và các report khác
 
-**Câu chuyển ý:**
+**Neo ý:** dữ liệu thô → thông tin quản lý · tiền/bảo trì · view dùng lại
 
-> “Từ cùng dữ liệu, em còn có thể tạo các báo cáo khác để phục vụ quản lý.”
+**Lời nói gợi ý:**
 
-**SLIDE 16 — Ý nghĩa report và các report khác**
-
-**Lời nói chi tiết:**
-
-> “Từ dữ liệu, báo cáo có thể cho doanh thu, thu chi, công nợ hoặc bảo trì. Các báo cáo phải được tính từ dữ liệu, không nhập số tay.”
-
-> “Em dùng C1 để đối chiếu sau khi xem web và Supabase. Nếu cùng nguồn dữ liệu, em mới nói hai nơi khớp; ảnh SQL Editor chưa chứng minh phần web khớp.”
-
-**Câu chuyển ý:**
-
-> “Đến đây, em đã xem hết lý thuyết và sơ đồ. Bây giờ, em chuyển sang demo theo đúng một luồng: SQL đọc dữ liệu, web–Supabase, rồi đối chiếu báo cáo.”
-
----
-
-# PHẦN B — DEMO SAU KHI ĐÃ TRÌNH CHIẾU HẾT SƠ ĐỒ (11–14 phút)
-
-Mở đúng một luồng: **SQL đọc dữ liệu → web/Supabase → báo cáo**. Không quay lại slide 12–16 và không xen kẽ slide với thao tác thật trong lúc demo.
-
-**Chuẩn bị trước khi demo:**
-
-- Chỉ chạy câu `SELECT` nếu được phép và đã chạy thử; không chạy câu thay đổi dữ liệu và không chạy toàn bộ file cấu trúc database.
-- Ưu tiên dữ liệu thật theo ảnh đã cung cấp. Nếu chạy lại và kết quả khác, đọc đúng kết quả mới; nếu dùng ảnh dự phòng, ghi rõ nguồn và không khẳng định đã chạy.
-- Nếu môi trường chưa sẵn sàng hoặc thao tác không ổn định, chuyển sang ảnh minh họa trong vòng 30 giây và tiếp tục theo mạch, không quay lại lý thuyết.
-
-## 5. SQL đọc dữ liệu (11–12 phút)
-
-**Thao tác tương tác — chỉ thực hiện nếu được phép:**
-1. Mở Supabase SQL Editor và chọn đúng câu B3 đã giới thiệu ở slide 12.
-2. Bấm Run một lần; chỉ chạy câu đọc, không thay đổi dữ liệu.
-3. Đọc kết quả và chọn dòng P101/HDT-101 nếu có; nếu không, chọn một dòng có sẵn và nói rõ đang đối chiếu dữ liệu nào.
-4. Nếu cần đối chiếu web, mở màn hình Khách thuê chỉ khi web và SQL cùng nguồn dữ liệu.
-
-**Lời nói trước khi chạy:**
-
-> “Em mở SQL Editor và chạy đúng câu đọc B3; em chỉ đọc dữ liệu, không thay đổi dữ liệu.”
-
-**Lời nói khi đọc kết quả:**
-
-> “Sau khi chạy, em đối chiếu họ tên, hợp đồng, phòng và vai trò trên đúng dòng kết quả. Nếu rỗng, em nói rõ dữ liệu chưa có dòng phù hợp.”
-
-**Nếu dùng ảnh thay vì chạy lại:** nói rõ “đây là ảnh kết quả đã cung cấp”, không nói mình vừa chạy truy vấn.
-
-**Câu chuyển ý:**
-
-> “Sau SQL, em mở giao diện để xem dữ liệu được hiển thị như thế nào.”
-
-## 6. Web và Supabase: xem phòng rồi thử thao tác (12–13 phút)
-
-**SLIDE 13–14 đã được trình chiếu trước phần demo; không mở lại hai slide này khi thao tác.**
-
-**Thao tác tương tác — chỉ thực hiện nếu được phép:**
-1. Mở màn hình Phòng trọ, tìm P101 và mở form chỉnh sửa.
-2. Đọc giá đang hiển thị và ghi lại giá trước khi sửa; theo ảnh P101 đã cung cấp là 3.000.000 đồng.
-3. Nếu được phép đổi giá, nhập 3.500.000 đồng, bấm lưu và chờ thông báo hoàn tất.
-4. Mở lại P101 hoặc tải lại trang để đọc lại giá. Chỉ khẳng định cập nhật khi thấy giá mới.
-5. Nếu có lỗi hoặc chưa có ảnh đọc lại, dừng ở giá đang hiển thị và dùng ảnh đã cung cấp; không khẳng định đã lưu.
-
-**Lời nói khi mở form:**
-
-> “Em mở P101 để xem thông tin phòng và tiện nghi. Theo hai ảnh đã cung cấp, giá đang hiển thị là 3.000.000 đồng; các tiện nghi được chọn gồm Máy lạnh, Bình nóng lạnh và Wifi.”
-
-**Lời nói trước khi sửa giá:**
-
-> “Nếu môi trường demo được phép, em thử đổi giá từ 3.000.000 lên 3.500.000 đồng, rồi đọc lại sau khi lưu.”
-
-**Lời nói sau khi đọc lại thành công:**
-
-> “Sau khi lưu và đọc lại, nếu thấy giá mới hiển thị đúng, em mới nói dữ liệu đã được cập nhật.”
-
-**Lời nói nếu chưa chạy hoặc có lỗi:**
-
-> “Hiện em chỉ xác nhận giá 3.000.000 đồng trên ảnh đã cung cấp. Vì chưa có kết quả đọc lại, em chưa khẳng định đã cập nhật Supabase.”
-
-**Câu chuyển ý:**
-
-> “Web là nơi thao tác, Supabase là nơi lưu dữ liệu. Tiếp theo, em đối chiếu báo cáo.”
-
-## 7. Báo cáo C1 và đối chiếu (13–14 phút)
-
-**Thao tác tương tác — chỉ thực hiện nếu được phép:**
-1. Mở SQL Editor, chọn câu C1 đã giới thiệu ở slide 15 và bấm Run.
-2. Đọc kết quả; theo ảnh report.png đã cung cấp là 6 tổng phòng, 3 đang thuê, 3 trống, 0 bảo trì và tỉ lệ 50.00%.
-3. Nếu web và SQL cùng nguồn dữ liệu, mở trang Tổng quan để đối chiếu; nếu không, chỉ nêu kết quả SQL trên ảnh.
-
-**Lời nói trước khi chạy:**
-
-> “Em chạy câu C1 để tính tỉ lệ lấp đầy từ dữ liệu phòng.”
-
-**Lời nói khi đọc kết quả theo ảnh:**
-
-> “Theo ảnh kết quả đã cung cấp, C1 cho 6 phòng, 3 đang thuê, 3 trống, 0 bảo trì và tỉ lệ 50%.”
-
-**Lời nói nếu chạy lại:**
-
-> “Nếu kết quả chạy lại khác, em đọc đúng kết quả mới và nói rõ nguồn dữ liệu.”
-
-**Lời nói khi đối chiếu web:**
-
-> “Nếu web và SQL cùng nguồn, em đối chiếu trang Tổng quan; nếu chưa đối chiếu, em không khẳng định hai nơi khớp.”
-
-**Câu chuyển ý:**
-
-> “SQL giúp đọc và thống kê; web và Supabase giúp nhìn thấy và thao tác dữ liệu. Em chốt lại cả mạch.”
+> “Report là biến dữ liệu thô thành thông tin để quyết định, không nhập số tay. C3 từ `hoadon` cho doanh thu, đã thu và còn nợ theo kỳ; C5 tổng hợp thu – chi theo loại phiếu; C6 tính quỹ cọc đang giữ bằng thu cọc trừ hoàn cọc; C8 đếm sự cố và chi phí bảo trì theo trạng thái.”
+>
+> “**[Nếu còn thời gian]** E2 tính doanh thu tháng và lũy kế, E3 dùng `LAG` so tháng trước, E5 là cách tính `thoi_han_con_lai` ở slide 07. Hai view `v_doanh_thu_theo_thang` và `v_phong_khach_chinh` lưu sẵn câu truy vấn để dùng lại, không phải viết lặp.”
+>
+> “Một dữ liệu tổ chức tốt phục vụ nhiều báo cáo mà không cần nhiều bản sao số liệu. Em quay lại ba câu hỏi đầu bài để kết luận.”
 
 ---
 
-# PHẦN C — KẾT LUẬN VÀ HỎI ĐÁP (14–20 phút)
+# PHẦN D — KẾT LUẬN VÀ HỎI ĐÁP (14:30–20:00 phút)
 
-## 8. Kết luận (14–15 phút)
+## SLIDE 17 — Kết luận tổng quát
 
-**SLIDE 17 — Kết luận tổng quát**
+**Neo ý:** quay lại ba câu hỏi đầu bài · P101 qua năm lớp · cảm ơn
 
-**Lời nói chi tiết:**
+**Lời nói gợi ý:**
 
-> “Tóm lại, ER cho biết đối tượng và quan hệ; bảng lưu dữ liệu; khóa giữ quan hệ; SQL truy vấn và thống kê; web cùng Supabase hiển thị và thao tác dữ liệu.”
+> “Quay lại ba câu hỏi đầu bài: phòng trống hay tỉ lệ lấp đầy xem ở `trang_thai` và C1; công nợ xem ở hóa đơn và phiếu thu chi; thu – chi xem ở sổ `phieuthuchi` và các report.”
+>
+> “Lần theo P101 là đủ năm lớp: ER mô tả phòng/tiện nghi; bảng lưu phòng một dòng, tiện nghi nhiều dòng; khóa nối hợp đồng; SQL ghép/tổng hợp; web hiển thị lại thành hồ sơ phòng.”
+>
+> “Tóm lại: **ER giúp thiết kế đúng ý nghĩa, bảng và khóa giúp lưu đúng dữ liệu, ràng buộc giúp bảo vệ dữ liệu, SQL biến dữ liệu thành thông tin, web giúp người dùng sử dụng thông tin đó**.”
+>
+> “Nhóm em xin cảm ơn thầy và cả lớp đã lắng nghe, và sẵn sàng nhận câu hỏi ạ.”
 
-> “P101 nối ER, `phongtro`, `tiennghiphong`, HDT-101, câu truy vấn, web và báo cáo C1. Nhóm em kết thúc phần trình bày. Em xin cảm ơn thầy và chuyển sang hỏi đáp.”
+## SLIDE 18 — Phân công và hỏi đáp
 
-## 9. Hỏi đáp (15–20 phút)
+**Neo ý:** Thái 60% · Linh 40% · sẵn sàng trao đổi
 
-**SLIDE 18 — Hỏi đáp và phân công**
+**Lời nói gợi ý:**
 
-Dành khoảng năm phút hỏi đáp để tổng thời lượng khoảng hai mươi phút. Nếu phải rút ngắn phần trình bày, chỉ rút các câu giải thích phụ, giữ nguyên phần đối chiếu và câu kết luận.
-
-### Câu hỏi có thể gặp
-
-**Vì sao tám thực thể lại thành mười một bảng?**
-
-> “Vì thuộc tính tiện nghi cần một bảng riêng và hai quan hệ nhiều–nhiều cần hai bảng trung gian. Tám bảng chính cộng thêm ba bảng này là mười một bảng.”
-
-**Khóa chính và khóa ngoại khác nhau thế nào?**
-
-> “Khóa chính định danh một dòng trong bảng của nó. Khóa ngoại là cột ở bảng con trỏ tới khóa chính của bảng cha để thể hiện quan hệ và giữ dữ liệu không bị mồ côi. Ví dụ P101 là mã định danh phòng, còn HDT-101 liên kết với P101 qua khóa ngoại.”
-
-**`JOIN` và `LEFT JOIN` khác nhau thế nào?**
-
-> “`JOIN` chỉ trả về các dòng có khớp ở cả hai bảng. `LEFT JOIN` giữ tất cả dòng ở bảng bên trái, ngay cả khi không có dòng khớp ở bảng bên phải.”
-
-**Vì sao `thoi_han_con_lai` không cần lưu trong bảng?**
-
-> “Đó là thông tin có thể tính từ ngày kết thúc hợp đồng và ngày hiện tại khi truy vấn, nên không cần lưu riêng thành cột.”
-
-**VIEW và report trên cơ sở dữ liệu dùng để làm gì?**
-
-> “VIEW lưu một câu truy vấn để dùng lại. Report là kết quả có ý nghĩa nghiệp vụ, ví dụ doanh thu theo tháng, tỉ lệ lấp đầy phòng hoặc thu chi theo loại phiếu.”
-
-**Kết quả C1 lấy từ đâu?**
-
-> “Theo ảnh SQL Editor đã cung cấp: 6 phòng, 3 đang thuê, 3 trống, 0 bảo trì và tỉ lệ 50%. Nếu chạy lại, em đọc đúng kết quả mới.”
-
-**Web kết nối với cơ sở dữ liệu bằng cách nào?**
-
-> “Web dùng thư viện kết nối Supabase để đọc và gửi dữ liệu; PostgreSQL trên Supabase là nơi lưu dữ liệu nghiệp vụ. Giao diện chỉ hiển thị và gửi thao tác của người dùng.”
-
-**Nếu thầy hỏi về phân quyền theo tài khoản:**
-
-> “Hiện mã nguồn dùng một không gian dữ liệu chung cho các tài khoản đăng nhập; chưa có cột mã người dùng và chính sách hàng để tách dữ liệu theo từng chủ trọ. Đây là hướng phát triển nếu triển khai nhiều chủ trọ thực tế.”
-
-**Nếu thầy hỏi về việc đổi giá P101:**
-
-> “Ảnh P101 hiện cho thấy giá 3.000.000 đồng. Nếu chưa có ảnh đọc lại sau khi sửa, em chỉ nói giá đang hiển thị, chưa khẳng định đã cập nhật Supabase.”
-
-**Nếu cần nêu phân công:**
-
-> “Nguyễn Quang Thái phụ trách phân tích nghiệp vụ, thiết kế ER, chuyển sang mô hình quan hệ, viết SQL và xây dựng web. Nguyễn Thị Mỹ Linh phụ trách khảo sát yêu cầu, mô tả ràng buộc, kiểm thử truy vấn, đối chiếu web và chuẩn bị báo cáo, trình bày. Tỷ lệ phân công trên slide là sáu mươi phần trăm và bốn mươi phần trăm.”
+> “Nhóm em phân công: Nguyễn Quang Thái phụ trách phân tích nghiệp vụ, thiết kế ER, chuyển sang mô hình quan hệ, viết `schema.sql`, SQL và xây dựng web — 60%. Nguyễn Thị Mỹ Linh phụ trách khảo sát yêu cầu, mô tả ràng buộc, kiểm thử truy vấn, đối chiếu web, viết báo cáo và chuẩn bị trình bày — 40%.”
+>
+> “Nhóm em xin chuyển sang phần hỏi đáp ạ.”
 
 ---
 
-## Danh sách chuẩn bị để trình bày tự tin
+## Câu hỏi có thể gặp và câu trả lời gợi ý
 
-- [ ] Chạy thử toàn bộ kịch bản một lần, đúng thứ tự slide 01–18; ghi lại thời gian từng phần.
-- [ ] Giữ phần trình chiếu sơ đồ trước phần demo; khi demo không quay lại slide 12–16 hoặc xen kẽ thao tác thật với slide.
-- [ ] Mỗi bước SQL, web và báo cáo đều có chú thích “Thao tác tương tác” kèm lời nói trước, khi đọc kết quả và sau thao tác.
-- [ ] Mở web và Supabase trước khi thuyết trình chỉ nếu được phép; kiểm tra đăng nhập, mạng và màn hình phòng; không ghi tài khoản hoặc khóa vào kịch bản.
-- [ ] Chuẩn bị ảnh màn hình Phòng trọ P101, ảnh trước/sau nếu có thao tác thật, ảnh kết quả SQL C1 và ảnh Tổng quan. Che thông tin cá nhân trong ảnh P101 trước khi trình chiếu hoặc chia sẻ; ghi rõ nguồn từng ảnh.
-- [ ] Nếu demo thật không ổn định, chuyển sang ảnh hoặc số liệu minh họa trong vòng 30 giây và tiếp tục theo mạch, không quay lại lý thuyết.
-- [ ] Chỉ nói “đã lưu”, “đã khớp” hoặc “đã cập nhật” sau khi đã thực sự chạy và đọc lại kết quả.
-- [ ] Ghi rõ nguồn kết quả C1 theo ảnh report.png; nếu chạy lại, cập nhật theo kết quả mới và không khẳng định web khớp khi chưa đối chiếu.
+Không cần thuộc nguyên văn. Chọn ví dụ gần nhất với câu hỏi: P101 cho khóa/bảng, B3 cho JOIN, C1 cho thống kê, E5 cho thuộc tính dẫn xuất.
+
+### 1. Vì sao 8 thực thể lại thành 11 bảng?
+
+> “Vì khi chuyển từ ER sang mô hình quan hệ phải xử lý hai trường hợp đặc biệt. Thuộc tính đa trị `tien_nghi` tách thành `tiennghiphong`; hai quan hệ nhiều–nhiều `Tham gia` và `Sử dụng` tách thành `thamgia` và `sudung`. Tám bảng chính cộng ba bảng phát sinh bằng 11 bảng.”
+
+### 2. Khóa chính, khóa ngoại và khóa ghép khác nhau thế nào?
+
+> “Khóa chính định danh duy nhất một dòng trong bảng của nó, không trống và không trùng, ví dụ P101 định danh phòng. Khóa ngoại ở bảng con trỏ tới khóa chính của bảng cha để thể hiện quan hệ, ví dụ hợp đồng mang `ma_phong = P101`. `thamgia`, `sudung`, `tiennghiphong` dùng khóa chính ghép hai cột để định danh một cặp liên kết và tránh trùng cặp.”
+
+### 3. `(UQ)` khác khóa chính ở điểm nào?
+
+> “`UNIQUE` chỉ cấm trùng giá trị, ví dụ không trùng `ten_phong` hay `cccd`; khóa chính vừa cấm trùng, vừa không được trống và là định danh chính thức của bảng. Một cột có thể `UNIQUE` mà không phải khóa chính. Hệ thống còn có `UNIQUE (so_hop_dong, ky_thang)` để mỗi hợp đồng chỉ có một hóa đơn mỗi kỳ tháng.”
+
+### 4. Vì sao `tien_nghi` không lưu chung một ô?
+
+> “Lưu chung ‘Máy lạnh, Wifi…’ trong một chuỗi sẽ khó tìm phòng có wifi và dễ sai chính tả. Tách thành `tiennghiphong` thì mỗi tiện nghi một dòng, truy vấn từng tiện nghi được ngay. Câu B1 dùng `LEFT JOIN` và `string_agg` ghép các dòng lại thành chuỗi khi hiển thị, còn lưu trữ vẫn tách riêng.”
+
+### 5. Vì sao `vai_tro` và `don_gia_chot` thuộc về mối liên kết?
+
+> “Vì chúng chỉ đúng trong một lần liên kết cụ thể. `vai_tro` là vai trò của khách trong một hợp đồng; cùng một người có thể là khách chính ở hợp đồng này, người ở cùng ở hợp đồng khác. `don_gia_chot` là giá của một dịch vụ trong một hóa đơn tại thời điểm lập; các hóa đơn khác nhau có thể chốt giá khác nhau. Đặt vào bảng trung gian của mối liên kết mới giữ đúng ngữ cảnh.”
+
+### 6. Vì sao `thoi_han_con_lai` không cần lưu thành cột?
+
+> “Đó là thuộc tính dẫn xuất, tính được từ `ngay_ket_thuc - CURRENT_DATE`. Câu E5 tính như vậy và phân loại đã hết hạn, sắp hết hạn trong 30 ngày hay còn hiệu lực. Nếu lưu sẵn, giá trị sẽ cũ đi mỗi ngày và dễ mâu thuẫn với ngày kết thúc.”
+
+### 7. `JOIN` và `LEFT JOIN` khác nhau thế nào?
+
+> “`JOIN` chỉ trả về dòng khớp ở cả hai phía. `LEFT JOIN` giữ mọi dòng bên trái kể cả khi không khớp bên phải. B3 dùng `JOIN` vì cần khách có hợp đồng và phòng tương ứng. B1 dùng `LEFT JOIN` phòng → tiện nghi để phòng chưa có tiện nghi vẫn xuất hiện. G1 dùng `LEFT JOIN` rồi lọc `IS NULL` để tìm hóa đơn mồ côi.”
+
+### 8. `GROUP BY`, `FILTER` và hàm cửa sổ khác nhau thế nào?
+
+> “`GROUP BY` gom dòng thành nhóm rồi tính `COUNT`/`SUM`. C1 dùng thêm `FILTER` để đếm có điều kiện theo trạng thái. Hàm cửa sổ như `RANK`, `LAG`, `SUM(...) OVER` thêm cột xếp hạng, so sánh kỳ trước hay lũy kế trên tập kết quả mà không phá vỡ các dòng theo kỳ.”
+
+### 9. VIEW khác bảng và report ở điểm nào?
+
+> “VIEW là câu truy vấn được lưu thành đối tượng trong cơ sở dữ liệu để dùng lại; nó không chứa bản dữ liệu riêng mà chạy lại câu SELECT khi truy vấn. `v_doanh_thu_theo_thang` cho doanh thu/đã thu/còn nợ theo tháng, `v_phong_khach_chinh` cho phòng kèm khách chính. Report là kết quả trình bày có ý nghĩa quản lý như C1 tỉ lệ lấp đầy, C3 doanh thu theo kỳ, C5 thu chi, C6 quỹ cọc, C8 bảo trì.”
+
+### 10. `CHECK` và khóa ngoại khác nhau thế nào? Schema đã kiểm soát những gì?
+
+> “`CHECK` giới hạn giá trị trong một dòng: tiền không âm, `so_tien > 0`, ngày kết thúc sau ngày bắt đầu, trạng thái thuộc danh sách cho phép. Khóa ngoại kiểm soát giữa các bảng, bắt giá trị phải trỏ tới bản ghi có thật. Trong `schema.sql` hiện tại, một số quy tắc như CCCD đúng 12 ký tự hay chỉ số điện nước mới không nhỏ hơn cũ chưa khai báo thành `CHECK`; nếu mở rộng, nhóm em đề xuất bổ sung sau khi đối chiếu yêu cầu.”
+
+### 11. `CASCADE`, `RESTRICT`, `SET NULL` là gì?
+
+> “Đó là hành vi khi xóa bản ghi cha. `CASCADE` xóa kèm dòng con liên quan, ví dụ tiện nghi của phòng. `RESTRICT` chặn xóa cha nếu còn dòng con, ví dụ không xóa phòng còn hợp đồng hay dịch vụ đã dùng trong hóa đơn. `SET NULL` đặt khóa ngoại của con về trống, ví dụ phiếu thu chi khi hóa đơn bị xóa.”
+
+### 12. Vì sao không đặt `UNIQUE` cho `phieuthuchi.ma_hoa_don`?
+
+> “Vì một hóa đơn có thể thu nhiều lần, nhất là thu từng phần; nhiều phiếu cùng trỏ về một hóa đơn. Đặt `UNIQUE` sẽ chặn phiếu thu thứ hai. Cột này cũng cho phép trống vì phiếu chi, thu cọc, hoàn cọc có thể không gắn hóa đơn nào.”
+
+### 13. Web kết nối với cơ sở dữ liệu thế nào? Firebase và Supabase khác nhau ra sao?
+
+> “Firebase Authentication quản lý đăng nhập Google. Dữ liệu nghiệp vụ 11 bảng nằm trên PostgreSQL của Supabase. Tầng truy xuất của web đọc các bảng liên quan bằng Supabase client rồi nhóm/ghép ở tầng ứng dụng để hiển thị. Hiện các tài khoản đang thao tác trên cùng một không gian dữ liệu; hướng phát triển cho nhiều chủ trọ là thêm `user_id` và Row Level Security để tách dữ liệu theo chủ.”
+
+### 14. Con số C1 và việc sửa giá P101 lấy từ đâu để khẳng định?
+
+> “Số 80% trên slide 15 là số mẫu ghi rõ trên slide để minh họa cách tính. Khi chạy C1 thật, em đọc đúng kết quả vừa chạy. Với P101, em chỉ nói đã cập nhật sau khi lưu và mở lại đọc được giá mới; chưa đọc lại thì chỉ nêu giá đang hiển thị.”
+
+### 15. Làm sao biết không có hóa đơn mồ côi?
+
+> “Khóa ngoại buộc hóa đơn phải trỏ tới hợp đồng có thật ngay khi lưu. Kiểm tra lại bằng G1: `LEFT JOIN` hóa đơn sang hợp đồng rồi lọc phía hợp đồng bị trống. Kết quả rỗng nghĩa là không có hóa đơn mồ côi.”
+
+### 16. Có cần tạo chỉ mục riêng không?
+
+> “`schema.sql` chưa khai báo chỉ mục riêng. PostgreSQL tự tạo chỉ mục cho khóa chính và `UNIQUE` nên đủ với quy mô hiện tại. Nếu dữ liệu lớn hay truy vấn thường xuyên theo kỳ tháng/trạng thái, nhóm em sẽ cân nhắc thêm chỉ mục theo câu truy vấn thực tế.”
+
+---
+
+## Danh sách chuẩn bị trước khi trình bày
+
+- [ ] Chạy thử bằng đồng hồ; mốc kiểm tra: slide 07 khoảng 5 phút, slide 11 khoảng 9 phút, slide 14 khoảng 12–13 phút, slide 16 khoảng 14 phút.
+- [ ] Thống nhất slide 15: giữ số mẫu 80% và nói rõ là số mẫu, hoặc thay bằng ảnh kết quả thật; không để lời nói và hình ảnh mâu thuẫn.
+- [ ] Dán sẵn câu B3 và C1 trong Supabase SQL Editor; chỉ chạy từng câu `SELECT`. Không chạy nhóm F trong `truy_van.sql`.
+- [ ] Không chạy toàn bộ `schema.sql` trên database thật vì file có `DROP TABLE ... CASCADE`.
+- [ ] Chỉ chạy `CREATE VIEW` khi được phép đổi cấu trúc database; nếu view đã có, chỉ `SELECT` từ view.
+- [ ] Mở sẵn web, đăng nhập, tìm P101 và ghi giá đang hiển thị. Nếu sửa thật trong demo, cân nhắc đưa giá về như cũ khi đó là dữ liệu dùng chung.
+- [ ] Chuẩn bị ảnh dự phòng P101/C1, che thông tin cá nhân không cần thiết.
+- [ ] Demo lỗi thì chuyển sang ảnh trong 30 giây, tiếp tục luồng đọc → thao tác minh họa → report; không khẳng định đã lưu khi chưa đọc lại.
+- [ ] Ôn theo neo ý, không thuộc từng câu.
+
+## Bản đồ neo ý 10 giây mỗi slide
+
+| Slide | Ba từ khóa để nhớ |
+|---|---|
+| 01 | Nhà Trọ Xanh · hành trình dữ liệu · P101 |
+| 02 | ba câu hỏi cuối tháng · sổ sách rời rạc · ER trước |
+| 03 | 8 thực thể · 7 liên kết · dòng nghiệp vụ |
+| 04 | thực thể/thuộc tính/liên kết · bản số · UQ |
+| 05 | phòng · khách–hợp đồng · tiền · vận hành |
+| 06 | 1–N · N–M · thu từng phần |
+| 07 | đa trị · dẫn xuất · thuộc tính liên kết |
+| 08 | một dòng phòng · nhiều dòng tiện nghi · khóa ghép |
+| 09 | hợp đồng · khóa ngoại · theo thời gian |
+| 10 | là ai · thuộc về đâu · UNIQUE/CHECK |
+| 11 | không mồ côi · 8 + 1 + 2 = 11 |
+| 12 | khách → thamgia → hợp đồng → phòng |
+| 13 | Firebase · React · Supabase/PostgreSQL |
+| 14 | sửa · lưu · đọc lại |
+| 15 | đếm theo trạng thái · tỉ lệ lấp đầy · số mẫu |
+| 16 | doanh thu · công nợ · thu chi · bảo trì · view |
+| 17 | ba câu hỏi đầu bài · năm lớp hệ thống · cảm ơn |
+| 18 | phân công 60/40 · hỏi đáp |
