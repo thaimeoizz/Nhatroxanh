@@ -40,7 +40,7 @@ Trình bày liên tục các slide 02–11. Không chuyển sang giao diện th�
 
 **SLIDE 04 — Quy ước ER**
 
-**Cho xem:** sơ đồ ER trong slide 03.
+**Cho xem:** `hinh/so_do_ER.jpg`.
 
 **Lời nói chi tiết:**
 
@@ -48,7 +48,7 @@ Trình bày liên tục các slide 02–11. Không chuyển sang giao diện th�
 
 > “Hình thoi đại diện cho mối liên kết giữa các thực thể, ví dụ mối liên kết Thuê giữa PhongTro và HopDong. Các đường nối thể hiện sự liên hệ giữa thực thể, mối liên kết và thuộc tính.”
 
-> “Trong sơ đồ này, thuộc tính được gạch chân là thuộc tính khóa, dùng để định danh từng bản ghi. Ví dụ `ma_phong` dùng để định danh phòng P101.”
+> “Trong sơ đồ này, thuộc tính được gạch chân là thuộc tính khóa, dùng để định danh từng bản ghi. Ký hiệu `(UQ)` nghĩa là ràng buộc duy nhất, tức giá trị không được trùng; ví dụ `ten_phong (UQ)` và `cccd (UQ)`. `(UQ)` không nhất thiết là khóa chính.”
 
 > “Oval nét kép là thuộc tính đa trị, tức một thực thể có thể có nhiều giá trị cùng lúc. Trong sơ đồ này, `tien_nghi` là ví dụ: một phòng có thể có nhiều tiện nghi.”
 
