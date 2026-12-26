@@ -119,34 +119,55 @@ Trình bày liên tục các slide 02–11. Không mở giao diện thật trong
 
 > “Bây giờ, sau khi đã hiểu ký hiệu, thực thể và mối liên hệ, em sẽ lấy một ví dụ cụ thể là phòng P101 để xem ER biến thành dữ liệu trong các bảng.”
 
-## 3. Từ ER đến P101, HDT-101 và khóa (6–9 phút)
+## 3. Hành trình của P101: từ ER đến bảng và khóa (6–9 phút)
 
 **SLIDE 08 — Phòng P101: thông tin và tiện nghi**
 
-**Dữ liệu minh họa:** các giá trị dưới đây lấy từ dữ liệu mẫu trong mã nguồn, không phải kết quả truy vấn Supabase thật.
+**Cách dẫn dắt:** bắt đầu bằng câu hỏi “Phòng P101 gồm thông tin gì?”, rồi chỉ vào bảng `phongtro`; tiếp theo hỏi “Tiện nghi lưu ở đâu?” và chỉ vào `tiennghiphong`.
 
-| Dữ liệu mẫu P101 | Giá trị |
+**Dữ liệu minh họa:** các giá trị dưới đây lấy từ dữ liệu mẫu trong mã nguồn, không phải kết quả truy vấn Supabase thật. Giá thuê tính bằng đồng/tháng, diện tích tính bằng m².
+
+**Bảng 1 — hồ sơ chính của P101 trong `phongtro`:**
+
+| ma_phong | ten_phong | gia_thue | tang | dien_tich | trang_thai |
+|---|---|---:|---:|---:|---|
+| P101 | Phòng 101 | 3000000 | 1 | 25 | Đang thuê |
+
+**Bảng 2 — các dòng tiện nghi của P101 trong `tiennghiphong`:**
+
+| ma_phong | tien_nghi |
 |---|---|
-| Mã phòng / tên phòng | `P101` / `Phòng 101` |
-| Giá thuê | 3.000.000 đồng/tháng |
-| Tầng / diện tích / trạng thái | 1 / 25 m² / Đang thuê |
-| Tiện nghi trong dữ liệu mẫu | Máy lạnh, Tủ lạnh, Gác lửng, Bình nóng lạnh, Wifi |
+| P101 | Máy lạnh |
+| P101 | Tủ lạnh |
+| P101 | Gác lửng |
+| P101 | Bình nóng lạnh |
+| P101 | Wifi |
 
 **Lời nói chi tiết:**
 
-> “Dữ liệu mẫu có phòng P101 với giá 3.000.000 đồng một tháng, tầng một, diện tích 25 mét vuông và đang được cho thuê. Khi chuyển sang bảng quan hệ, thông tin phòng nằm trong một dòng `phongtro`; `ma_phong = P101` là khóa chính để định danh phòng.”
+> “Hãy tưởng tượng P101 là một hồ sơ phòng. Câu hỏi đầu tiên là phòng này gồm thông tin gì? Trên bảng `phongtro`, em thấy một dòng cho P101: tên phòng, giá thuê, tầng, diện tích và trạng thái. `ma_phong = P101` là khóa chính để định danh hồ sơ phòng.”
 
-> “Một phòng có nhiều tiện nghi nên mỗi tiện nghi được lưu thành một dòng trong bảng `tiennghiphong`, cùng với `ma_phong` để biết thuộc phòng nào. Nhờ cách tổ chức này, một phòng có nhiều tiện nghi mà không phải nhồi tất cả vào một cột.”
+> “Câu hỏi thứ hai là tiện nghi lưu ở đâu? Một phòng có nhiều tiện nghi, nên mỗi tiện nghi là một dòng riêng trong `tiennghiphong`, cùng với `ma_phong = P101`. Như các trang con của một hồ sơ, các dòng này gắn với đúng phòng P101.”
 
 **Câu chuyển ý:**
 
-> “Tiếp theo, HDT-101 được nối với phòng bằng khóa ngoại.”
+> “Bây giờ em sẽ trả lời câu hỏi thứ ba: hợp đồng HDT-101 liên kết với phòng P101 như thế nào?”
 
 **SLIDE 09 — Phòng P101: hợp đồng và khóa ngoại**
 
+**Cách dẫn dắt:** hỏi “Hợp đồng HDT-101 liên kết với phòng như thế nào?”, rồi chỉ vào cột `ma_phong` trong `hopdong` và mũi tên tới `phongtro`.
+
+**Bảng 3 — hợp đồng HDT-101:**
+
+| so_hop_dong | ma_phong |
+|---|---|
+| HDT-101 | P101 |
+
+**Mũi tên quan hệ:** `hopdong.ma_phong → phongtro.ma_phong`
+
 **Lời nói chi tiết:**
 
-> “Hợp đồng HDT-101 thuộc phòng P101. Trong bảng `hopdong`, cột `ma_phong` nhận giá trị P101 và là khóa ngoại trỏ tới khóa chính `ma_phong` của bảng `phongtro`.”
+> “Câu hỏi thứ ba là hợp đồng HDT-101 liên kết với phòng như thế nào? Trong bảng `hopdong`, dòng HDT-101 có `ma_phong = P101`. Mũi tên `hopdong.ma_phong → phongtro.ma_phong` cho biết hợp đồng này đang trỏ tới hồ sơ phòng P101.”
 
 > “Một phòng có thể có nhiều hợp đồng theo thời gian, nhưng mỗi hợp đồng phải thuộc một phòng. Khi hiển thị trên web, dữ liệu được ghép lại để người dùng thấy một phòng đầy đủ, thay vì phải nhìn từng bảng riêng.”
 
@@ -156,15 +177,17 @@ Trình bày liên tục các slide 02–11. Không mở giao diện thật trong
 
 **Câu chuyển ý:**
 
-> “Hai ví dụ này giúp phân biệt khóa chính và khóa ngoại.”
+> “Ba câu hỏi vừa rồi đã nối ER với bảng. Tiếp theo, em sẽ chốt khóa chính và khóa ngoại bằng chính ví dụ này.”
 
 **SLIDE 10 — Khóa chính và khóa ngoại**
 
+**Cách dẫn dắt:** dùng lại ba bảng vừa xem; chỉ vào `ma_phong` trong `phongtro`, rồi chỉ vào `ma_phong` trong `hopdong` để thấy hai vai trò khác nhau.
+
 **Lời nói chi tiết:**
 
-> “Khóa chính dùng để định danh một dòng trong bảng. Ví dụ, `ma_phong` là khóa chính của `phongtro`, nên P101 là mã định danh phòng; mỗi phòng có một mã riêng để không bị nhầm với phòng khác.”
+> “Khóa chính là ‘tên định danh’ của một dòng: trong `phongtro`, `ma_phong = P101` cho biết đây là hồ sơ của phòng P101, không bị nhầm với phòng khác.”
 
-> “Khóa ngoại là cột ở bảng con trỏ tới khóa chính của bảng cha. Ví dụ, `hopdong.ma_phong = P101` cho biết hợp đồng HDT-101 thuộc phòng P101 có thật. Nhờ vậy, dữ liệu giữa các bảng không bị mồ côi và quan hệ giữa phòng với hợp đồng được giữ đúng.”
+> “Khóa ngoại là ‘liên kết’ từ bảng con tới bảng cha: trong `hopdong`, `ma_phong = P101` cho biết HDT-101 thuộc phòng P101 có thật. Nói theo phép so sánh, khóa chính là mã của hồ sơ, còn khóa ngoại là đường dẫn tới hồ sơ đó.”
 
 **Câu chuyển ý:**
 
@@ -174,11 +197,13 @@ Trình bày liên tục các slide 02–11. Không mở giao diện thật trong
 
 **SLIDE 11 — Vì sao dữ liệu không bị mồ côi**
 
+**Cách chốt:** nhắc lại ba lớp **ER → bảng → web** bằng chính hành trình của P101, chưa mở web thật.
+
 **Lời nói chi tiết:**
 
-> “Đây là điểm em muốn chốt trước khi demo: nếu hợp đồng không có phòng thật, việc nối dữ liệu sẽ không còn ý nghĩa. Vì vậy, nhóm em dùng khóa ngoại để giữ quan hệ giữa P101 và HDT-101, giúp dữ liệu giữa các bảng luôn có một điểm tham chiếu đúng.”
+> “Nhìn lại hành trình của P101: trên ER, phòng và hợp đồng là hai thực thể liên kết; trong bảng, `phongtro` lưu hồ sơ phòng, `tiennghiphong` lưu tiện nghi và `hopdong` lưu liên kết tới phòng; khi hiển thị trên web, các dữ liệu này được ghép lại thành một phòng đầy đủ.”
 
-> “Khi demo web, em chỉ cần nhớ luồng: lưu dữ liệu, đọc dữ liệu và hiển thị cho người dùng.”
+> “Nếu hợp đồng không có phòng thật, liên kết sẽ mất ý nghĩa. Khóa ngoại giữ cho HDT-101 luôn trỏ tới P101 có thật. Trước khi demo, em chỉ cần nhớ luồng: dữ liệu được lưu, được đọc và được hiển thị.”
 
 **Câu chuyển ý:**
 
